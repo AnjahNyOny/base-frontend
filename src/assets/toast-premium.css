@@ -1,0 +1,106 @@
+/* Container: aligne et espace proprement */
+.toast-premium__container {
+  padding: 10px;
+}
+
+/* Carte premium : arrondis, ombres douces, légère transparence + blur */
+.toast-premium {
+  --tp-radius: 14px;
+  --tp-shadow: 0 12px 28px rgba(0,0,0,.14);
+  --tp-bg: rgba(255, 255, 255, 0.85);
+  --tp-border: rgba(255, 255, 255, 0.5);
+  --tp-text: #0f172a;
+
+  border-radius: var(--tp-radius) !important;
+  box-shadow: var(--tp-shadow) !important;
+  backdrop-filter: saturate(1.2) blur(8px);
+  background: var(--tp-bg) !important;
+  border: 1px solid var(--tp-border);
+  color: var(--tp-text);
+  padding: 12px 14px !important;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Corps */
+.toast-premium__body {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* Icône (fournie par le plugin) */
+.toast-premium .Vue-Toastification__icon {
+  margin-top: 2px;
+  font-size: 18px;
+  opacity: .85;
+}
+
+/* Bouton close custom (on masque l’original si présent) */
+.toast-premium .Vue-Toastification__close-button {
+  display: none;
+}
+
+.toast-premium::after {
+  content: "✕";
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 12px;
+  color: #64748b;
+  cursor: pointer;
+}
+.toast-premium:hover::after {
+  color: #0f172a;
+}
+
+/* Barre de progression discrète */
+.toast-premium .Vue-Toastification__progress-bar {
+  height: 3px;
+  border-bottom-left-radius: 9999px;
+  border-bottom-right-radius: 9999px;
+  opacity: .9;
+}
+
+/* Variantes état — on garde les classes natives pour teinter l’accent */
+.toast-premium.Vue-Toastification__toast--success {
+  --accent: #10b981;
+  box-shadow: 0 12px 28px rgba(16,185,129,.25);
+}
+.toast-premium.Vue-Toastification__toast--info {
+  --accent: #3b82f6;
+  box-shadow: 0 12px 28px rgba(59,130,246,.25);
+}
+.toast-premium.Vue-Toastification__toast--warning {
+  --accent: #f59e0b;
+  box-shadow: 0 12px 28px rgba(245,158,11,.25);
+}
+.toast-premium.Vue-Toastification__toast--error {
+  --accent: #ef4444;
+  box-shadow: 0 12px 28px rgba(239,68,68,.25);
+}
+
+/* Accent à gauche + progress de la même couleur */
+.toast-premium {
+  border-left: 6px solid var(--accent, #3b82f6);
+  position: relative;
+  overflow: hidden;
+}
+.toast-premium .Vue-Toastification__progress-bar {
+  background: var(--accent, #3b82f6) !important;
+}
+
+/* Texte secondaire */
+.toast-premium__body small {
+  display: block;
+  margin-top: 2px;
+  color: #475569;
+}
+
+/* Responsive */
+@media (max-width: 420px) {
+  .toast-premium {
+    padding: 10px 12px !important;
+    gap: 10px;
+  }
+}

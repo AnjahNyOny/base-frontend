@@ -1,0 +1,173 @@
+<!-- Save as repro-sticky.html and open in a browser -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>Sticky Repro – Sidebar fixe + Header fixe + 2 barres sticky</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --sbw: 256px;   /* largeur sidebar expanded */
+      --hh:  64px;    /* hauteur header fixe */
+    }
+    /* Toggle cette classe sur <body> pour simuler la sidebar rétractée */
+    body.sb-collapsed { --sbw: 72px; }
+
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font: 14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Sidebar (fixe) */
+    .sidebar{
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--sbw);
+      background: rgba(255,255,255,.85);
+      backdrop-filter: blur(10px);
+      border-right: 1px solid #e5e7eb;
+      box-shadow: 0 10px 30px -18px rgba(0,0,0,.28);
+      overflow-y: auto;
+    }
+    .brand{
+      height: var(--hh);
+      display: grid; place-items: center;
+      font-weight: 700;
+      background: linear-gradient(135deg,#eaf1ff,#f5f7ff);
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .nav a{
+      display: block; padding: 10px 14px; text-decoration: none; color:#334155;
+      border-radius: 10px; margin: 6px 10px;
+    }
+    .nav a:hover{ background:#f1f5f9; color:#2156d6; }
+
+    /* Header (fixe) */
+    .header{
+      position: fixed;
+      inset: 0 0 auto var(--sbw);
+      height: var(--hh);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px;
+      background: rgba(255,255,255,.75);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 6px 20px -12px rgba(0,0,0,.28);
+      z-index: 50;
+    }
+
+    /* Main: unique scroll container */
+    .main{
+      position: relative;
+      height: 100vh;              /* unique scroll container */
+      overflow: auto;
+      padding-left: var(--sbw);   /* libère la place de la sidebar fixe */
+      padding-top: var(--hh);     /* libère la place du header fixe */
+      box-sizing: border-box;
+    }
+
+    /* Barre A (sticky) */
+    .barA{
+      position: sticky;
+      top: 0;                     /* colle sous le header car main a déjà un padding-top */
+      z-index: 30;
+      min-height: var(--barA-h, 52px);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 10px 16px;
+      background: rgba(255,255,255,.75);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 2px 10px -8px rgba(0,0,0,.25);
+    }
+
+    /* Barre B (sticky, empilée sous A) */
+    .barB{
+      position: sticky;
+      top: var(--barA-h, 52px);   /* colle juste sous la barre A */
+      z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 10px 16px;
+      background: rgba(255,255,255,.75);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    /* Contenu */
+    .card{
+      margin: 16px; padding: 16px; border-radius: 16px;
+      background: rgba(255,255,255,.7);
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 10px 30px -12px rgba(0,0,0,.2);
+    }
+    .spacer{ height: 1200px; background: linear-gradient(180deg,#fff, #eef2ff); border-radius: 12px; }
+    .btn{ padding: 8px 12px; border-radius: 999px; border:1px solid #c7d2fe; background:#2156d6; color:#fff; }
+    .pill{ padding: 6px 10px; border-radius: 999px; border:1px solid #e5e7eb; background:#fff; }
+  </style>
+</head>
+<body class="">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">SIDEBAR</div>
+    <nav class="nav">
+      <a href="#">Manage Content</a>
+      <a href="#">Inbox</a>
+      <a href="#">Testimonials</a>
+      <a href="#">Settings</a>
+    </nav>
+  </aside>
+
+  <!-- Header -->
+  <header class="header">
+    <div>HEADER (fixe)</div>
+    <div>
+      <button class="pill" onclick="document.body.classList.toggle('sb-collapsed')">
+        Toggle Sidebar Width
+      </button>
+    </div>
+  </header>
+
+  <!-- Main (unique scroll container) -->
+  <main class="main">
+    <!-- Barre A (sticky) -->
+    <div class="barA" style="--barA-h:52px">
+      <div>
+        <button class="pill">FR</button>
+        <button class="pill">EN</button>
+      </div>
+      <div>
+        <button class="pill">Refresh</button>
+        <button class="btn">Edit Mode</button>
+      </div>
+    </div>
+
+    <!-- Barre B (sticky) -->
+    <nav class="barB">
+      <div>Logo</div>
+      <div style="display:flex; gap:8px;">
+        <button class="pill">Home</button>
+        <button class="pill">About</button>
+        <button class="pill">Portfolio</button>
+        <button class="pill">Contact</button>
+        <button class="pill">Footer</button>
+      </div>
+    </nav>
+
+    <!-- Contenu long -->
+    <section class="card">
+      <h3>Bloc 1</h3>
+      <div class="spacer"></div>
+    </section>
+    <section class="card">
+      <h3>Bloc 2</h3>
+      <div class="spacer"></div>
+    </section>
+    <section class="card">
+      <h3>Bloc 3</h3>
+      <div class="spacer"></div>
+    </section>
+  </main>
+</body>
+</html>

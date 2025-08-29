@@ -1,0 +1,14 @@
+{
+  "header": {
+    "home": "Accueil",
+    "about": "À propos",
+    "portfolio": "Portfolio",
+    "contact": "Contact"
+  },
+  "home": {
+    "welcome": "Bienvenue chez H&S",
+    "description": "Optimisez vos processus avec des solutions SAP sur mesure",
+    "contact_button": "Contactez-nous",
+    "learn_more_button": "En savoir plus"
+  }
+}

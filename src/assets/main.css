@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Utilitaires globaux pour l’admin */
+/* .admin-sticky { position: sticky; top: var(--hh); z-index: 30; }
+.admin-affix  { position: fixed;  top: var(--hh); left: var(--sbw); right: 0; z-index: 45; } */
+
+/* Fond global clair + couleur de texte par défaut */
+@layer base {
+  body {
+    @apply bg-ink-50 text-ink-800;
+  }
+}
+
+/* Card utilitaire cohérente partout */
+@layer components {
+  .app-card {
+    @apply bg-white rounded-2xl shadow-card border border-gray-100;
+  }
+}
