@@ -141,6 +141,7 @@ import axios from "axios";
 import { mapGetters } from "vuex";
 import { useToast } from "vue-toastification";
 import AddTemoignage from "@/components/Visitor_Component/Shared/AddTemoignage.vue";
+import http from "@/api/http";
 
 export default {
   name: "TemoignageComponent",
@@ -217,8 +218,8 @@ export default {
       try {
         // UI (badge/title/subtitle/cta) — keep this
         try {
-          const { data: uiData } = await axios.get(
-            `${process.env.VUE_APP_API_BASE}/api/temoignage-ui`,
+          const { data: uiData } = await http.get(
+            "temoignage-ui",
             { params: { langue: lang } } // keep langue param
           );
           this.ui = uiData?.ui || {};
@@ -227,8 +228,8 @@ export default {
         }
 
         try {
-          const { data: titleData } = await axios.get(
-            `${process.env.VUE_APP_API_BASE}/api/temoignage-title`,
+          const { data: titleData } = await http.get(
+            "temoignage-title",
             { params: { langue: lang } }
           );
           this.temoignage_title = titleData?.singleContenu || null;
@@ -237,8 +238,8 @@ export default {
         }
 
         // Approved list
-        const { data } = await axios.get(
-          `${process.env.VUE_APP_API_BASE}/api/temoignages/approuves`
+        const { data } = await http.get(
+          "temoignages/approuves"
         );
         this.temoignages = Array.isArray(data?.temoignages) ? data.temoignages : [];
       } catch (e) {

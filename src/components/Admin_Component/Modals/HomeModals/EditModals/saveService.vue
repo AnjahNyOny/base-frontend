@@ -83,11 +83,8 @@
                 placeholder="Rechercher un service…" />
             </div>
             <div class="flex items-center gap-2">
-              <button
-                type="button"
-                @click="toggleAllSmart"
-                class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200"
-              >
+              <button type="button" @click="toggleAllSmart"
+                class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200">
                 <i :class="allExpanded ? 'fas fa-minus-square' : 'fas fa-plus-square'"></i>
                 {{ allExpanded ? 'Tout fermer' : 'Tout ouvrir' }}
               </button>
@@ -118,13 +115,9 @@
               </span>
               <!-- quick actions -->
               <div class="hidden sm:flex items-center gap-2 mr-2">
-                <button
-                  type="button"
-                  @click.stop="duplicateService(getIndex(service))"
+                <button type="button" @click.stop="duplicateService(getIndex(service))"
                   class="inline-flex items-center justify-center h-8 w-8 rounded-md text-ink-500 hover:bg-ink-50"
-                  aria-label="Dupliquer"
-                  title="Dupliquer"
-                >
+                  aria-label="Dupliquer" title="Dupliquer">
                   <i class="fas fa-clone"></i>
                 </button>
                 <button type="button" @click.stop="confirmDeletion(getIndex(service), service.id)"
@@ -143,17 +136,11 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="sm:col-span-2">
                   <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Titre</label>
-                  <input
-                    type="text"
-                    v-model="service.titre"
-                    @blur="markServiceTouched(getIndex(service), 'titre')"
-                    :ref="el => setTitleRef(getIndex(service), el)"
-                    :class="[
+                  <input type="text" v-model="service.titre" @blur="markServiceTouched(getIndex(service), 'titre')"
+                    :ref="el => setTitleRef(getIndex(service), el)" :class="[
                       'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
                       servicesTouched[getIndex(service)]?.titre && servicesErrors[getIndex(service)]?.titre ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                    ]"
-                    placeholder="Ex: Intégration SAP"
-                  />
+                    ]" placeholder="Ex: Intégration SAP" />
                   <p v-if="servicesTouched[getIndex(service)]?.titre && servicesErrors[getIndex(service)]?.titre"
                     class="mt-1 text-xs text-red-600">
                     {{ servicesErrors[getIndex(service)].titre }}
@@ -163,17 +150,12 @@
                 <div class="sm:col-span-2">
                   <label
                     class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Description</label>
-                  <textarea
-                    v-model="service.description"
-                    rows="3"
+                  <textarea v-model="service.description" rows="3"
                     @blur="markServiceTouched(getIndex(service), 'description')"
-                    :ref="el => setDescRef(getIndex(service), el)"
-                    :class="[
+                    :ref="el => setDescRef(getIndex(service), el)" :class="[
                       'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300 resize-y',
                       servicesTouched[getIndex(service)]?.description && servicesErrors[getIndex(service)]?.description ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                    ]"
-                    placeholder="Détail bref du service… (max 300 caractères)"
-                  ></textarea>
+                    ]" placeholder="Détail bref du service… (max 300 caractères)"></textarea>
                   <div class="mt-1 flex items-center justify-between">
                     <p v-if="servicesTouched[getIndex(service)]?.description && servicesErrors[getIndex(service)]?.description"
                       class="text-xs text-red-600">
@@ -186,17 +168,12 @@
                 <div>
                   <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">URL de
                     l'image</label>
-                  <input
-                    type="text"
-                    v-model="service.image_url"
+                  <input type="text" v-model="service.image_url"
                     @blur="markServiceTouched(getIndex(service), 'image_url')"
-                    :ref="el => setUrlRef(getIndex(service), el)"
-                    :class="[
+                    :ref="el => setUrlRef(getIndex(service), el)" :class="[
                       'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
                       servicesTouched[getIndex(service)]?.image_url && servicesErrors[getIndex(service)]?.image_url ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                    ]"
-                    placeholder="https://…"
-                  />
+                    ]" placeholder="https://…" />
                   <p v-if="servicesTouched[getIndex(service)]?.image_url && servicesErrors[getIndex(service)]?.image_url"
                     class="mt-1 text-xs text-red-600">
                     {{ servicesErrors[getIndex(service)].image_url }}
@@ -206,17 +183,11 @@
                 <div>
                   <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Texte alternatif
                     (alt)</label>
-                  <input
-                    type="text"
-                    v-model="service.alt"
-                    @blur="markServiceTouched(getIndex(service), 'alt')"
-                    :ref="el => setAltRef(getIndex(service), el)"
-                    :class="[
+                  <input type="text" v-model="service.alt" @blur="markServiceTouched(getIndex(service), 'alt')"
+                    :ref="el => setAltRef(getIndex(service), el)" :class="[
                       'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
                       servicesTouched[getIndex(service)]?.alt && servicesErrors[getIndex(service)]?.alt ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                    ]"
-                    placeholder="Description de l’image"
-                  />
+                    ]" placeholder="Description de l’image" />
                   <p v-if="servicesTouched[getIndex(service)]?.alt && servicesErrors[getIndex(service)]?.alt"
                     class="mt-1 text-xs text-red-600">
                     {{ servicesErrors[getIndex(service)].alt }}
@@ -255,12 +226,9 @@
       </div>
 
       <!-- Modal de confirmation -->
-      <ConfirmationModal
-        v-if="showConfirm"
+      <ConfirmationModal v-if="showConfirm"
         :message="`Voulez-vous vraiment supprimer « ${serviceToDeleteTitle || 'ce service'} » ?`"
-        @confirm="deleteService"
-        @cancel="showConfirm = false"
-      />
+        @confirm="deleteService" @cancel="showConfirm = false" />
     </div>
   </div>
 </template>
@@ -268,8 +236,9 @@
 <script>
 import { useToast } from "vue-toastification";
 import ConfirmationModal from "@/components/Admin_Component/Modals/ConfirmationModal.vue";
-import { fetchPageIdByLangAndTitle } from "@/utils/pageUtils";
-import axios from "axios";
+import { fetchPageIdByCode } from "@/utils/pageUtils";
+import http from "@/api/http";
+
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
@@ -454,7 +423,7 @@ export default {
         if (!resp.ok) {
           // rollback
           this.editableServices.splice(idx, 0, removed);
-          this.servicesTouched.splice(idx, 0, removedTouched || { titre:false, description:false, image_url:false, alt:false });
+          this.servicesTouched.splice(idx, 0, removedTouched || { titre: false, description: false, image_url: false, alt: false });
           const err = await resp.json().catch(() => ({}));
           throw new Error(err.message || 'Erreur lors de la suppression');
         }
@@ -481,10 +450,10 @@ export default {
         if (!Number.isFinite(pageIdNum) || pageIdNum <= 0) {
           try {
             const lang = (this.langue || 'fr').trim() || 'fr';
-            const resolvedId = await fetchPageIdByLangAndTitle(this.pageCode || 'home', lang);
+            const resolvedId = await fetchPageIdByCode(this.pageCode || 'home', lang);
             pageIdNum = Number(resolvedId);
           } catch (e) {
-            console.warn("[ServicesEditModal] Échec de résolution page_id via fetchPageIdByLangAndTitle:", e?.message || e);
+            console.warn("[ServicesEditModal] Échec de résolution page_id via fetchPageIdByCode:", e?.message || e);
           }
         }
         if (!Number.isFinite(pageIdNum) || pageIdNum <= 0) {
@@ -534,8 +503,8 @@ export default {
               description: (s.description || "").trim(),
               page_id: pageIdNum, // backend createService requires page_id
             };
-            const url = `${BASE}/api/services`;
-            const { data } = await axios.post(url, payload);
+
+            const { data } = await http.post("services", payload);
             const newId = data?.id ?? data?.service?.id ?? data?.insertId ?? null;
             if (newId) {
               s.id = newId;
@@ -543,7 +512,7 @@ export default {
               // Si une image a été saisie dans l'UI, on l’upsert via l’API images (si présente dans ton backend)
               if ((s.image_url && s.image_url.trim()) || (s.alt && s.alt.trim())) {
                 try {
-                  await axios.post(`${BASE}/api/images`, {
+                  await http.post("images", {
                     contenu_id: newId,
                     image_url: s.image_url?.trim() || null,
                     alt: s.alt?.trim() || "",
@@ -585,8 +554,8 @@ export default {
             // date_publication: s.date_publication || null,
           }));
 
-        const bulkUrl = `${BASE}/api/services`;
-        await axios.put(bulkUrl, {
+
+        await http.put("services", {
           servicesTitle: servicesTitlePayload,
           servicesList: servicesListPayload,
         });

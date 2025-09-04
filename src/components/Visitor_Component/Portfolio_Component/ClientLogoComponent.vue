@@ -9,10 +9,8 @@
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <!-- Admin -->
       <div v-if="isEditMode" class="flex justify-center gap-3 sm:gap-4 mb-8">
-        <button
-          @click="editLogo"
-          class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium text-ink-800 bg-white border border-gray-300 rounded-full hover:bg-gray-100 shadow-sm transition"
-        >
+        <button @click="editLogo"
+          class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium text-ink-800 bg-white border border-gray-300 rounded-full hover:bg-gray-100 shadow-sm transition">
           <i class="fas fa-pen-to-square text-sm"></i> {{ getLangue === 'en' ? 'Edit' : 'Éditer' }}
         </button>
         <!-- <button
@@ -33,14 +31,13 @@
           {{ getLangue === 'en' ? 'Partners' : 'Partenaires' }}
         </span> -->
 
-        <h2
-          class="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight
-                 bg-gradient-to-r from-brand-700 via-indigo-700 to-brand-600 bg-clip-text text-transparent"
-        >
+        <h2 class="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight
+                 bg-gradient-to-r from-brand-700 via-indigo-700 to-brand-600 bg-clip-text text-transparent">
           {{ partnerTitle?.titre || (getLangue === 'en' ? 'Trusted by leading companies' : 'Ils nous font confiance') }}
         </h2>
 
-        <p v-if="partnerTitle?.description" class="mt-3 text-ink-600 text-base sm:text-lg max-w-3xl mx-auto leading-relaxed">
+        <p v-if="partnerTitle?.description"
+          class="mt-3 text-ink-600 text-base sm:text-lg max-w-3xl mx-auto leading-relaxed">
           {{ partnerTitle.description }}
         </p>
 
@@ -52,12 +49,12 @@
         <!-- skeleton marquee -->
         <div class="rounded-2xl border border-slate-200 bg-white/70 p-4 overflow-hidden">
           <div class="flex gap-10 animate-pulse">
-            <div v-for="i in 8" :key="'m-skel-'+i" class="h-12 w-28 bg-slate-200 rounded"></div>
+            <div v-for="i in 8" :key="'m-skel-' + i" class="h-12 w-28 bg-slate-200 rounded"></div>
           </div>
         </div>
         <!-- skeleton grid -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
-          <div v-for="i in 10" :key="'g-skel-'+i" class="rounded-xl border border-slate-200 bg-white p-5">
+          <div v-for="i in 10" :key="'g-skel-' + i" class="rounded-xl border border-slate-200 bg-white p-5">
             <div class="h-12 bg-slate-200 rounded animate-pulse"></div>
             <div class="h-3 w-20 bg-slate-200 rounded mt-3 animate-pulse"></div>
           </div>
@@ -67,23 +64,14 @@
       <!-- Content -->
       <template v-else>
         <!-- Marquee (si assez de logos) -->
-        <div v-if="logoList.length > 8" class="group rounded-2xl border border-slate-200 bg-white/70 backdrop-blur-sm shadow-soft overflow-hidden p-4">
-          <div
-            class="flex gap-10 items-center marquee"
-            :style="{'--marquee-duration': marqueeDuration}"
-          >
-            <div
-              v-for="(logo, idx) in marqueeLogos"
-              :key="'mq-'+(logo.id || idx)+'-'+idx"
-              class="shrink-0"
-            >
+        <div v-if="logoList.length > 8"
+          class="group rounded-2xl border border-slate-200 bg-white/70 backdrop-blur-sm shadow-soft overflow-hidden p-4">
+          <div class="flex gap-10 items-center marquee" :style="{ '--marquee-duration': marqueeDuration }">
+            <div v-for="(logo, idx) in marqueeLogos" :key="'mq-' + (logo.id || idx) + '-' + idx" class="shrink-0">
               <div class="px-6 py-4 rounded-xl ring-1 ring-slate-100 bg-white shadow-sm hover:shadow-md transition">
-                <img
-                  :src="logo.image_url || placeholder"
-                  :alt="logo.alt || logo.titre || ('Logo ' + (idx+1))"
+                <img :src="logo.image_url || placeholder" :alt="logo.alt || logo.titre || ('Logo ' + (idx + 1))"
                   loading="lazy"
-                  class="h-12 sm:h-14 object-contain opacity-80 grayscale transition group-hover:opacity-100 group-hover:grayscale-0"
-                />
+                  class="h-12 sm:h-14 object-contain opacity-80 grayscale transition group-hover:opacity-100 group-hover:grayscale-0" />
               </div>
             </div>
           </div>
@@ -91,28 +79,21 @@
 
         <!-- Mur de logos -->
         <div class="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
-          <article
-            v-for="(logo, index) in logoList"
-            :key="logo.id || index"
-            class="group relative rounded-xl bg-white ring-1 ring-slate-100 shadow-sm hover:shadow-card transition overflow-hidden"
-          >
+          <article v-for="(logo, index) in logoList" :key="logo.id || index"
+            class="group relative rounded-xl bg-white ring-1 ring-slate-100 shadow-sm hover:shadow-card transition overflow-hidden">
             <div class="px-6 py-8 grid place-items-center bg-ink-50/50">
-              <img
-                :src="logo.image_url || placeholder"
-                :alt="logo.alt || logo.titre || ('Logo ' + (index+1))"
+              <img :src="logo.image_url || placeholder" :alt="logo.alt || logo.titre || ('Logo ' + (index + 1))"
                 loading="lazy"
-                class="max-h-12 sm:max-h-14 object-contain opacity-80 grayscale group-hover:opacity-100 group-hover:grayscale-0 group-hover:scale-[1.02] transition duration-300"
-              />
+                class="max-h-12 sm:max-h-14 object-contain opacity-80 grayscale group-hover:opacity-100 group-hover:grayscale-0 group-hover:scale-[1.02] transition duration-300" />
             </div>
             <div class="px-4 py-3 text-center">
               <p class="text-[12px] font-medium text-ink-600 truncate">
-                {{ logo.titre || logo.alt || ('Partenaire ' + (index+1)) }}
+                {{ logo.titre || logo.alt || ('Partenaire ' + (index + 1)) }}
               </p>
             </div>
             <!-- bordure d’accent au hover -->
             <span
-              class="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-brand-500 to-brand-400 transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"
-            />
+              class="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-brand-500 to-brand-400 transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
           </article>
         </div>
 
@@ -128,7 +109,8 @@
 <script>
 import axios from "axios";
 import { mapGetters } from "vuex";
-import { fetchPageIdByLangAndTitle } from "@/utils/pageUtils";
+import { fetchPageIdByCode } from "@/utils/pageUtils";
+import http from "@/api/http";
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
@@ -174,7 +156,7 @@ export default {
       const direct = Number(this.pageId);
       if (Number.isFinite(direct) && direct > 0) return direct;
 
-      const resolved = await fetchPageIdByLangAndTitle(this.pageCode || "portfolio", lang || "fr");
+      const resolved = await fetchPageIdByCode(this.pageCode || "portfolio", lang || "fr");
       const n = Number(resolved?.page_id ?? resolved?.id ?? resolved);
       return Number.isFinite(n) && n > 0 ? n : null;
     },
@@ -189,7 +171,7 @@ export default {
           return;
         }
 
-        const { data } = await axios.get(`${API_BASE}/api/client-logo`, {
+        const { data } = await http.get("client-logo", {
           params: { page_id: pageId },
         });
 
@@ -240,20 +222,40 @@ export default {
 .marquee {
   animation: marquee var(--marquee-duration, 30s) linear infinite;
 }
+
 .group:hover .marquee {
   animation-play-state: paused;
 }
+
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); } /* car on a dupliqué la liste */
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+
+  /* car on a dupliqué la liste */
 }
+
 /* Accessibilité mouvement */
 @media (prefers-reduced-motion: reduce) {
-  .marquee { animation-duration: 0.001s; }
-  .group:hover .marquee { animation-play-state: running; }
+  .marquee {
+    animation-duration: 0.001s;
+  }
+
+  .group:hover .marquee {
+    animation-play-state: running;
+  }
 }
 
 /* Ombres douces cohérentes au design */
-.shadow-soft { box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08); }
-.shadow-card { box-shadow: 0 20px 60px -30px rgba(30, 64, 175, .22); }
+.shadow-soft {
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+}
+
+.shadow-card {
+  box-shadow: 0 20px 60px -30px rgba(30, 64, 175, .22);
+}
 </style>

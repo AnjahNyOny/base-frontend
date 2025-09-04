@@ -1,18 +1,9 @@
 <template>
   <section class="relative">
-    <MotifBackdrop 
-    :show-grid="false" 
-    :show-tiled-pattern="false" 
-    :show-paper-field="false" 
-    :random-icons="true"
-      :random-density="1" 
-      :size-min="28" 
-      :size-max="60" 
-      :opacity-min="0.10" 
-      :opacity-max="0.28"
-      :kinds="['logo', 'code', 'terminal', 'braces','db', 'link']" 
-      :weights="{ logo: 2, code: 1.5, terminal: 1, mail: 0 }"
-      :seed="2025" />
+    <MotifBackdrop :show-grid="false" :show-tiled-pattern="false" :show-paper-field="false" :random-icons="true"
+      :random-density="1" :size-min="28" :size-max="60" :opacity-min="0.10" :opacity-max="0.28"
+      :kinds="['logo', 'code', 'terminal', 'braces', 'db', 'link']"
+      :weights="{ logo: 2, code: 1.5, terminal: 1, mail: 0 }" :seed="2025" />
     <!-- En-tête section (plus statutaire) -->
     <div class="text-center">
       <!-- <span
@@ -28,9 +19,9 @@
           class="relative z-10 text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-brand-700 via-indigo-700 to-brand-600 bg-clip-text text-transparent">
           {{ serviceTitle?.titre || (effectiveLang === 'en' ? 'What We Do Best' : 'Ce que nous faisons de mieux') }}
         </h2>
-              <p v-if="serviceTitle?.description" class="mt-4 max-w-3xl mx-auto text-base sm:text-lg text-slate-600">
-        {{ serviceTitle.description }}
-      </p>
+        <p v-if="serviceTitle?.description" class="mt-4 max-w-3xl mx-auto text-base sm:text-lg text-slate-600">
+          {{ serviceTitle.description }}
+        </p>
       </div>
 
 
@@ -152,8 +143,8 @@
 </template>
 
 <script>
-import axios from "axios";
-import { fetchPageIdByLangAndTitle } from "@/utils/pageUtils";
+import http from "@/api/http";
+import { fetchPageIdByCode } from "@/utils/pageUtils";
 import { mapGetters } from "vuex";
 import MotifBackdrop from "@/components/ui/MotifBackdrop.vue";
 
@@ -262,7 +253,7 @@ export default {
         } else {
           const lang = this.effectiveLang;
           const code = this.effectivePageCode;
-          const idOrObj = await fetchPageIdByLangAndTitle(code, lang);
+          const idOrObj = await fetchPageIdByCode(code, lang);
           const pid =
             typeof idOrObj === "number"
               ? idOrObj
@@ -286,8 +277,8 @@ export default {
     async fetchByPageId(pid) {
       this.loading = true;
       try {
-        const { data } = await axios.get(
-          `${process.env.VUE_APP_API_BASE}/api/services`,
+        const { data } = await http.get(
+          "services",
           { params: { page_id: pid } }
         );
         this.serviceTitle = data?.serviceTitle || {};

@@ -1525,6 +1525,8 @@ import { useToast } from "vue-toastification";
 import { useInbox } from "@/store/inbox";
 import http from "@/api/http";
 
+
+
 /* =========================
    Types
    ========================= */
@@ -1766,7 +1768,7 @@ const removeThread = async () => {
   if (!yes) return;
 
   try {
-    await http.delete(`/api/contact/threads/${cur.id}`);
+    await http.delete(`/contact/threads/${cur.id}`);
     toast.success("Fil supprimé.");
     selectedIds.value = selectedIds.value.filter((i) => i !== cur.id);
     await inbox.fetchList();
@@ -1787,7 +1789,7 @@ const onBulkDelete = async () => {
 
   try {
     // ✅ utilise l’endpoint bulk du back
-    await http.delete(`/api/contact/threads`, { data: { ids: selectedIds.value } });
+    await http.delete(`/contact/threads`, { data: { ids: selectedIds.value } });
     toast.success("Fils supprimés.");
     selectedIds.value = [];
     await inbox.fetchList();
@@ -1824,7 +1826,7 @@ async function confirmDeleteThread() {
 
   deleting.value = true;
   try {
-    await http.delete(`/api/contact/threads/${id}`);
+    await http.delete(`/contact/threads/${id}`);
     toast.success("Fil supprimé.");
     selectedIds.value = selectedIds.value.filter((x) => x !== id);
     confirmDeleteOpen.value = false;
@@ -1867,7 +1869,7 @@ async function confirmBulkDelete() {
   bulkDeleting.value = true;
 
   try {
-    await http.delete(`/api/contact/threads`, { data: { ids: selectedIds.value } });
+    await http.delete("/contact/threads", { data: { ids: selectedIds.value } });
     toast.success("Fils supprimés.");
     selectedIds.value = [];
     bulkDeleteOpen.value = false;
@@ -2111,16 +2113,9 @@ async function sendReply() {
     // ✅ Utilise axios via ton client `http` (qui peut déjà poser Authorization)
     // En plus, on passe le header explicitement depuis localStorage (ceinture + bretelles)
     const token = localStorage.getItem('auth_token');
-    const resp = await fetch(`${API}/api/contact/threads/${current.value.id}/reply`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
-      },
-      credentials: 'include',
-      body: JSON.stringify(payload),
-    });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+// APRÈS (axios instance http)
+await http.post(`contact/threads/${current.value.id}/reply`, payload);
+
 
     progress.value = 100;
     toast.success("Réponse envoyée.");

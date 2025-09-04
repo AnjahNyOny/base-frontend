@@ -195,12 +195,10 @@
 </template>
 
 <script>
+import http from "@/api/http";
 import axios from "axios";
 
-const API_BASE =
-  (import.meta.env && import.meta.env.VITE_API_BASE) ||
-  process.env.VUE_APP_API_BASE ||
-  "";
+const API_BASE = String(process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
 export default {
   name: "LoginView",
@@ -233,7 +231,7 @@ export default {
 
       try {
         const base = String(API_BASE || "").replace(/\/+$/, "");
-        const { data } = await axios.post(`${base}/api/login`, {
+        const { data } = await http.post("login", {
           username: this.username,
           password: this.password,
         });

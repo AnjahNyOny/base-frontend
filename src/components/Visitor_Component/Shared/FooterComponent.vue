@@ -134,7 +134,8 @@
 </template>
 
 <script>
-import axios from "axios";
+import http from "@/api/http";
+
 
 export default {
   name: "FooterComponent",
@@ -202,7 +203,7 @@ export default {
       try {
         this.loading = true;
         this.error = null;
-        const { data } = await axios.get(`${process.env.VUE_APP_API_BASE}/api/footer-content`, {
+        const { data } = await http.get("footer-content", {
           params: { langue: this.currentLang },
         });
         this.main = data.main || null;

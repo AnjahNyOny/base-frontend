@@ -102,7 +102,7 @@ import modalMap from "@/config/modalMap";
 import addModalMap from "@/config/addModalMap";
 import addHandlers from "@/config/addHandlers";
 import saveHandlers from "@/config/saveHandlers";
-import { fetchPageIdByLangAndTitle } from "@/utils/pageUtils";
+import { fetchPageIdByCode } from "@/utils/pageUtils";
 import { mapGetters, mapActions } from "vuex";
 
 export default {
@@ -219,13 +219,13 @@ export default {
       const key = `${code}:${langue}`;
       if (!this.pageIds[key]) {
         try {
-          const idOrObj = await fetchPageIdByLangAndTitle(code, langue);
+          const idOrObj = await fetchPageIdByCode(code, langue);
           const id = typeof idOrObj === 'number' ? idOrObj : (idOrObj?.page_id ?? idOrObj?.id ?? null);
           if (id) {
             // this.pageIds[code] = id;
             this.pageIds[key] = id;
           } else {
-            console.warn('[ManageContentView] fetchPageIdByLangAndTitle returned no id for', code, langue, idOrObj);
+            console.warn('[ManageContentView] fetchPageIdByCode returned no id for', code, langue, idOrObj);
           }
         } catch (e) {
           console.error(`[ManageContentView] Impossible de récupérer page_id pour ${code}/${langue}`, e);
@@ -288,8 +288,8 @@ export default {
         const codePage = this.currentView;
         const langue = this.currentLang;
 
-        // fetchPageIdByLangAndTitle may return a number or an object
-        const pageData = await fetchPageIdByLangAndTitle(codePage, langue);
+        // fetchPageIdByCode may return a number or an object
+        const pageData = await fetchPageIdByCode(codePage, langue);
         const resolvedId = typeof pageData === 'number'
           ? pageData
           : (pageData?.page_id ?? pageData?.id ?? null);

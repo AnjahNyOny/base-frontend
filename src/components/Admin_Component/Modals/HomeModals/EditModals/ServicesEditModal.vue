@@ -1,7 +1,7 @@
 <template>
   <!-- Backdrop -->
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
-       @keydown.esc="$emit('close')" tabindex="-1">
+    @keydown.esc="$emit('close')" tabindex="-1">
     <!-- Modal card -->
     <div
       class="relative w-11/12 md:w-3/4 lg:w-[900px] max-h-[90vh] overflow-hidden rounded-2xl bg-white/95 backdrop-blur border border-gray-100 shadow-2xl animate-[modalIn_.2s_ease-out]"
@@ -9,7 +9,8 @@
       <!-- Header -->
       <div class="relative px-6 sm:px-8 pt-6 pb-4 border-b border-gray-100">
         <div class="flex items-start gap-3">
-          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+          <span
+            class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
             <i class="fas fa-layer-group"></i>
           </span>
           <div>
@@ -17,8 +18,8 @@
             <p class="text-ink-500 text-sm">Mettez à jour le titre de la section et le contenu de chaque carte.</p>
           </div>
           <button @click="$emit('close')"
-                  class="ml-auto inline-flex items-center justify-center h-9 w-9 rounded-lg text-ink-400 hover:text-ink-700 hover:bg-ink-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-                  aria-label="Fermer">
+            class="ml-auto inline-flex items-center justify-center h-9 w-9 rounded-lg text-ink-400 hover:text-ink-700 hover:bg-ink-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+            aria-label="Fermer">
             <i class="fas fa-xmark"></i>
           </button>
         </div>
@@ -37,9 +38,8 @@
               <label for="section-title" class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
                 Titre
               </label>
-              <input
-                id="section-title" type="text" v-model="editableServiceTitle.titre" @blur="markSectionTouched('titre')"
-                :class="[
+              <input id="section-title" type="text" v-model="editableServiceTitle.titre"
+                @blur="markSectionTouched('titre')" :class="[
                   'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
                   sectionTouched.titre && sectionErrors.titre ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
                 ]" placeholder="Ex: Nos Services" />
@@ -49,9 +49,8 @@
             </div>
             <div>
               <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Description</label>
-              <textarea
-                v-model="editableServiceTitle.description" rows="3" maxlength="300" @blur="markSectionTouched('description')"
-                :class="[
+              <textarea v-model="editableServiceTitle.description" rows="3" maxlength="300"
+                @blur="markSectionTouched('description')" :class="[
                   'w-full rounded-lg border bg-white px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
                   sectionTouched.description && sectionErrors.description ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
                 ]" placeholder="Bref texte d’introduction…"></textarea>
@@ -74,17 +73,17 @@
             <div class="relative w-full sm:max-w-sm">
               <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"></i>
               <input v-model.trim="searchQuery" type="text"
-                     class="w-full rounded-full border border-gray-300 bg-white pl-9 pr-3 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300"
-                     placeholder="Rechercher un service…" />
+                class="w-full rounded-full border border-gray-300 bg-white pl-9 pr-3 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300"
+                placeholder="Rechercher un service…" />
             </div>
             <div class="flex items-center gap-2">
               <button type="button" @click="toggleAllSmart"
-                      class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200">
+                class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200">
                 <i :class="allExpanded ? 'fas fa-minus-square' : 'fas fa-plus-square'"></i>
                 {{ allExpanded ? 'Tout fermer' : 'Tout ouvrir' }}
               </button>
               <button type="button" @click="addService"
-                      class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700">
+                class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700">
                 <i class="fas fa-plus"></i>
                 Ajouter un service
               </button>
@@ -93,37 +92,37 @@
 
           <!-- Accordion items -->
           <!-- On itère sur editableServices (index stable), et on filtre via v-if -->
-          <div v-for="(service, idx) in editableServices"
-               :key="service.id || service.__key || idx"
-               v-if="matchesSearch(service)"
-               class="rounded-xl border border-gray-100 bg-white shadow-soft overflow-hidden mb-4">
+          <div v-for="(service, idx) in editableServices" :key="service.id || service.__key || idx"
+            v-if="matchesSearch(service)"
+            class="rounded-xl border border-gray-100 bg-white shadow-soft overflow-hidden mb-4">
             <!-- Row header -->
             <button type="button" class="w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-ink-50/60"
-                    @click="toggle(idx)">
-              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+              @click="toggle(idx)">
+              <span
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100">
                 <i class="fas fa-layer-group"></i>
               </span>
               <span class="min-w-0 flex-1 truncate text-ink-900 font-medium">
                 {{ service.titre || `Service ${idx + 1}` }}
               </span>
               <span v-if="!service.id"
-                    class="ml-2 inline-flex items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 px-2 py-0.5 text-[11px] font-medium">
+                class="ml-2 inline-flex items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 px-2 py-0.5 text-[11px] font-medium">
                 Nouveau
               </span>
               <div class="hidden sm:flex items-center gap-2 mr-2">
                 <button type="button" @click.stop="duplicateService(idx)"
-                        class="inline-flex items-center justify-center h-8 w-8 rounded-md text-ink-500 hover:bg-ink-50"
-                        aria-label="Dupliquer" title="Dupliquer">
+                  class="inline-flex items-center justify-center h-8 w-8 rounded-md text-ink-500 hover:bg-ink-50"
+                  aria-label="Dupliquer" title="Dupliquer">
                   <i class="fas fa-clone"></i>
                 </button>
                 <button type="button" @click.stop="confirmDeletion(idx, service.id)"
-                        class="inline-flex items-center justify-center h-8 w-8 rounded-md text-red-600 hover:bg-red-50"
-                        aria-label="Supprimer">
+                  class="inline-flex items-center justify-center h-8 w-8 rounded-md text-red-600 hover:bg-red-50"
+                  aria-label="Supprimer">
                   <i class="fas fa-trash-can"></i>
                 </button>
               </div>
               <i class="fas fa-chevron-down text-ink-400 transition-transform duration-200"
-                 :class="{ 'rotate-180': isExpanded(idx) }"></i>
+                :class="{ 'rotate-180': isExpanded(idx) }"></i>
             </button>
 
             <!-- Row details -->
@@ -132,27 +131,26 @@
                 <div class="sm:col-span-2">
                   <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Titre</label>
                   <input type="text" v-model="service.titre" @blur="markServiceTouched(idx, 'titre')"
-                         :ref="el => setTitleRef(idx, el)"
-                         :class="[
-                           'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
-                           servicesTouched[idx]?.titre && servicesErrors[idx]?.titre ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                         ]" placeholder="Ex: Intégration SAP" />
+                    :ref="el => setTitleRef(idx, el)" :class="[
+                      'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
+                      servicesTouched[idx]?.titre && servicesErrors[idx]?.titre ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
+                    ]" placeholder="Ex: Intégration SAP" />
                   <p v-if="servicesTouched[idx]?.titre && servicesErrors[idx]?.titre" class="mt-1 text-xs text-red-600">
                     {{ servicesErrors[idx].titre }}
                   </p>
                 </div>
 
                 <div class="sm:col-span-2">
-                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Description</label>
+                  <label
+                    class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Description</label>
                   <textarea v-model="service.description" rows="3" maxlength="300"
-                            @blur="markServiceTouched(idx, 'description')" :ref="el => setDescRef(idx, el)"
-                            :class="[
-                              'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300 resize-y',
-                              servicesTouched[idx]?.description && servicesErrors[idx]?.description ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                            ]" placeholder="Détail bref du service… (max 300 caractères)"></textarea>
+                    @blur="markServiceTouched(idx, 'description')" :ref="el => setDescRef(idx, el)" :class="[
+                      'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300 resize-y',
+                      servicesTouched[idx]?.description && servicesErrors[idx]?.description ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
+                    ]" placeholder="Détail bref du service… (max 300 caractères)"></textarea>
                   <div class="mt-1 flex items-center justify-between">
                     <p v-if="servicesTouched[idx]?.description && servicesErrors[idx]?.description"
-                       class="text-xs text-red-600">
+                      class="text-xs text-red-600">
                       {{ servicesErrors[idx].description }}
                     </p>
                     <span class="ml-auto text-[11px] text-ink-400">{{ descCount(service) }}/300</span>
@@ -160,26 +158,27 @@
                 </div>
 
                 <div>
-                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">URL de l'image</label>
+                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">URL de
+                    l'image</label>
                   <input type="text" v-model="service.image_url" @blur="markServiceTouched(idx, 'image_url')"
-                         :ref="el => setUrlRef(idx, el)"
-                         :class="[
-                           'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
-                           servicesTouched[idx]?.image_url && servicesErrors[idx]?.image_url ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                         ]" placeholder="https://…" />
-                  <p v-if="servicesTouched[idx]?.image_url && servicesErrors[idx]?.image_url" class="mt-1 text-xs text-red-600">
+                    :ref="el => setUrlRef(idx, el)" :class="[
+                      'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
+                      servicesTouched[idx]?.image_url && servicesErrors[idx]?.image_url ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
+                    ]" placeholder="https://…" />
+                  <p v-if="servicesTouched[idx]?.image_url && servicesErrors[idx]?.image_url"
+                    class="mt-1 text-xs text-red-600">
                     {{ servicesErrors[idx].image_url }}
                   </p>
                 </div>
 
                 <div>
-                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Texte alternatif (alt)</label>
+                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Texte alternatif
+                    (alt)</label>
                   <input type="text" v-model="service.alt" @blur="markServiceTouched(idx, 'alt')"
-                         :ref="el => setAltRef(idx, el)"
-                         :class="[
-                           'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
-                           servicesTouched[idx]?.alt && servicesErrors[idx]?.alt ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                         ]" placeholder="Description de l’image" />
+                    :ref="el => setAltRef(idx, el)" :class="[
+                      'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
+                      servicesTouched[idx]?.alt && servicesErrors[idx]?.alt ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
+                    ]" placeholder="Description de l’image" />
                   <p v-if="servicesTouched[idx]?.alt && servicesErrors[idx]?.alt" class="mt-1 text-xs text-red-600">
                     {{ servicesErrors[idx].alt }}
                   </p>
@@ -189,7 +188,7 @@
               <!-- Row footer actions (mobile) -->
               <div class="mt-4 flex sm:hidden justify-end">
                 <button type="button" @click.stop="confirmDeletion(idx, service.id)"
-                        class="inline-flex items-center gap-2 text-red-600 hover:text-red-700 text-sm font-medium">
+                  class="inline-flex items-center gap-2 text-red-600 hover:text-red-700 text-sm font-medium">
                   <i class="fas fa-trash-can"></i>
                   Supprimer
                 </button>
@@ -200,14 +199,14 @@
       </div>
 
       <!-- Sticky footer actions -->
-      <div class="sticky bottom-0 w-full bg-white/90 backdrop-blur border-t border-gray-100 px-6 sm:px-8 py-4 flex items-center justify-end gap-3">
+      <div
+        class="sticky bottom-0 w-full bg-white/90 backdrop-blur border-t border-gray-100 px-6 sm:px-8 py-4 flex items-center justify-end gap-3">
         <button @click="onCancel" type="button"
-                class="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
+          class="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
           Annuler
         </button>
         <button @click="saveChanges" type="button" :disabled="hasErrors"
-                :title="hasErrors ? 'Veuillez corriger les erreurs avant d’enregistrer' : ''"
-                class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white
+          :title="hasErrors ? 'Veuillez corriger les erreurs avant d’enregistrer' : ''" class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white
                        bg-brand-600 hover:bg-brand-700 shadow-soft hover:shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300
                        disabled:opacity-60 disabled:cursor-not-allowed">
           <i class="fas fa-floppy-disk"></i>
@@ -226,8 +225,8 @@
 <script>
 import { useToast } from "vue-toastification";
 import ConfirmationModal from "@/components/Admin_Component/Modals/ConfirmationModal.vue";
-import { fetchPageIdByLangAndTitle } from "@/utils/pageUtils";
-import axios from "axios";
+import { fetchPageIdByCode } from "@/utils/pageUtils";
+import http from "@/api/http";
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
@@ -282,9 +281,9 @@ export default {
       return this.editableServices.map((s) => {
         const errors = { titre: null, image_url: null, description: null, alt: null };
         const title = (s.titre || "").replace(/\s+/g, " ").trim();
-        const desc  = s.description || "";
-        const url   = (s.image_url || "").trim();
-        const alt   = (s.alt || "").replace(/\s+/g, " ").trim();
+        const desc = s.description || "";
+        const url = (s.image_url || "").trim();
+        const alt = (s.alt || "").replace(/\s+/g, " ").trim();
 
         if (!title) errors.titre = "Le titre est obligatoire.";
         if (desc.length > 300) errors.description = `Max 300 caractères (${desc.length}/300).`;
@@ -326,7 +325,7 @@ export default {
         this.$nextTick(() => {
           try {
             this._initialHash = JSON.stringify({ t: this.editableServiceTitle, s: this.editableServices });
-          } catch {}
+          } catch { }
         });
       },
     },
@@ -350,9 +349,9 @@ export default {
 
     // ---- refs / focus
     setTitleRef(i, el) { if (el) this.titleRefs[i] = el; },
-    setDescRef(i, el)  { if (el) this.descRefs[i] = el; },
-    setUrlRef(i, el)   { if (el) this.urlRefs[i] = el; },
-    setAltRef(i, el)   { if (el) this.altRefs[i] = el; },
+    setDescRef(i, el) { if (el) this.descRefs[i] = el; },
+    setUrlRef(i, el) { if (el) this.urlRefs[i] = el; },
+    setAltRef(i, el) { if (el) this.altRefs[i] = el; },
     focusFirstField(i) {
       const el = this.titleRefs[i] || this.descRefs[i] || this.urlRefs[i] || this.altRefs[i];
       if (el?.focus) el.focus();
@@ -454,7 +453,7 @@ export default {
         let pageIdNum = Number(this.pageId);
         if (!Number.isFinite(pageIdNum) || pageIdNum <= 0) {
           const lang = (this.langue || "fr").trim() || "fr";
-          const resolvedId = await fetchPageIdByLangAndTitle(this.pageCode || "home", lang);
+          const resolvedId = await fetchPageIdByCode(this.pageCode || "home", lang);
           pageIdNum = Number(typeof resolvedId === "number" ? resolvedId : (resolvedId?.page_id ?? resolvedId?.id ?? NaN));
         }
         if (!Number.isFinite(pageIdNum) || pageIdNum <= 0) {
@@ -481,18 +480,18 @@ export default {
               description: (s.description || "").trim(),
               page_id: pageIdNum,
             };
-            const { data } = await axios.post(`${BASE}/api/services`, payload);
+            const { data } = await http.post("services", payload);
             const newId = data?.id ?? data?.service?.id ?? data?.insertId ?? null;
             if (newId) {
               s.id = newId;
               createdIds.push(newId);
               // image optionnelle à la création
               if ((s.image_url && s.image_url.trim()) || (s.alt && s.alt.trim())) {
-                await axios.post(`${BASE}/api/images`, {
+                await http.post("images", {
                   contenu_id: newId,
                   image_url: s.image_url?.trim() || null,
                   alt: s.alt?.trim() || "",
-                }).catch(() => {});
+                }).catch(() => { });
               }
             }
           }
@@ -517,7 +516,7 @@ export default {
             description: (s.description || "").trim(),
           }));
 
-        await axios.put(`${BASE}/api/services`, {
+        await http.put("services", {
           servicesTitle: servicesTitlePayload,
           servicesList: servicesListPayload,
           page_id: pageIdNum,
@@ -528,7 +527,7 @@ export default {
           const upserts = this.editableServices
             .filter(s => this.resolveServiceId(s))
             .filter(s => (s.image_url && s.image_url.trim()) || (s.alt && s.alt.trim()))
-            .map(s => axios.put(`${BASE}/api/images/by-contenu/${this.resolveServiceId(s)}`, {
+            .map(s => http.put(`images/by-contenu/${this.resolveServiceId(s)}`, {
               image_url: s.image_url?.trim() || "",
               alt: (s.alt || "").trim(),
             }));
@@ -546,7 +545,7 @@ export default {
         this.$nextTick(() => {
           try {
             this._initialHash = JSON.stringify({ t: this.editableServiceTitle, s: this.editableServices });
-          } catch {}
+          } catch { }
         });
       } catch (error) {
         // rollback local si échec
@@ -593,7 +592,7 @@ export default {
     if (this.servicesTouched.length !== this.editableServices.length) {
       this.servicesTouched = this.editableServices.map((_, i) => this.servicesTouched[i] || { titre: false, description: false, image_url: false, alt: false });
     }
-    try { this._initialHash = JSON.stringify({ t: this.editableServiceTitle, s: this.editableServices }); } catch {}
+    try { this._initialHash = JSON.stringify({ t: this.editableServiceTitle, s: this.editableServices }); } catch { }
 
     // Ctrl/Cmd + S
     this._onKeydown = (e) => {
@@ -613,8 +612,18 @@ export default {
 
 <style scoped>
 @keyframes modalIn {
-  from { opacity: 0; transform: translateY(6px) scale(.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
-.rotate-180 { transform: rotate(180deg); }
+
+.rotate-180 {
+  transform: rotate(180deg);
+}
 </style>

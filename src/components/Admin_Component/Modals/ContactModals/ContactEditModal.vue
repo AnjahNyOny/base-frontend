@@ -250,6 +250,7 @@
 <script>
 import axios from "axios";
 import { useToast } from "vue-toastification";
+import http from "@/api/http";
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
@@ -319,7 +320,7 @@ export default {
     // ---------- Labels ----------
     async fetchLabels() {
       try {
-        const { data } = await axios.get(`${API_BASE}/api/contactClient-labels`, {
+        const { data } = await http.get("contactClient-labels", {
           params: { langue: this.langue },
         });
         this.labels = Array.isArray(data) ? data.map(l => ({ ...l })) : [];
@@ -352,13 +353,13 @@ export default {
 
       if (this.mainId) {
         // update
-        await axios.put(`${API_BASE}/api/contactClient-main/${this.mainId}`, {
+        await http.put(`contactClient-main/${this.mainId}`, {
           titre: this.mainForm.titre,
           description: this.mainForm.description,
         });
       } else {
         // create
-        const { data } = await axios.post(`${API_BASE}/api/contactClient-main`, {
+        const { data } = await http.post("contactClient-main", {
           langue: this.langue,
           titre: this.mainForm.titre,
           description: this.mainForm.description,
@@ -379,7 +380,7 @@ export default {
       for (const l of this.labels) {
         if (this.dirty.has(l.id)) {
           updates.push(
-            axios.put(`${API_BASE}/api/contactClient-labels/${l.id}`, {
+            http.put(`contactClient-labels/${l.id}`, {
               titre: l.titre, // clé immuable
               description: (l.description || "").trim(),
             })
@@ -419,7 +420,7 @@ export default {
     async removeLabel(l) {
       if (!confirm("Supprimer ce label ?")) return;
       try {
-        await axios.delete(`${API_BASE}/api/contact-labels/${l.id}`);
+        await http.delete(`contact-labels/${l.id}`);
         this.toast.success("Label supprimé.");
         await this.fetchLabels();
         this.$emit("saved");

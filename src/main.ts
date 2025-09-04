@@ -4,6 +4,7 @@ import i18n from "./i18n";
 import App from "./App.vue";
 import router from "./router";
 import store from "./store";
+import http from "./api/http";
 
 import "@/assets/main.css";
 import "@fortawesome/fontawesome-free/css/all.css";
@@ -18,15 +19,22 @@ import { fas } from "@fortawesome/free-solid-svg-icons";
 import { fab } from "@fortawesome/free-brands-svg-icons";
 
 import { createPinia } from "pinia";
-
-// ⬇️ IMPORTANT : importe la détection admin
 import { socket, isAdminContext } from "./realtime";
 import { useInbox } from "./store/inbox";
 import CustomToast from "@/components/CustomToast.vue";
 
-// main.ts (tout en haut)
-(window as any).__API_BASE__ = "http://localhost:5001";
-(window as any).__UPLOADS_ORIGIN__ = "http://localhost:5001"; // optionnel si égal au précédent
+// ------------------------------------------------------------------
+// Bases d’URL (Vue CLI => process.env.VUE_APP_*)
+// .env.development doit contenir, sans /api final:
+//   VUE_APP_API_BASE=http://10.0.0.47:5001
+//   VUE_APP_UPLOADS_ORIGIN=http://10.0.0.47:5001
+// ------------------------------------------------------------------
+const API_BASE = String(process.env.VUE_APP_API_BASE || window.location.origin).replace(/\/+$/, "");
+const UPLOADS_ORIGIN = String(process.env.VUE_APP_UPLOADS_ORIGIN || process.env.VUE_APP_API_BASE || API_BASE).replace(/\/+$/, "");
+
+// Rendre accessible aux modules qui lisent window.*
+(window as any).__API_BASE__ = API_BASE;
+(window as any).__UPLOADS_ORIGIN__ = UPLOADS_ORIGIN;
 
 library.add(fas, fab);
 
@@ -58,7 +66,7 @@ const toast = createToastInterface(toastOptions);
 
 /** Enregistre le module notifications seulement côté Admin */
 function ensureNotificationsModuleForAdmin() {
-  if (!isAdminContext()) return; // ⬅️ stop en site public
+  if (!isAdminContext()) return;
 
   const path = ["notifications"];
   const s: any = store as any;
@@ -105,41 +113,81 @@ function ensureNotificationsModuleForAdmin() {
   }
 }
 
-// ✅ n’hydrate et n’écoute le socket QUE côté Admin
-if (isAdminContext()) {
+// ------------------------------------------------------------------
+// Gestion Realtime (SSE + Socket.IO) — uniquement côté /admin
+// ------------------------------------------------------------------
+function setupRealtimeForAdmin() {
+  if (!isAdminContext()) return;
+
   ensureNotificationsModuleForAdmin();
   (store as any).dispatch("notifications/hydrateFromStorage").catch(() => {});
 
-  socket.on("message.ingested", async (msg: any) => {
-    console.log("[socket] message.ingested reçu =>", msg);
+  const inbox = useInbox();
 
-    // 1) Vuex notifications
+  const handleInbound = async (msg: any) => {
     try { await (store as any).dispatch("notifications/receivedMessage", msg); } catch {}
 
-    // 2) Toast custom admin
     toast(
       { component: CustomToast, props: { subject: msg?.subject, preview: msg?.preview, at: msg?.at || new Date().toISOString() } },
       { timeout: 6000, hideProgressBar: true, closeButton: false, icon: false }
     );
 
-    // 3) Pinia inbox
-    try { const inbox = useInbox(); await inbox.handleMessageIngested(msg); } catch {}
-  });
+    try { await inbox.handleMessageIngested(msg); } catch {}
+  };
+
+  // ---- SSE (source de vérité) ----
+  try {
+    const sse = new EventSource(`${API_BASE}/api/inbound/sse`, { withCredentials: true } as EventSourceInit);
+    sse.addEventListener("message.ingested", (ev: MessageEvent) => {
+      try { handleInbound(JSON.parse(ev.data || "{}")); } catch { /* ignore */ }
+    });
+    sse.onmessage = (ev) => {
+      // fallback pour serveurs qui utilisent l’event par défaut
+      try { handleInbound(JSON.parse(ev.data || "{}")); } catch { /* ignore */ }
+    };
+    sse.onerror = (ev) => {
+      // Le navigateur va auto-retry ; on log juste
+      console.warn("[SSE] error, will auto-retry:", ev);
+    };
+  } catch (e) {
+    console.warn("[SSE] init error:", (e as any)?.message || e);
+  }
+
+  // ---- Socket.IO en appoint (si /admin namespace est actif côté serveur) ----
+  try {
+    socket.on && socket.on("connect", () => console.info("[realtime] connected (socket.io)"));
+    socket.on && socket.on("connect_error", (err: any) => console.warn("[realtime] connect_error:", err?.message || err));
+    socket.on && socket.on("message.ingested", (msg: any) => handleInbound(msg));
+  } catch (e) {
+    console.warn("[realtime] socket init error:", (e as any)?.message || e);
+  }
 }
 
-// toutes les 5 min, on vire un token expiré et on renvoie vers /login si on est en /admin
+// ------------------------------------------------------------------
+// Token expiré → ménage régulier
+// ------------------------------------------------------------------
 setInterval(() => {
-  const tok = localStorage.getItem('auth_token');
+  const tok = localStorage.getItem("auth_token");
   if (!tok) return;
   try {
-    const payload = JSON.parse(atob(tok.split('.')[1]));
+    const payload = JSON.parse(atob(tok.split(".")[1]));
     if (Date.now() >= payload.exp * 1000) {
-      localStorage.removeItem('auth_token');
-      if (location.pathname.startsWith('/admin')) {
-        location.href = '/login';
+      localStorage.removeItem("auth_token");
+      if (location.pathname.startsWith("/admin")) {
+        location.href = "/login";
       }
     }
   } catch {}
 }, 5 * 60 * 1000);
 
-app.mount("#app");
+// ------------------------------------------------------------------
+// Boot
+// ------------------------------------------------------------------
+const appInstance = app;
+appInstance.mount("#app");
+
+// Démarre le realtime (après mount, pour éviter les courses)
+setupRealtimeForAdmin();
+
+// Petit log de sanity
+console.log("[BOOT] API_BASE =", API_BASE, "| UPLOADS_ORIGIN =", UPLOADS_ORIGIN);

@@ -265,7 +265,7 @@
 <script>
 import { useToast } from "vue-toastification";
 import ConfirmationModal from "@/components/Admin_Component/Modals/ConfirmationModal.vue";
-import axios from "axios";
+import http from "@/api/http";
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
@@ -478,14 +478,15 @@ export default {
         this.$emit("content-deleted");
         this.showConfirm = false;
 
-        const resp = await fetch(`${API_BASE}/api/case-component/${this.itemToDeleteId}`, { method: "DELETE" });
-        if (!resp.ok) {
-          // rollback
-          this.editableCases.splice(idx, 0, removed);
-          this.itemsTouched.splice(idx, 0, removedTouched || { titre: false, description: false, image_url: false, alt: false });
-          const err = await resp.json().catch(() => ({}));
-          throw new Error(err.message || "Erreur lors de la suppression");
-        }
+        // const resp = await fetch(`${API_BASE}/api/case-component/${this.itemToDeleteId}`, { method: "DELETE" });
+        // if (!resp.ok) {
+        //   // rollback
+        //   this.editableCases.splice(idx, 0, removed);
+        //   this.itemsTouched.splice(idx, 0, removedTouched || { titre: false, description: false, image_url: false, alt: false });
+        //   const err = await resp.json().catch(() => ({}));
+        //   throw new Error(err.message || "Erreur lors de la suppression");
+        // }
+        await http.delete(`case-component/${this.itemToDeleteId}`);
 
         toast.success("Étude supprimée avec succès !");
       } catch (error) {
@@ -520,26 +521,27 @@ export default {
         if (url || alt) {
           if (item.image_id) {
             console.log("[CaseEditModal] PUT image by id:", item.image_id, { url, alt });
-            const { data: upd } = await axios.put(`${API_BASE}/api/images/${item.image_id}`, { image_url: url, alt });
+
+            const { data: upd } = await http.put(`images/${item.image_id}`, { image_url: url, alt });
             return upd;
           }
           // upsert by-contenu (si dispo)
           try {
             console.log("[CaseEditModal] upsert by-contenu:", contenuId, { url, alt });
-            const { data: upserted } = await axios.put(`${API_BASE}/api/images/by-contenu/${contenuId}`, { image_url: url, alt });
+            const { data: upserted } = await http.put(`images/by-contenu/${contenuId}`, { image_url: url, alt });
             // si l’endpoint renvoie l’id, on le conserve
             if (upserted?.id && !item.image_id) item.image_id = upserted.id;
             return upserted;
           } catch (e1) {
             console.warn("[CaseEditModal] upsert by-contenu failed, fallback POST:", e1?.message || e1);
-            const { data: created } = await axios.post(`${API_BASE}/api/images`, { contenu_id: contenuId, image_url: url, alt });
+            const { data: created } = await http.post("images", { contenu_id: contenuId, image_url: url, alt });
             if (created?.id) item.image_id = created.id;
             return created;
           }
         } else if (!url && !alt && item.image_id) {
           // Si l’utilisateur a tout effacé → optionnel: delete
           console.log("[CaseEditModal] DELETE image:", item.image_id);
-          await axios.delete(`${API_BASE}/api/images/${item.image_id}`).catch(() => {});
+          await http.delete(`images/${item.image_id}`).catch(() => {});
           item.image_id = null;
         }
       } catch (e) {
@@ -591,7 +593,7 @@ export default {
               page_id: pageIdNum,
             };
             console.log("[CaseEditModal] POST /case-component payload:", payload);
-            const { data } = await axios.post(`${BASE}/api/case-component`, payload);
+            const { data } = await http.post("case-component", payload);
             const newId = data?.id ?? data?.insertId ?? null;
             if (newId) {
               s.id = newId;
@@ -600,7 +602,7 @@ export default {
               if ((s.image_url && s.image_url.trim()) || (s.alt && s.alt.trim())) {
                 try {
                   console.log("[CaseEditModal] POST image for new item:", newId);
-                  const { data: createdImg } = await axios.post(`${BASE}/api/images`, {
+                  const { data: createdImg } = await http.post("images", {
                     contenu_id: newId,
                     image_url: s.image_url?.trim() || "",
                     alt: s.alt?.trim() || "",
@@ -637,7 +639,7 @@ export default {
 
         const bulk = { caseTitle: caseTitlePayload, caseList: caseListPayload };
         console.log("[CaseEditModal] PUT /case-component payload:", bulk);
-        await axios.put(`${BASE}/api/case-component`, bulk);
+        await http.put("case-component", bulk);
 
         // 3) Sync images item par item (PUT id → sinon by-contenu → sinon POST)
         for (const s of this.editableCases) {

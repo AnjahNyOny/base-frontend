@@ -34,7 +34,7 @@
     "src/**/**/**/*.vue",
     "tests/**/*.ts",
     "tests/**/*.tsx",
-    "src/i18n.ts", "src/composables/useAccordion.js"  ],
+    "src/i18n.ts", "src/composables/useAccordion.js", "src/utils/pageUtils.ts"  ],
   "exclude": [
     "node_modules"
   ]

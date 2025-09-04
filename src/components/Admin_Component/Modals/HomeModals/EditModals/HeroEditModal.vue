@@ -160,7 +160,8 @@
 </style>
 
 <script>
-import axios from "axios";
+
+import http from '@/api/http';
 import { useToast } from 'vue-toastification';
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
@@ -184,7 +185,7 @@ export default {
   methods: {
     async upsertImageForContenu(contenuId, imageUrl, altText) {
       try {
-        const { data: existing = [] } = await axios.get(`${API_BASE}/api/images`, {
+        const { data: existing = [] } = await http.get("images", {
           params: { contenu_id: contenuId }
         });
         const current = Array.isArray(existing) ? existing[0] : null;
@@ -193,13 +194,13 @@ export default {
         const alt = (altText || "").trim();
 
         if (!url) {
-          if (current?.id) await axios.delete(`${API_BASE}/api/images/${current.id}`);
+          if (current?.id) await http.delete(`images/${current.id}`);
           return;
         }
         if (current?.id) {
-          await axios.put(`${API_BASE}/api/images/${current.id}`, { image_url: url, alt: alt || null });
+          await http.put(`images/${current.id}`, { image_url: url, alt: alt || null });
         } else {
-          await axios.post(`${API_BASE}/api/images`, { contenu_id: contenuId, image_url: url, alt: alt || null });
+          await http.post("images", { contenu_id: contenuId, image_url: url, alt: alt || null });
         }
       } catch (e) {
         console.warn("[HeroEditModal] upsertImageForContenu:", e?.response?.data || e.message);
@@ -234,7 +235,7 @@ export default {
             action: (b.action || "").trim(),
           }));
 
-        await axios.put(`${API_BASE}/api/hero`, {
+        await http.put("hero", {
           heroTitle: heroTitlePayload,
           heroButtons: heroButtonsPayload,
         });

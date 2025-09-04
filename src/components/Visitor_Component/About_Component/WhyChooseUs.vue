@@ -135,6 +135,7 @@
 <script>
 import axios from "axios";
 import { mapGetters } from "vuex";
+import http from "@/api/http";
 
 const API = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
@@ -192,7 +193,7 @@ export default {
       this.errorMsg = "";
       try {
         const url = `${API}/api/why-choose-us?langue=${encodeURIComponent(lang)}`;
-        const { data } = await axios.get(url, { signal: this._aborter.signal });
+        const { data } = await http.get("why-choose-us", { signal: this._aborter.signal });
 
         // API: { title, list, images }
         const title = data?.title || {};

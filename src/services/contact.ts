@@ -1,5 +1,5 @@
 // src/services/contact.ts
-import axios from "axios";
+import http from "@/api/http";
 
 export type ContactPayload = {
   nom: string;
@@ -19,7 +19,7 @@ export type ContactResponse = {
 };
 
 export async function sendContactMessage(payload: ContactPayload): Promise<ContactResponse> {
-  const { data } = await axios.post("/api/contact/messages", payload, { timeout: 15000 });
+  const { data } = await http.post("/contact/messages", payload, { timeout: 15000 });
   // ✅ compat: accepte ok OU success + alias de clés snake/camel si besoin
   return {
     ok: (data?.ok === true) || (data?.success === true),

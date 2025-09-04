@@ -1,13 +1,6 @@
 // src/store/inbox.ts
 import { defineStore } from "pinia";
-import axios from "axios";
-
-const API_BASE_RUNTIME =
-  (window as any).__API_BASE__ ||
-  (import.meta as any).env?.VITE_API_BASE ||
-  (window as any).VUE_APP_API_BASE ||
-  "";
-const API = String(API_BASE_RUNTIME).replace(/\/+$/, "");
+import http from "@/api/http";
 
 export type InboxStatus = "new" | "read" | "handled" | "archived" | "all";
 
@@ -137,10 +130,7 @@ export const useInbox = defineStore("inbox", {
     },
 
     async _fetchOnce(params: any) {
-      const { data } = await axios.get(`${API}/api/contact/threads`, {
-        params,
-        withCredentials: true,
-      });
+      const { data } = await http.get(`contact/threads`, { params });
       return data;
     },
 
@@ -160,12 +150,10 @@ export const useInbox = defineStore("inbox", {
         let merged: any = null;
 
         if (statusParam && statusParam.includes(",")) {
-          // CSV → on tente d’abord tel quel (si le back a été patché)
           try {
             const data = await this._fetchOnce({ ...baseParams, status: statusParam });
             merged = data;
           } catch {
-            // fallback : 2 requêtes (ex: new + waiting) puis fusion triée
             const parts = statusParam.split(",").map((s) => s.trim()).filter(Boolean);
             const datasets = [];
             for (const p of parts) {
@@ -174,7 +162,6 @@ export const useInbox = defineStore("inbox", {
               } catch {/* ignore ce morceau si 404 */}
             }
             const items = datasets.flatMap((d: any) => d?.items || d?.threads || []);
-            // dédoublonnage par id
             const unique = new Map<number, any>();
             for (const it of items) unique.set(Number(it.id), it);
             merged = {
@@ -185,14 +172,12 @@ export const useInbox = defineStore("inbox", {
             };
           }
         } else {
-          // statut simple, ou onglet "all"
           const data = await this._fetchOnce(
             statusParam ? { ...baseParams, status: statusParam } : baseParams
           );
           merged = data;
         }
 
-        // Applique les données
         const rawItems = Array.isArray(merged?.items)
           ? merged.items
           : Array.isArray(merged?.threads)
@@ -201,7 +186,6 @@ export const useInbox = defineStore("inbox", {
           ? merged
           : [];
 
-        // Normalise le statut UI + filtre client (sécurité)
         let items: InboxItem[] = rawItems.map((r: any) => ({
           id: r.id,
           sujet: r.subject ?? r.sujet ?? "(sans sujet)",
@@ -227,7 +211,6 @@ export const useInbox = defineStore("inbox", {
               : undefined,
         }));
 
-        // Filtre client par onglet (au cas où l’API renvoie trop large)
         if (this.status !== "all") {
           items = items.filter((it) => {
             const s = (it.status || "read") as InboxStatus;
@@ -239,16 +222,13 @@ export const useInbox = defineStore("inbox", {
           });
         }
 
-        // Filtre client par has:attachment si besoin
         if (wantAttachments) {
           items = items.filter((it) => {
             if (typeof it.has_attachments === "boolean") return it.has_attachments;
-            // si le back ne fournit pas l’info, on garde tout (ou on peut filtrer par heuristique locale)
             return true;
           });
         }
 
-        // Tri desc par dernière activité
         const key = (it: any) =>
           new Date(
             it?.last_incoming_at ||
@@ -264,7 +244,6 @@ export const useInbox = defineStore("inbox", {
           merged?.total ??
           (typeof merged?.count === "number" ? merged.count : items.length);
 
-        // Cohérence du “current”
         if (this.current && !this.items.some((i) => i.id === this.current!.id)) {
           this.current = null;
           this.thread = null;
@@ -284,15 +263,11 @@ export const useInbox = defineStore("inbox", {
     async openThread(id: number) {
       this.loadingThread = true;
       try {
-        const { data } = await axios.get(`${API}/api/contact/threads/${id}`, {
-          withCredentials: true,
-        });
+        const { data } = await http.get(`contact/threads/${id}`);
 
-        // normalise le statut de l’inbox
         if (data?.inbox) {
           data.inbox.status = normalizeUiStatus(data.inbox.status);
         }
-        // normalise les replies (status "received" pour IN si besoin)
         if (Array.isArray(data?.replies)) {
           data.replies = data.replies.map((r: any) => ({
             ...r,
@@ -310,16 +285,11 @@ export const useInbox = defineStore("inbox", {
         this.loadingThread = false;
       }
     },
-    
 
     async markStatus(s: InboxItem["status"]) {
       if (!this.current) return;
       try {
-        await axios.patch(
-          `${API}/api/contact/threads/${this.current.id}/status`,
-          { status: s },
-          { withCredentials: true }
-        );
+        await http.patch(`contact/threads/${this.current.id}/status`, { status: s });
       } finally {
         await this.fetchList();
       }
@@ -328,17 +298,12 @@ export const useInbox = defineStore("inbox", {
     async bulkSetStatus(ids: number[], s: InboxItem["status"]) {
       if (!Array.isArray(ids) || !ids.length) return;
       try {
-        await axios.post(
-          `${API}/api/contact/threads/bulk/status`,
-          { ids, status: s },
-          { withCredentials: true }
-        );
+        await http.post(`contact/threads/bulk/status`, { ids, status: s });
       } finally {
         await this.fetchList();
       }
     },
 
-    /** appelé par main.ts quand on reçoit un “message.ingested” via socket */
     async handleMessageIngested(payload: any) {
       const tid =
         Number(payload?.threadId) ||
@@ -375,7 +340,6 @@ export const useInbox = defineStore("inbox", {
         arr.sort((a, b) => key(b) - key(a));
         this.items = arr;
       } else {
-        // pas sur la page courante : refetch pour l’inclure si pertinent
         await this.fetchList();
       }
 

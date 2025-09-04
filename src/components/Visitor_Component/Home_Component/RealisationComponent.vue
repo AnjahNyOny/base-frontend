@@ -141,10 +141,8 @@
 </template>
 
 <script>
-import axios from "axios";
 import { mapGetters } from "vuex";
-
-const API = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
+import http from "@/api/http";
 
 export default {
   name: "RealisationComponent",
@@ -191,24 +189,36 @@ export default {
   methods: {
     async resolvePageId(lang) {
       try {
-        const r1 = await axios.get(`${API}/api/contenu?type=realisation_title&langue=${encodeURIComponent(lang)}`);
+        const r1 = await http.get("contenu", {
+          params: { type: "realisation_title", langue: lang },
+        });
         const pid1 = Number(r1?.data?.singleContenu?.page_id);
         if (Number.isFinite(pid1) && pid1 > 0) return pid1;
       } catch {}
+
       try {
-        const r2 = await axios.get(`${API}/api/contenu?type=realisation_stats&langue=${encodeURIComponent(lang)}`);
-        const arr = Array.isArray(r2?.data?.contenu) ? r2.data.contenu : [r2.data.contenu].filter(Boolean);
+        const r2 = await http.get("contenu", {
+          params: { type: "realisation_stats", langue: lang },
+        });
+        const arr = Array.isArray(r2?.data?.contenu)
+          ? r2.data.contenu
+          : [r2.data.contenu].filter(Boolean);
         const pid2 = Number(arr?.[0]?.page_id);
         if (Number.isFinite(pid2) && pid2 > 0) return pid2;
       } catch {}
+
       const fromProp = Number(this.pageId);
       if (Number.isFinite(fromProp) && fromProp > 0) return fromProp;
+
       throw new Error(`Impossible de résoudre page_id (lang='${lang}')`);
     },
+
     async fetchRealisationByPageId(pageId) {
       this.loading = true;
       try {
-        const { data } = await axios.get(`${API}/api/realisation?page_id=${encodeURIComponent(pageId)}`);
+        const { data } = await http.get("realisation", {
+          params: { page_id: pageId },
+        });
 
         const title = data?.title || {};
         const list = Array.isArray(data?.list) ? data.list : [];
@@ -239,6 +249,7 @@ export default {
         this.loading = false;
       }
     },
+
     async loadData(lang) {
       try {
         const pid = await this.resolvePageId(lang);
@@ -250,6 +261,7 @@ export default {
         this.loading = false;
       }
     },
+
     emitEdit() {
       this.$emit("edit", {
         realisationTitle: this.realisationTitle,
@@ -257,11 +269,13 @@ export default {
       });
     },
   },
+
   mounted() {
     this.loadData(this.getLangue);
   },
 };
 </script>
+
 
 <style scoped>
 /* Pleine largeur malgré le container parent */

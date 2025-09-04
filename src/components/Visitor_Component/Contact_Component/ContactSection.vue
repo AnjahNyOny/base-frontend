@@ -345,6 +345,7 @@
 import axios from "axios";
 import { useToast } from "vue-toastification";
 import { mapState } from "vuex";
+import http from "@/api/http";
 
 const emailRegexStrict = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
 const isEmail = (s) => emailRegexStrict.test(String(s || "").trim());
@@ -589,7 +590,7 @@ export default {
 
     async fetchContactContent() {
       try {
-        const { data } = await axios.get(`${process.env.VUE_APP_API_BASE}/api/contactClient-content`, { params: { langue: this.langue } });
+        const { data } = await http.get("contactClient-content", { params: { langue: this.langue } });
         this.contactContent.mainId = data.mainId || null;
         this.contactContent.titre = data.titre || "";
         this.contactContent.description = data.description || "";
@@ -642,7 +643,7 @@ export default {
           langue: this.langue || "fr",
           meta: { locale: this.langue || "fr" },
         };
-        const { data } = await axios.post(`${process.env.VUE_APP_API_BASE}/api/contact/messages`, payload);
+        const { data } = await http.post("contact/messages", payload);
         if (data?.success || data?.ok) {
           toast.success(this.labelsMap.submit || "Message envoyé !");
           this.statusMessage = this.labelsMap.submit || "Message envoyé !";

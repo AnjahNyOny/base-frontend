@@ -296,7 +296,7 @@
 <script>
 import { useToast } from "vue-toastification";
 import ConfirmationModal from "@/components/Admin_Component/Modals/ConfirmationModal.vue";
-import axios from "axios";
+import http from "@/api/http";
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
@@ -546,22 +546,22 @@ export default {
     // image upsert (by contenu_id) avec fallback
     async upsertImageForContenu(contenuId, image_url, alt) {
       try {
-        const url = `${API_BASE}/api/images/by-contenu/${contenuId}`;
+
         console.log("[GallerieEditModal] upsert image via by-contenu:", { contenuId, image_url, alt });
-        const r = await axios.put(url, { image_url: image_url || "", alt: alt || "" });
+        const r = await http.put(`images/by-contenu/${contenuId}`, { image_url: image_url || "", alt: alt || "" });
         return r.data;
       } catch (e1) {
         console.warn("[GallerieEditModal] upsert route failed, fallback to get+put/post. Cause:", e1?.message || e1);
-        const listUrl = `${API_BASE}/api/images?contenu_id=${encodeURIComponent(contenuId)}`;
-        const { data: list } = await axios.get(listUrl);
+
+        const { data: list } = await http.get(`images?contenu_id=${encodeURIComponent(contenuId)}`);
         const first = Array.isArray(list) && list.length ? list[0] : null;
         if (first) {
           console.log("[GallerieEditModal] PUT existing image id:", first.id);
-          const upd = await axios.put(`${API_BASE}/api/images/${first.id}`, { image_url: image_url || "", alt: alt || "" });
+          const upd = await http.put(`images/${first.id}`, { image_url: image_url || "", alt: alt || "" });
           return upd.data;
         }
         console.log("[GallerieEditModal] POST create image for contenu:", contenuId);
-        const crt = await axios.post(`${API_BASE}/api/images`, { contenu_id: contenuId, image_url: image_url || "", alt: alt || "" });
+        const crt = await http.post("images", { contenu_id: contenuId, image_url: image_url || "", alt: alt || "" });
         return crt.data;
       }
     },
@@ -610,7 +610,7 @@ export default {
               page_id: pageIdNum,
             };
             console.log("[GallerieEditModal] POST /gallerie payload:", payload);
-            const { data } = await axios.post(`${BASE}/api/gallerie`, payload);
+            const { data } = await http.post("gallerie", payload);
             const newId = data?.id ?? data?.insertId ?? null;
             if (newId) {
               p.id = newId;
@@ -618,7 +618,7 @@ export default {
               // image optionnelle
               if ((p.image_url && p.image_url.trim()) || (p.alt && p.alt.trim())) {
                 try {
-                  await axios.post(`${BASE}/api/images`, {
+                  await http.post("images", {
                     contenu_id: newId,
                     image_url: p.image_url?.trim() || "",
                     alt: p.alt?.trim() || "",
@@ -655,7 +655,7 @@ export default {
 
         const bulk = { galerieTitle: galerieTitlePayload, galerieProjects: galerieProjectsPayload, page_id: pageIdNum };
         console.log("[GallerieEditModal] PUT /gallerie payload:", bulk);
-        await axios.put(`${BASE}/api/gallerie`, bulk);
+        await http.put("gallerie", bulk);
 
         // 3) Sync images (upsert by contenu_id)
         try {

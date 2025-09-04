@@ -2,10 +2,8 @@
   <section class="relative bg-white w-full overflow-hidden">
     <!-- Bouton Éditer (admin) -->
     <div class="absolute top-4 right-4 z-20" v-if="isEditMode">
-      <button
-        @click="editHero"
-        class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-ink-800 bg-white/90 border border-ink-200 rounded-xl shadow-sm hover:bg-ink-50 hover:text-brand-600 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-      >
+      <button @click="editHero"
+        class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-ink-800 bg-white/90 border border-ink-200 rounded-xl shadow-sm hover:bg-ink-50 hover:text-brand-600 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
         <i class="fa-solid fa-pen-to-square text-brand-600"></i>
         <span>Éditer</span>
       </button>
@@ -27,10 +25,8 @@
             </div>
 
             <template v-else>
-              <h1
-                class="font-extrabold text-ink-900 leading-tight tracking-tight"
-                :style="{ fontSize: 'clamp(2rem, 4vw, 3.25rem)' }"
-              >
+              <h1 class="font-extrabold text-ink-900 leading-tight tracking-tight"
+                :style="{ fontSize: 'clamp(2rem, 4vw, 3.25rem)' }">
                 {{ titreAffiche }}
               </h1>
 
@@ -42,37 +38,28 @@
               <div class="mt-8 flex flex-col sm:flex-row justify-center lg:justify-start gap-3 sm:gap-4">
                 <template v-for="(bouton, index) in heroButtons" :key="bouton.id || index">
                   <!-- Lien externe -->
-                  <a
-                    v-if="isExternal(bouton.action)"
-                    :href="bouton.action || '#'"
-                    target="_blank"
-                    rel="noopener"
+                  <a v-if="isExternal(bouton.action)" :href="bouton.action || '#'" target="_blank" rel="noopener"
                     class="relative group inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-full overflow-hidden transition-all duration-300 shadow-[0_2px_10px_rgba(0,0,0,.06)] hover:shadow-[0_6px_18px_rgba(0,0,0,.08)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-                    :class="buttonClass(bouton, index)"
-                  >
+                    :class="buttonClass(bouton, index)">
                     <span class="relative z-10 transition-colors duration-300">
                       {{ bouton.label || (getLangue === 'en' ? 'Discover' : 'Découvrir') }}
                     </span>
                     <i class="fas fa-arrow-up-right-from-square text-xs relative z-10"></i>
                     <span
-                      class="absolute inset-0 rounded-full bg-black/10 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
-                    ></span>
+                      class="absolute inset-0 rounded-full bg-black/10 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"></span>
                   </a>
 
                   <!-- Lien interne -->
-                  <router-link
-                    v-else
-                    :to="localized(bouton.action || '#')"
+                  <router-link v-else :to="localized(bouton.action || '#')"
                     class="relative group inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-full overflow-hidden transition-all duration-300 shadow-[0_2px_10px_rgba(0,0,0,.06)] hover:shadow-[0_6px_18px_rgba(0,0,0,.08)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-                    :class="buttonClass(bouton, index)"
-                  >
+                    :class="buttonClass(bouton, index)">
                     <span class="relative z-10 transition-colors duration-300">
                       {{ bouton.label || (getLangue === 'en' ? 'Discover' : 'Découvrir') }}
                     </span>
-                    <i class="fas fa-arrow-right text-xs relative z-10 group-hover:translate-x-1 transition-transform"></i>
+                    <i
+                      class="fas fa-arrow-right text-xs relative z-10 group-hover:translate-x-1 transition-transform"></i>
                     <span
-                      class="absolute inset-0 rounded-full bg-black/10 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
-                    ></span>
+                      class="absolute inset-0 rounded-full bg-black/10 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"></span>
                   </router-link>
                 </template>
               </div>
@@ -83,34 +70,30 @@
         <!-- Image (desktop) -->
         <div class="hidden lg:flex lg:w-1/2 items-center justify-center">
           <div
-            class="relative w-[88%] h-[520px] rounded-[32px] overflow-hidden ring-1 ring-ink-200 shadow-[0_16px_50px_-20px_rgba(0,0,0,.35)]"
-          >
+            class="relative w-[88%] h-[520px] rounded-[32px] overflow-hidden ring-1 ring-ink-200 shadow-[0_16px_50px_-20px_rgba(0,0,0,.35)]">
             <!-- Squelette -->
             <div v-if="loading" class="absolute inset-0 bg-ink-100 animate-pulse"></div>
 
             <!-- Background réel -->
-            <div
-              class="absolute inset-0 bg-cover bg-center transition-opacity duration-700"
-              :style="bgStyle"
-              :class="bgClass"
-            ></div>
+            <div class="absolute inset-0 bg-cover bg-center transition-opacity duration-700" :style="bgStyle"
+              :class="bgClass">
+            </div>
 
-            <div class="absolute inset-0 bg-gradient-to-l from-transparent via-black/10 to-black/20 pointer-events-none"></div>
+            <div
+              class="absolute inset-0 bg-gradient-to-l from-transparent via-black/10 to-black/20 pointer-events-none">
+            </div>
           </div>
         </div>
 
         <!-- Image (mobile) -->
         <div class="block lg:hidden w-full">
           <div
-            class="relative w-full h-72 rounded-2xl overflow-hidden ring-1 ring-ink-200 shadow-[0_16px_40px_-24px_rgba(0,0,0,.35)]"
-          >
+            class="relative w-full h-72 rounded-2xl overflow-hidden ring-1 ring-ink-200 shadow-[0_16px_40px_-24px_rgba(0,0,0,.35)]">
             <div v-if="loading" class="absolute inset-0 bg-ink-100 animate-pulse"></div>
 
-            <div
-              class="absolute inset-0 bg-cover bg-center transition-opacity duration-700"
-              :style="bgStyle"
-              :class="bgClass"
-            ></div>
+            <div class="absolute inset-0 bg-cover bg-center transition-opacity duration-700" :style="bgStyle"
+              :class="bgClass">
+            </div>
 
             <div class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
           </div>
@@ -121,16 +104,14 @@
 </template>
 
 <script>
-import axios from "axios";
 import { mapGetters } from "vuex";
-import { fetchPageIdByLangAndTitle } from "@/utils/pageUtils";
+import http from "@/api/http";
+import { fetchPageIdByCode } from "@/utils/pageUtils";
 
-// Bases d’URL
-const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
-const UPLOADS_ORIGIN =
-  (import.meta.env && import.meta.env.VITE_UPLOADS_ORIGIN) ||
-  API_BASE ||
-  "";
+// Base d’URL issue de l’instance axios centralisée
+const API_BASE = String(process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
+const UPLOADS_ORIGIN = String(process.env.VUE_APP_UPLOADS_ORIGIN || API_BASE).replace(/\/+$/, "");
+
 
 export default {
   name: "HeroComponent",
@@ -251,7 +232,7 @@ export default {
     async resolvePageId(lang) {
       const direct = Number(this.pageId);
       if (Number.isFinite(direct) && direct > 0) return direct;
-      const resolved = await fetchPageIdByLangAndTitle(this.pageCode || "home", lang || "fr");
+      const resolved = await fetchPageIdByCode(this.pageCode || "home", lang || "fr");
       const n = Number(resolved?.page_id ?? resolved?.id ?? resolved);
       return Number.isFinite(n) && n > 0 ? n : null;
     },
@@ -270,7 +251,8 @@ export default {
           return;
         }
 
-        const { data } = await axios.get(`${API_BASE}/api/hero`, { params: { page_id: pageId } });
+        // Utilise le client HTTP centralisé (baseURL = /api ou VUE_APP_API_BASE)
+        const { data } = await http.get("hero", { params: { page_id: pageId } });
 
         const title = data?.title || null;
         const buttons = Array.isArray(data?.buttons) ? data.buttons : [];
@@ -324,8 +306,10 @@ export default {
 };
 </script>
 
+
 <style scoped>
 @media (prefers-reduced-motion: reduce) {
+
   .transition,
   .transition-all,
   .transition-opacity,

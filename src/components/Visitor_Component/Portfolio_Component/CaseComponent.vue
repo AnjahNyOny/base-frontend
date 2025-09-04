@@ -9,10 +9,8 @@
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <!-- Admin -->
       <div v-if="isEditMode" class="flex justify-center gap-3 sm:gap-4 mb-10">
-        <button
-          @click="editCase"
-          class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-ink-800 bg-white border border-gray-300 rounded-full hover:bg-gray-100 shadow"
-        >
+        <button @click="editCase"
+          class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-ink-800 bg-white border border-gray-300 rounded-full hover:bg-gray-100 shadow">
           <i class="fas fa-pen-to-square"></i> Éditer
         </button>
         <!-- <button
@@ -26,8 +24,7 @@
       <!-- Header -->
       <div class="text-center max-w-3xl mx-auto mb-12">
         <h2
-          class="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-brand-700 via-indigo-700 to-brand-600 bg-clip-text text-transparent"
-        >
+          class="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-brand-700 via-indigo-700 to-brand-600 bg-clip-text text-transparent">
           {{ caseStudiesTitle?.titre || "Études de cas" }}
         </h2>
         <p v-if="caseStudiesTitle?.description" class="mt-4 text-ink-600 text-lg sm:text-xl leading-relaxed">
@@ -43,7 +40,8 @@
         </div>
         <!-- grid skeleton -->
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-          <div v-for="i in 6" :key="'skel-'+i" class="animate-pulse rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+          <div v-for="i in 6" :key="'skel-' + i"
+            class="animate-pulse rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
             <div class="h-48 bg-slate-200"></div>
             <div class="p-6">
               <div class="h-5 w-3/4 bg-slate-200 rounded mb-3"></div>
@@ -59,33 +57,18 @@
         <!-- HERO CAROUSEL (Top N) -->
         <div v-if="topSlides.length" class="relative group">
           <!-- slider container -->
-          <div
-            ref="sliderRef"
+          <div ref="sliderRef"
             class="snap-x snap-mandatory overflow-x-auto scroll-smooth no-scrollbar rounded-3xl border border-slate-200 shadow-xl focus:outline-none"
-            tabindex="0"
-            @scroll="onScroll"
-            @wheel.passive="onWheel"
-            @keydown.left.prevent="prevSlide"
-            @keydown.right.prevent="nextSlide"
-            @mouseenter="stopAutoplay"
-            @mouseleave="startAutoplay"
-          >
+            tabindex="0" @scroll="onScroll" @wheel.passive="onWheel" @keydown.left.prevent="prevSlide"
+            @keydown.right.prevent="nextSlide" @mouseenter="stopAutoplay" @mouseleave="startAutoplay">
             <div class="flex w-full">
-              <article
-                v-for="(cs, i) in topSlides"
-                :key="cs.id || 'top-' + i"
+              <article v-for="(cs, i) in topSlides" :key="cs.id || 'top-' + i"
                 class="relative snap-start shrink-0 w-full h-[22rem] sm:h-[26rem] lg:h-[30rem] overflow-hidden"
-                @mousemove="onParallax($event, i)"
-                @mouseleave="resetParallax(i)"
-              >
+                @mousemove="onParallax($event, i)" @mouseleave="resetParallax(i)">
                 <!-- background -->
-                <img
-                  :src="cs.image_url || placeholder"
-                  :alt="cs.alt || cs.titre || ('Case ' + (i+1))"
+                <img :src="cs.image_url || placeholder" :alt="cs.alt || cs.titre || ('Case ' + (i + 1))"
                   class="absolute inset-0 w-full h-full object-cover will-change-transform transition-transform duration-700"
-                  :style="parallaxStyle(i)"
-                  loading="lazy"
-                />
+                  :style="parallaxStyle(i)" loading="lazy" />
 
                 <!-- overlay -->
                 <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent"></div>
@@ -95,14 +78,13 @@
                   <div class="p-8 sm:p-12 w-full">
                     <div class="flex items-center justify-between gap-4">
                       <!-- Badge uniquement si fourni -->
-                      <span
-                        v-if="cs.badge"
-                        class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold text-white bg-white/15 ring-1 ring-white/30 backdrop-blur"
-                      >
+                      <span v-if="cs.badge"
+                        class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold text-white bg-white/15 ring-1 ring-white/30 backdrop-blur">
                         {{ cs.badge }}
                       </span>
                       <div class="text-white/80 text-xs ml-auto">
-                        {{ (slideIndex + 1).toString().padStart(2, '0') }}/{{ topSlides.length.toString().padStart(2, '0') }}
+                        {{ (slideIndex + 1).toString().padStart(2, '0') }}/{{ topSlides.length.toString().padStart(2,
+                        '0') }}
                       </div>
                     </div>
 
@@ -114,11 +96,8 @@
                     </p>
 
                     <div class="mt-5">
-                      <router-link
-                        v-if="cs.action"
-                        :to="safeAction(cs.action)"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-ink-900 bg-white hover:bg-slate-100 shadow"
-                      >
+                      <router-link v-if="cs.action" :to="safeAction(cs.action)"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-ink-900 bg-white hover:bg-slate-100 shadow">
                         {{ ctaLabel(cs) }} <i class="fas fa-arrow-right text-xs"></i>
                       </router-link>
                     </div>
@@ -129,55 +108,37 @@
           </div>
 
           <!-- arrows -->
-          <button
-            v-if="topSlides.length > 1"
-            @click="prevSlide"
-            type="button"
+          <button v-if="topSlides.length > 1" @click="prevSlide" type="button"
             class="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 h-11 w-11 items-center justify-center rounded-full bg-white/90 hover:bg-white shadow ring-1 ring-slate-200 z-50 pointer-events-auto"
-            aria-label="Slide précédent"
-          >
+            aria-label="Slide précédent">
             <i class="fas fa-arrow-left text-ink-700"></i>
           </button>
-          <button
-            v-if="topSlides.length > 1"
-            @click="nextSlide"
-            type="button"
+          <button v-if="topSlides.length > 1" @click="nextSlide" type="button"
             class="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 h-11 w-11 items-center justify-center rounded-full bg-white/90 hover:bg-white shadow ring-1 ring-slate-200 z-50 pointer-events-auto"
-            aria-label="Slide suivant"
-          >
+            aria-label="Slide suivant">
             <i class="fas fa-arrow-right text-ink-700"></i>
           </button>
 
           <!-- dots -->
           <div v-if="topSlides.length > 1" class="mt-4 flex items-center justify-center gap-2">
-            <button
-              v-for="(s, i) in topSlides"
-              :key="'dot-'+(s.id || i)"
-              @click="goToSlide(i)"
-              type="button"
+            <button v-for="(s, i) in topSlides" :key="'dot-' + (s.id || i)" @click="goToSlide(i)" type="button"
               class="h-2.5 w-2.5 rounded-full transition"
               :class="i === slideIndex ? 'bg-brand-600 w-6' : 'bg-slate-300 hover:bg-slate-400'"
-              :aria-label="'Aller au slide ' + (i+1)"
-            ></button>
+              :aria-label="'Aller au slide ' + (i + 1)"></button>
           </div>
         </div>
 
         <!-- GRID (reste des cas) -->
         <div v-if="restSlides.length" class="mt-12 columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
-          <article
-            v-for="(cs, i) in restSlides"
-            :key="cs.id || 'rest-' + i"
-            class="break-inside-avoid group relative overflow-hidden rounded-2xl bg-white border border-slate-200 shadow hover:shadow-lg transition"
-          >
+          <article v-for="(cs, i) in restSlides" :key="cs.id || 'rest-' + i"
+            class="break-inside-avoid group relative overflow-hidden rounded-2xl bg-white border border-slate-200 shadow hover:shadow-lg transition">
             <div class="relative h-48">
-              <img
-                :src="cs.image_url || placeholder"
-                :alt="cs.alt || cs.titre || ('Case ' + (i+1))"
+              <img :src="cs.image_url || placeholder" :alt="cs.alt || cs.titre || ('Case ' + (i + 1))"
                 class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-700"
-                loading="lazy"
-              />
+                loading="lazy" />
               <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent"></div>
-              <div v-if="cs.badge" class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold text-white bg-black/40 backdrop-blur">
+              <div v-if="cs.badge"
+                class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold text-white bg-black/40 backdrop-blur">
                 {{ cs.badge }}
               </div>
             </div>
@@ -189,11 +150,8 @@
                 {{ cs.description }}
               </p>
               <div class="mt-3">
-                <router-link
-                  v-if="cs.action"
-                  :to="safeAction(cs.action)"
-                  class="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:underline"
-                >
+                <router-link v-if="cs.action" :to="safeAction(cs.action)"
+                  class="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:underline">
                   {{ ctaLabel(cs) }} <i class="fas fa-arrow-right text-xs"></i>
                 </router-link>
               </div>
@@ -216,7 +174,8 @@
 <script>
 import axios from "axios";
 import { mapGetters } from "vuex";
-import { fetchPageIdByLangAndTitle } from "@/utils/pageUtils";
+import { fetchPageIdByCode } from "@/utils/pageUtils";
+import http from "@/api/http";
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
@@ -286,7 +245,7 @@ export default {
         this.loading = true;
         this.errorMsg = "";
         const lg = (lang || this.getLangue || "fr").trim() || "fr";
-        const idOrObj = await fetchPageIdByLangAndTitle(this.pageCode, lg);
+        const idOrObj = await fetchPageIdByCode(this.pageCode, lg);
         const pid = typeof idOrObj === "number" ? idOrObj : (idOrObj?.page_id ?? idOrObj?.id ?? null);
         if (!pid) {
           this.errorMsg = "Page introuvable pour cette langue.";
@@ -312,7 +271,7 @@ export default {
       try {
         this.loading = true;
         this.errorMsg = "";
-        const { data } = await axios.get(`${API_BASE}/api/case-component`, {
+        const { data } = await http.get("case-component", {
           params: { page_id: pid },
         });
         this.caseStudiesTitle = data?.caseTitle || {};
@@ -431,8 +390,15 @@ export default {
 </script>
 
 <style scoped>
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 .line-clamp-3 {
   display: -webkit-box;
   -webkit-line-clamp: 3;

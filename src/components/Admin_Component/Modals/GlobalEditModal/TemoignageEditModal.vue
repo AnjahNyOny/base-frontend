@@ -192,10 +192,12 @@
 </template>
 
 <script>
-import axios from "axios";
+
 import { useToast } from "vue-toastification";
 import { toRaw, isProxy } from "vue";
 import { mapGetters } from "vuex";
+import http from "@/api/http";
+
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
@@ -266,7 +268,7 @@ export default {
       try {
         if (this.editable?.id) return;
         const lang = this.langue || this.getLangue || "fr";
-        const { data } = await axios.get(`${API_BASE}/api/temoignage-title`, { params: { langue: lang } });
+        const { data } = await http.get("temoignage-title", { params: { langue: lang } });
         const single = data?.singleContenu || null;
         if (single) {
           this.editable = normalizeTemoignageTitlePayload(single);
@@ -293,7 +295,7 @@ export default {
         this.isSaving = true;
         const lang = this.langue || this.getLangue || "fr";
 
-        await axios.put(`${API_BASE}/api/temoignage-title`, {
+        await http.put("temoignage-title", {
           langue: lang,
           titre: (this.editable.titre || "").trim(),
           description: (this.editable.description || "").trim(),

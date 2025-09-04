@@ -83,7 +83,9 @@
 </template>
 
 <script>
+import http from "@/api/http";
 import axios from "axios";
+
 
 export default {
   name: "AdminSidebar",

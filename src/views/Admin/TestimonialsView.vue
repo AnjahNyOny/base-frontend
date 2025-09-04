@@ -449,8 +449,10 @@
 </template>
 
 <script>
+import http from "@/api/http";
 import axios from "axios";
 import { useToast } from "vue-toastification";
+
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
@@ -548,7 +550,7 @@ export default {
       this.errorMsg = "";
       try {
         const params = { status: this.tab, langue: this.langue, q: this.q || undefined, page, pageSize };
-        const { data } = await axios.get(`${API_BASE}/api/temoignages`, { params });
+        const { data } = await http.get("temoignages", { params });
         const list = Array.isArray(data?.temoignages) ? data.temoignages : (Array.isArray(data) ? data : []);
         this.rows = list.map(x => ({ ...x, _dirty: false }));
 
@@ -588,7 +590,7 @@ export default {
           this.toast.error("Nom, email et message sont requis.");
           return;
         }
-        await axios.put(`${API_BASE}/api/temoignages/${row.id}`, payload);
+        await http.put(`temoignages/${row.id}`, payload);
         row._dirty = false;
         this.toast.success("Ligne sauvegardée.");
       } catch (e) {
@@ -599,7 +601,7 @@ export default {
 
     async approve(row) {
       try {
-        await axios.patch(`${API_BASE}/api/temoignages/${row.id}/approve`);
+        await http.patch(`temoignages/${row.id}/approve`);
         row.est_approuve = 1;
         this.toast.success("Approuvé.");
         if (this.tab === "pending") this.rows = this.rows.filter(r => r.id !== row.id);
@@ -611,7 +613,7 @@ export default {
     },
     async unapprove(row) {
       try {
-        await axios.patch(`${API_BASE}/api/temoignages/${row.id}/unapprove`);
+        await http.patch(`temoignages/${row.id}/unapprove`);
         row.est_approuve = 0;
         this.toast.success("Retiré.");
         if (this.tab === "approved") this.rows = this.rows.filter(r => r.id !== row.id);
@@ -624,7 +626,7 @@ export default {
     async remove(row) {
       if (!confirm("Supprimer ce témoignage ?")) return;
       try {
-        await axios.delete(`${API_BASE}/api/temoignages/${row.id}`);
+        await http.delete(`temoignages/${row.id}`);
         const wasApproved = !!row.est_approuve;
         this.rows = this.rows.filter(r => r.id !== row.id);
         this.toast.success("Supprimé.");
@@ -649,7 +651,7 @@ export default {
     async bulkDelete() {
       if (!confirm(`Supprimer ${this.selectedIds.length} élément(s) ?`)) return;
       for (const id of this.selectedIds) {
-        try { await axios.delete(`${API_BASE}/api/temoignages/${id}`); } catch (e) { console.error(e); }
+        try { await http.delete(`temoignages/${id}`); } catch (e) { console.error(e); }
       }
       this.toast.success("Suppression effectuée.");
       this.selectedIds = [];

@@ -56,7 +56,8 @@
 <script>
 import axios from "axios";
 import { mapGetters } from "vuex";
-import { fetchPageIdByLangAndTitle } from "@/utils/pageUtils";
+import { fetchPageIdByCode } from "@/utils/pageUtils";
+import http from "@/api/http";
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
@@ -105,7 +106,7 @@ export default {
       const direct = Number(this.pageId);
       if (Number.isFinite(direct) && direct > 0) return direct;
       // 2) fallback util (pageCode + langue)
-      const resolved = await fetchPageIdByLangAndTitle(this.pageCode || "home", lang || "fr");
+      const resolved = await fetchPageIdByCode(this.pageCode || "home", lang || "fr");
       const n = Number(resolved?.page_id ?? resolved?.id ?? resolved);
       return Number.isFinite(n) && n > 0 ? n : null;
     },
@@ -119,7 +120,7 @@ export default {
         }
 
         // Endpoint agrégé (option B)
-        const { data } = await axios.get(`${API_BASE}/api/quality-commitment`, {
+        const { data } = await http.get("quality-commitment", {
           params: { page_id: pageId },
         });
 
@@ -127,10 +128,10 @@ export default {
         const title = data?.title || null;
         this.qualityCommitmentTitle = title
           ? {
-              id: title.id,
-              titre: title.titre || "",
-              description: title.description || "",
-            }
+            id: title.id,
+            titre: title.titre || "",
+            description: title.description || "",
+          }
           : {};
       } catch (e) {
         console.error("[QualityCommitment] loadData error:", e);
@@ -165,5 +166,7 @@ export default {
 </script>
 
 <style scoped>
-.shadow-soft { box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08); }
+.shadow-soft {
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+}
 </style>

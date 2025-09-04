@@ -1,13 +1,13 @@
 // // src/services/addHandlersImpl.js
 // import axios from "axios";
-// import { fetchPageIdByLangAndTitle } from "../utils/pageUtils";
+// import { fetchPageIdByCode } from "../utils/pageUtils";
 
 // const BASE_URL = process.env.VUE_APP_API_BASE;
 
 // export async function CompanyOverview(newSection) {
 //   try {
 //     // 🔄 Récupérer dynamiquement l'ID de la page "about" dans la langue donnée
-//     const pageId = await fetchPageIdByLangAndTitle("about", newSection.langue);
+//     const pageId = await fetchPageIdByCode("about", newSection.langue);
 
 //     const payload = {
 //       titre: newSection.titre,
@@ -30,7 +30,7 @@
 // };
 // src/services/addHandlersImpl.js
 import axios from "axios";
-import { fetchPageIdByLangAndTitle } from "../utils/pageUtils";
+import { fetchPageIdByCode } from "../utils/pageUtils";
 
 
 const BASE_URL = process.env.VUE_APP_API_BASE;
@@ -99,7 +99,7 @@ async function genericAddHandler(pageCode, apiPath, newSection) {
     const langue = (newSection?.langue || 'fr').trim();
 
     // 1) Récupérer dynamiquement la page_id
-    const pageId = await fetchPageIdByLangAndTitle(pageCode, langue);
+    const pageId = await fetchPageIdByCode(pageCode, langue);
 
     // 2) Valider les champs requis côté frontend (meilleur message que 400 générique)
     const titre = typeof newSection?.titre === 'string' ? newSection.titre.trim() : newSection?.titre;
@@ -140,7 +140,7 @@ async function genericAddHandler(pageCode, apiPath, newSection) {
 // // 🔄 Handler générique pour réduire la duplication de code
 // async function genericAddHandler(pageCode, apiPath, newSection) {
 //   try {
-//     const pageId = await fetchPageIdByLangAndTitle(pageCode, newSection.langue);
+//     const pageId = await fetchPageIdByCode(pageCode, newSection.langue);
 
 //     const payload = {
 //       titre: newSection.titre,

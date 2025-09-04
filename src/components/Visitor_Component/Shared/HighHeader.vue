@@ -161,8 +161,8 @@
 </template>
 
 <script>
-import axios from "axios";
 import { mapGetters } from "vuex";
+import http, { apiUrl } from "@/api/http";
 
 export default {
   name: "HighHeader",
@@ -182,21 +182,19 @@ export default {
     },
   },
   methods: {
-    async fetchPages(lang) {
-      try {
-        const base =
-          (import.meta.env && import.meta.env.VITE_API_BASE) ||
-          process.env.VUE_APP_API_BASE ||
-          "";
-        const { data } = await axios.get(
-          `${String(base || "").replace(/\/+$/, "")}/api/GlobalContent`,
-          { params: { type: "navHeader", langue: lang } }
-        );
-        this.navLinks = Array.isArray(data?.boutons) ? data.boutons : [];
-      } catch (e) {
-        console.error("Erreur chargement nav:", e);
-      }
-    },
+async fetchPages(lang) {
+  const l = String(lang || this.langue || "fr").trim(); // utiliser toujours l
+  if (!l) return;
+
+  try {
+    const url = `${apiUrl("GlobalContent")}?type=navHeader&langue=${encodeURIComponent(l)}`;
+    const { data } = await http.get(url); // bien destructurer data
+    this.navLinks = Array.isArray(data?.boutons) ? data.boutons : [];
+  } catch (e) {
+    console.error("Erreur chargement nav:", e);
+  }
+},
+
     isExternal(path) {
       return /^https?:\/\//i.test(String(path || ""));
     },
@@ -238,6 +236,10 @@ export default {
     },
     onScroll() {
       this.scrolled = window.scrollY > 4;
+    },
+    hoverUnderlineClass() {
+      // pour compat template (on garde le hook si tu l’utilisais)
+      return "opacity-100";
     },
   },
   mounted() {

@@ -114,7 +114,9 @@
 </template>
 
 <script>
-import axios from "axios";
+import http from '@/api/http';
+
+
 
 const I18N = {
   fr: {
@@ -212,7 +214,7 @@ export default {
 
       try {
         this.submitting = true;
-        await axios.post(`${process.env.VUE_APP_API_BASE}/api/temoignages`, this.newTemoignage);
+        await http.post("temoignages", this.newTemoignage);
         this.$emit("submitted");
         this.newTemoignage = { nom: "", email: "", message: "" };
         this.close();

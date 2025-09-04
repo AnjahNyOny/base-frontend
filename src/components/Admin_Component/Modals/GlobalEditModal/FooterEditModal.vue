@@ -272,6 +272,7 @@
 <script>
 import axios from "axios";
 import { useToast } from "vue-toastification";
+import http from "@/api/http";
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
@@ -363,7 +364,7 @@ export default {
   methods: {
     async fetchAll() {
       try {
-        const { data } = await axios.get(`${API_BASE}/api/footer-content`, { params: { langue: this.langue } });
+        const { data } = await http.get("footer-content", { params: { langue: this.langue } });
 
         // main
         this.mainId = data?.main?.id || null;
@@ -488,7 +489,7 @@ export default {
 
         // 1) main
         if (this._mainDirty) {
-          await axios.post(`${API_BASE}/api/footer-main`, {
+          await http.post("footer-main", {
             langue: this.langue,
             main: { id: this.mainId, ...this.mainForm },
           });
@@ -496,7 +497,7 @@ export default {
 
         // 2) note
         if (this._noteDirty) {
-          await axios.post(`${API_BASE}/api/footer-note`, {
+          await http.post("footer-note", {
             langue: this.langue,
             note: { id: this.noteId, description: this.noteForm.description },
           });
@@ -504,9 +505,9 @@ export default {
 
         // 3) scopes CRUD
         const endpoints = {
-          links: { base: "/api/footer-links" },
-          socials: { base: "/api/footer-socials" },
-          contact: { base: "/api/footer-contacts" },
+          links: { base: "/footer-links" },
+          socials: { base: "/footer-socials" },
+          contact: { base: "/footer-contacts" },
         };
 
         const persistScope = async (scope) => {
@@ -514,13 +515,13 @@ export default {
 
           // deletes
           for (const x of arr.filter(i => i.id && i._deleted)) {
-            await axios.delete(`${API_BASE}${endpoints[scope].base}/${x.id}`);
+            await http.delete(`${endpoints[scope].base}/${x.id}`);
             x._dirty = false; x._deleted = false; x._isNew = false; x._removed = true;
           }
 
           // updates
           for (const x of arr.filter(i => i.id && i._dirty && !i._deleted)) {
-            await axios.put(`${API_BASE}${endpoints[scope].base}/${x.id}`, {
+            await http.put(`${endpoints[scope].base}/${x.id}`, {
               titre: x.titre, description: x.description
             });
             x._dirty = false;
@@ -530,7 +531,7 @@ export default {
           for (const x of arr.filter(i =>
             i._isNew && !i._deleted && (i.titre || "").trim() && (i.description || "").trim()
           )) {
-            const { data } = await axios.post(`${API_BASE}${endpoints[scope].base}`, {
+            const { data } = await http.post(`${endpoints[scope].base}`, {
               langue: this.langue, titre: x.titre, description: x.description
             });
             x.id = data?.id || x.id;

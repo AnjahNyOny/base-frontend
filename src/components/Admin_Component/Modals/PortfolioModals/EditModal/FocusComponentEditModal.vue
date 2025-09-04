@@ -306,7 +306,7 @@
 <script>
 import { useToast } from "vue-toastification";
 import ConfirmationModal from "@/components/Admin_Component/Modals/ConfirmationModal.vue";
-import axios from "axios";
+import http from "@/api/http";
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
@@ -564,23 +564,23 @@ export default {
       try {
         const url = `${API_BASE}/api/images/by-contenu/${contenuId}`;
         console.log("[FocusEditModal] upsert image via by-contenu:", { contenuId, image_url, alt });
-        const r = await axios.put(url, { image_url: image_url || "", alt: alt || "" });
+        const r = await http.put(`images/by-contenu/${contenuId}`, { image_url: image_url || "", alt: alt || "" });
         return r.data;
       } catch (e1) {
         console.warn("[FocusEditModal] upsert route failed, fallback get+put/post. Cause:", e1?.message || e1);
-        const listUrl = `${API_BASE}/api/images?contenu_id=${encodeURIComponent(contenuId)}`;
-        const { data: list } = await axios.get(listUrl);
+
+        const { data: list } = await http.get(`images?contenu_id=${encodeURIComponent(contenuId)}`);
         const first = Array.isArray(list) && list.length ? list[0] : null;
         if (first) {
           console.log("[FocusEditModal] PUT existing image id:", first.id);
-          const upd = await axios.put(`${API_BASE}/api/images/${first.id}`, {
+          const upd = await http.put(`images/${first.id}`, {
             image_url: image_url || "",
             alt: alt || "",
           });
           return upd.data;
         }
         console.log("[FocusEditModal] POST create image for contenu:", contenuId);
-        const crt = await axios.post(`${API_BASE}/api/images`, {
+        const crt = await http.post("images", {
           contenu_id: contenuId,
           image_url: image_url || "",
           alt: alt || "",
@@ -633,7 +633,7 @@ export default {
               page_id: pageIdNum,
             };
             console.log("[FocusEditModal] POST /focus payload:", payload);
-            const { data } = await axios.post(`${BASE}/api/focus`, payload);
+            const { data } = await http.post("focus", payload);
             const newId = data?.id ?? data?.insertId ?? null;
             if (newId) {
               s.id = newId;
@@ -641,7 +641,7 @@ export default {
               // image (optionnelle)
               if ((s.image_url && s.image_url.trim()) || (s.alt && s.alt.trim())) {
                 try {
-                  await axios.post(`${BASE}/api/images`, {
+                  await http.post("images", {
                     contenu_id: newId,
                     image_url: s.image_url?.trim() || "",
                     alt: s.alt?.trim() || "",
@@ -682,7 +682,7 @@ export default {
           page_id: pageIdNum,
         };
         console.log("[FocusEditModal] PUT /focus payload:", bulk);
-        await axios.put(`${BASE}/api/focus`, bulk);
+        await http.put("focus", bulk);
 
         // 3) Sync images
         try {
