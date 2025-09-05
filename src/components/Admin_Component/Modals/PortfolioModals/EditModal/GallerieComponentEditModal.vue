@@ -117,13 +117,13 @@
             </div>
           </div>
 
-          <!-- Items -->
-          <div
-            v-for="(project, idx) in editableGalerieProjects"
-            :key="project.id || project.__key || idx"
-            v-if="matchesSearch(project)"
-            class="rounded-xl border border-gray-100 bg-white shadow-soft overflow-hidden mb-4"
-          >
+<!-- Items -->
+<div
+  v-for="(project, idx) in filteredProjects"
+  :key="project.id || project.__key || `idx_${idx}`"
+  class="rounded-xl border border-gray-100 bg-white shadow-soft overflow-hidden mb-4"
+>
+
             <!-- Row header -->
             <button
               type="button"
@@ -353,6 +353,17 @@ export default {
     });
   },
   computed: {
+    // ✅ Liste filtrée (robuste si project/props manquants)
+    filteredProjects() {
+      const q = (this.searchQuery || "").trim().toLowerCase();
+      if (!q) return this.editableGalerieProjects;
+      return this.editableGalerieProjects.filter((p) => {
+        const t = (p?.titre || "").toLowerCase();
+        const d = (p?.description || "").toLowerCase();
+        return t.includes(q) || d.includes(q);
+      });
+    },
+
     sectionErrors() {
       const desc = this.editableGalerieTitle?.description || "";
       return {
@@ -365,10 +376,10 @@ export default {
     itemsErrors() {
       return this.editableGalerieProjects.map((p) => {
         const errors = { titre: null, image_url: null, description: null, alt: null };
-        const title = (p.titre || "").replace(/\s+/g, " ").trim();
-        const desc = p.description || "";
-        const url = (p.image_url || "").trim();
-        const alt = (p.alt || "").replace(/\s+/g, " ").trim();
+        const title = (p?.titre || "").replace(/\s+/g, " ").trim();
+        const desc = p?.description || "";
+        const url = (p?.image_url || "").trim();
+        const alt = (p?.alt || "").replace(/\s+/g, " ").trim();
 
         if (!title) errors.titre = "Le titre est obligatoire.";
         if (desc.length > 300) errors.description = `Max 300 caractères (${desc.length}/300).`;
@@ -416,14 +427,9 @@ export default {
     // utils
     deepClone(o) { return JSON.parse(JSON.stringify(o ?? null)); },
     _nextLocalKey() { this._localIds += 1; return `local_${this._localIds}`; },
-    withLocalKeys(arr) { return (arr || []).map(p => (p?.id ? p : { ...p, __key: p.__key || this._nextLocalKey() })); },
+    withLocalKeys(arr) { return (arr || []).map(p => (p?.id ? p : { ...p, __key: p?.__key || this._nextLocalKey() })); },
 
-    // search
-    matchesSearch(p) {
-      const q = (this.searchQuery || "").toLowerCase();
-      if (!q) return true;
-      return ((p.titre || "").toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q));
-    },
+    // (matchesSearch supprimé — filtrage via filteredProjects)
 
     // refs
     setTitleRef(idx, el) { if (el) this.titleRefs[idx] = el; },
@@ -481,7 +487,7 @@ export default {
     },
     duplicateProject(idx) {
       const src = this.editableGalerieProjects[idx];
-      const copy = { ...src, id: null, __key: this._nextLocalKey(), titre: `${src.titre || "Projet"} (copie)` };
+      const copy = { ...src, id: null, __key: this._nextLocalKey(), titre: `${src?.titre || "Projet"} (copie)` };
       this.editableGalerieProjects.splice(idx + 1, 0, copy);
       this.expanded = this.editableGalerieProjects.map((_, i) => i === idx + 1 ? true : this.expanded[i] || false);
       this.itemsTouched.splice(idx + 1, 0, {
@@ -516,19 +522,13 @@ export default {
         this.$emit("content-deleted");
         this.showConfirm = false;
 
-        const resp = await fetch(`${API_BASE}/api/gallerie/${this.projectToDeleteId}`, { method: "DELETE" });
-        if (!resp.ok) {
-          // rollback
-          this.editableGalerieProjects.splice(idx, 0, removed);
-          this.itemsTouched.splice(idx, 0, removedTouched || { titre: false, description: false, image_url: false, alt: false });
-          const err = await resp.json().catch(() => ({}));
-          throw new Error(err.message || "Erreur lors de la suppression");
-        }
+        // 💡 harmonisé avec le reste: on passe par http.delete
+        await http.delete(`gallerie/${this.projectToDeleteId}`);
 
         toast.success("Projet supprimé avec succès !");
       } catch (error) {
         this.showConfirm = false;
-        toast.error(error?.message || "Erreur lors de la suppression.");
+        this.toast.error(error?.message || "Erreur lors de la suppression.");
         console.error("[GallerieEditModal] delete error:", error);
       }
     },
@@ -546,21 +546,15 @@ export default {
     // image upsert (by contenu_id) avec fallback
     async upsertImageForContenu(contenuId, image_url, alt) {
       try {
-
-        console.log("[GallerieEditModal] upsert image via by-contenu:", { contenuId, image_url, alt });
         const r = await http.put(`images/by-contenu/${contenuId}`, { image_url: image_url || "", alt: alt || "" });
         return r.data;
       } catch (e1) {
-        console.warn("[GallerieEditModal] upsert route failed, fallback to get+put/post. Cause:", e1?.message || e1);
-
         const { data: list } = await http.get(`images?contenu_id=${encodeURIComponent(contenuId)}`);
         const first = Array.isArray(list) && list.length ? list[0] : null;
         if (first) {
-          console.log("[GallerieEditModal] PUT existing image id:", first.id);
           const upd = await http.put(`images/${first.id}`, { image_url: image_url || "", alt: alt || "" });
           return upd.data;
         }
-        console.log("[GallerieEditModal] POST create image for contenu:", contenuId);
         const crt = await http.post("images", { contenu_id: contenuId, image_url: image_url || "", alt: alt || "" });
         return crt.data;
       }
@@ -597,8 +591,6 @@ export default {
           return;
         }
 
-        const BASE = API_BASE;
-
         // 1) CREATE nouveaux projets (sans id)
         const createdIds = [];
         for (const p of this.editableGalerieProjects) {
@@ -609,7 +601,6 @@ export default {
               description: (p.description || "").trim(),
               page_id: pageIdNum,
             };
-            console.log("[GallerieEditModal] POST /gallerie payload:", payload);
             const { data } = await http.post("gallerie", payload);
             const newId = data?.id ?? data?.insertId ?? null;
             if (newId) {
@@ -623,10 +614,7 @@ export default {
                     image_url: p.image_url?.trim() || "",
                     alt: p.alt?.trim() || "",
                   });
-                  console.log("[GallerieEditModal] image created for new project:", newId);
-                } catch (e) {
-                  console.warn("[GallerieEditModal] image not created (optional) for new project:", newId, e?.message || e);
-                }
+                } catch {}
               }
             }
           }
@@ -654,7 +642,6 @@ export default {
           }));
 
         const bulk = { galerieTitle: galerieTitlePayload, galerieProjects: galerieProjectsPayload, page_id: pageIdNum };
-        console.log("[GallerieEditModal] PUT /gallerie payload:", bulk);
         await http.put("gallerie", bulk);
 
         // 3) Sync images (upsert by contenu_id)
@@ -664,10 +651,7 @@ export default {
             .filter((p) => (p.image_url && p.image_url.trim()) || (p.alt && p.alt.trim()))
             .map((p) => this.upsertImageForContenu(this.resolveId(p), p.image_url?.trim() || "", (p.alt || "").trim()));
           await Promise.all(syncs);
-          console.log("[GallerieEditModal] images synced.");
-        } catch (e) {
-          console.warn("[GallerieEditModal] image sync warning:", e?.message || e);
-        }
+        } catch {}
 
         const createdMsg = createdIds.length ? `${createdIds.length} créé(s)` : "";
         toast.success(`Galerie sauvegardée. ${createdMsg}`.trim());
@@ -733,6 +717,7 @@ export default {
   },
 };
 </script>
+
 
 <style scoped>
 .rotate-180 { transform: rotate(180deg); }

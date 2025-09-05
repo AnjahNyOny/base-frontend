@@ -125,13 +125,13 @@
             </div>
           </div>
 
-          <!-- Items -->
-          <div
-            v-for="(item, idx) in editableFocusList"
-            :key="item.id || item.__key || idx"
-            v-if="matchesSearch(item)"
-            class="rounded-xl border border-gray-100 bg-white shadow-soft overflow-hidden mb-4"
-          >
+<!-- Items -->
+<div
+  v-for="(item, idx) in filteredItems"
+  :key="safeKey(item, idx)"
+  class="rounded-xl border border-gray-100 bg-white shadow-soft overflow-hidden mb-4"
+>
+
             <!-- Row header -->
             <button
               type="button"
@@ -308,8 +308,6 @@ import { useToast } from "vue-toastification";
 import ConfirmationModal from "@/components/Admin_Component/Modals/ConfirmationModal.vue";
 import http from "@/api/http";
 
-const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
-
 export default {
   name: "FocusComponentEditModal",
   components: { ConfirmationModal },
@@ -371,12 +369,12 @@ export default {
       };
     },
     itemsErrors() {
-      return this.editableFocusList.map((s) => {
+      return (this.editableFocusList || []).map((s) => {
         const errors = { titre: null, image_url: null, description: null, alt: null };
-        const title = (s.titre || "").replace(/\s+/g, " ").trim();
-        const desc = s.description || "";
-        const url = (s.image_url || "").trim();
-        const alt = (s.alt || "").replace(/\s+/g, " ").trim();
+        const title = (s?.titre || "").replace(/\s+/g, " ").trim();
+        const desc = s?.description || "";
+        const url = (s?.image_url || "").trim();
+        const alt = (s?.alt || "").replace(/\s+/g, " ").trim();
 
         if (!title) errors.titre = "Le titre est obligatoire.";
         if (desc.length > 300) errors.description = `Max 300 caractères (${desc.length}/300).`;
@@ -403,6 +401,14 @@ export default {
         return false;
       }
     },
+
+    // ✅ Liste filtrée pour éviter v-if à l’intérieur du v-for
+    filteredItems() {
+      const list = Array.isArray(this.editableFocusList) ? this.editableFocusList : [];
+      const q = (this.searchQuery || "").trim().toLowerCase();
+      if (!q) return list;
+      return list.filter(this.matchesSearch);
+    },
   },
   watch: {
     data: {
@@ -427,17 +433,22 @@ export default {
     deepClone(o) { return JSON.parse(JSON.stringify(o ?? null)); },
     _nextLocalKey() { this._localIds += 1; return `local_${this._localIds}`; },
     withLocalKeys(arr) {
-      return (arr || []).map(s => (s?.id ? s : { ...s, __key: s.__key || this._nextLocalKey() }));
+      return (arr || []).map(s => (s?.id ? s : { ...s, __key: s?.__key || this._nextLocalKey() }));
     },
 
-    // search
+    // ✅ Recherche robuste (évite les accès à undefined)
     matchesSearch(s) {
+      if (!s || typeof s !== "object") return false;
       const q = (this.searchQuery || "").toLowerCase();
       if (!q) return true;
-      return (
-        (s.titre || "").toLowerCase().includes(q) ||
-        (s.description || "").toLowerCase().includes(q)
-      );
+      const titre = String(s.titre || s.title || "").toLowerCase();
+      const desc  = String(s.description || "").toLowerCase();
+      return titre.includes(q) || desc.includes(q);
+    },
+
+    // ✅ key sûre (évite les collisions/id undefined)
+    safeKey(item, idx) {
+      return item?.id ?? item?.__key ?? `row_${idx}`;
     },
 
     // refs / focus
@@ -532,19 +543,13 @@ export default {
         this.$emit("content-deleted");
         this.showConfirm = false;
 
-        const resp = await fetch(`${API_BASE}/api/focus/${this.itemToDeleteId}`, { method: "DELETE" });
-        if (!resp.ok) {
-          // rollback
-          this.editableFocusList.splice(idx, 0, removed);
-          this.itemsTouched.splice(idx, 0, removedTouched || { titre: false, description: false, image_url: false, alt: false });
-          const err = await resp.json().catch(() => ({}));
-          throw new Error(err.message || "Erreur lors de la suppression");
-        }
+        // ✅ utilise http.delete (plus de fetch/API_BASE)
+        await http.delete(`focus/${this.itemToDeleteId}`);
 
         toast.success("Technologie supprimée avec succès !");
       } catch (error) {
         this.showConfirm = false;
-        toast.error(error?.message || "Erreur lors de la suppression.");
+        this.toast.error(error?.message || "Erreur lors de la suppression.");
         console.error("[FocusEditModal] delete error:", error);
       }
     },
@@ -562,7 +567,6 @@ export default {
     // image sync — upsert + fallback
     async upsertImageForContenu(contenuId, image_url, alt) {
       try {
-        const url = `${API_BASE}/api/images/by-contenu/${contenuId}`;
         console.log("[FocusEditModal] upsert image via by-contenu:", { contenuId, image_url, alt });
         const r = await http.put(`images/by-contenu/${contenuId}`, { image_url: image_url || "", alt: alt || "" });
         return r.data;
@@ -619,8 +623,6 @@ export default {
           this._snapshot = null;
           return;
         }
-
-        const BASE = API_BASE;
 
         // 1) CREATE new items (no id) + optional image create
         const createdIds = [];
@@ -761,6 +763,7 @@ export default {
   },
 };
 </script>
+
 
 <style scoped>
 .rotate-180 { transform: rotate(180deg); }

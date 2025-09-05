@@ -92,8 +92,7 @@
 
           <!-- Accordion items -->
           <!-- On itère sur editableServices (index stable), et on filtre via v-if -->
-          <div v-for="(service, idx) in editableServices" :key="service.id || service.__key || idx"
-            v-if="matchesSearch(service)"
+          <div v-for="(service, idx) in filteredServices" :key="service.id || service.__key || `idx_${idx}`"
             class="rounded-xl border border-gray-100 bg-white shadow-soft overflow-hidden mb-4">
             <!-- Row header -->
             <button type="button" class="w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-ink-50/60"
@@ -268,6 +267,17 @@ export default {
     this.toast = useToast();
   },
   computed: {
+    // ✅ liste filtrée robuste (pas d’exception si service/titre/description manquent)
+    filteredServices() {
+      const q = (this.searchQuery || "").trim().toLowerCase();
+      if (!q) return this.editableServices;
+      return this.editableServices.filter((s) => {
+        const t = (s?.titre || "").toLowerCase();
+        const d = (s?.description || "").toLowerCase();
+        return t.includes(q) || d.includes(q);
+      });
+    },
+
     sectionErrors() {
       const desc = this.editableServiceTitle?.description || "";
       return {
@@ -280,10 +290,10 @@ export default {
     servicesErrors() {
       return this.editableServices.map((s) => {
         const errors = { titre: null, image_url: null, description: null, alt: null };
-        const title = (s.titre || "").replace(/\s+/g, " ").trim();
-        const desc = s.description || "";
-        const url = (s.image_url || "").trim();
-        const alt = (s.alt || "").replace(/\s+/g, " ").trim();
+        const title = (s?.titre || "").replace(/\s+/g, " ").trim();
+        const desc = s?.description || "";
+        const url = (s?.image_url || "").trim();
+        const alt = (s?.alt || "").replace(/\s+/g, " ").trim();
 
         if (!title) errors.titre = "Le titre est obligatoire.";
         if (desc.length > 300) errors.description = `Max 300 caractères (${desc.length}/300).`;
@@ -333,19 +343,16 @@ export default {
   methods: {
     deepClone(obj) { return JSON.parse(JSON.stringify(obj ?? null)); },
 
-    // ---- keys / filter
+    // ---- keys
     _nextLocalKey() { this._localIds += 1; return `local_${this._localIds}`; },
     ensureLocalKeys() {
       this.editableServices = this.editableServices.map((s) => {
-        if (!s.id && !s.__key) return { ...s, __key: this._nextLocalKey() };
+        if (!s?.id && !s?.__key) return { ...s, __key: this._nextLocalKey() };
         return s;
       });
     },
-    matchesSearch(s) {
-      const q = (this.searchQuery || "").toLowerCase();
-      if (!q) return true;
-      return (s.titre || "").toLowerCase().includes(q) || (s.description || "").toLowerCase().includes(q);
-    },
+
+    // (matchesSearch supprimé — on passe par filteredServices)
 
     // ---- refs / focus
     setTitleRef(i, el) { if (el) this.titleRefs[i] = el; },
@@ -373,7 +380,7 @@ export default {
     // ---- row actions
     duplicateService(idx) {
       const src = this.editableServices[idx];
-      const copy = { ...src, id: null, __key: this._nextLocalKey(), titre: `${src.titre || "Service"} (copie)` };
+      const copy = { ...src, id: null, __key: this._nextLocalKey(), titre: `${src?.titre || "Service"} (copie)` };
       this.editableServices.splice(idx + 1, 0, copy);
       this.expanded = this.editableServices.map((_, i) => (i === idx + 1 ? true : this.expanded[i] || false));
       this.servicesTouched.splice(idx + 1, 0, {
@@ -423,14 +430,9 @@ export default {
         this.$emit("content-deleted");
         this.showConfirm = false;
 
-        const resp = await fetch(`${API_BASE}/api/services/${this.serviceToDeleteId}`, { method: "DELETE" });
-        if (!resp.ok) {
-          // rollback
-          this.editableServices.splice(idx, 0, removed);
-          this.servicesTouched.splice(idx, 0, removedTouched || { titre: false, description: false, image_url: false, alt: false });
-          const err = await resp.json().catch(() => ({}));
-          throw new Error(err.message || "Erreur lors de la suppression");
-        }
+        // ✅ harmonisé: Axios
+        await http.delete(`services/${this.serviceToDeleteId}`);
+
         this.toast.success("Service supprimé avec succès !");
       } catch (error) {
         this.showConfirm = false;
@@ -609,6 +611,7 @@ export default {
   },
 };
 </script>
+
 
 <style scoped>
 @keyframes modalIn {

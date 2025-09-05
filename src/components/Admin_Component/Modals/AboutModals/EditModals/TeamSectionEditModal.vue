@@ -96,9 +96,9 @@
             </div>
           </div>
 
+
           <!-- Items -->
-          <div v-for="(member, idx) in editableTeamMembers" :key="member.id || member.__key || idx"
-            v-if="matchesSearch(member)"
+          <div v-for="(member, idx) in filteredMembers" :key="(member && (member.id || member.__key)) || idx"
             class="rounded-xl border border-gray-100 bg-white shadow-soft overflow-hidden mb-4">
             <!-- Row header -->
             <button type="button" class="w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-ink-50/60"
@@ -249,8 +249,8 @@ export default {
   data() {
     return {
       toast: null,
-      editableTeamTitle: this.deepClone(this.data?.teamTitle) || {},
-      editableTeamMembers: this.withLocalKeys(this.deepClone(this.data?.teamMembers) || []),
+      editableTeamTitle: this.normalizeSectionTitle(this.data?.teamTitle),
+      editableTeamMembers: this.withLocalKeys(this.data?.teamMembers),
 
       // UI state
       showConfirm: false,
@@ -323,6 +323,18 @@ export default {
         return false;
       }
     },
+    filteredMembers() {
+      const q = String(this.searchQuery || "").toLowerCase();
+      const list = Array.isArray(this.editableTeamMembers) ? this.editableTeamMembers : [];
+      if (!q) return list;
+      return list.filter((m) => {
+        if (!m) return false;
+        const titre = String(m.titre ?? m.title ?? "").toLowerCase();
+        const desc = String(m.description ?? "").toLowerCase();
+        const alt = String(m.alt ?? "").toLowerCase();
+        return titre.includes(q) || desc.includes(q) || alt.includes(q);
+      });
+    },
   },
   watch: {
     data: {
@@ -330,8 +342,8 @@ export default {
       immediate: false,
       handler(val, oldVal) {
         if (!val || val === oldVal) return;
-        this.editableTeamTitle = this.deepClone(val.teamTitle) || {};
-        this.editableTeamMembers = this.withLocalKeys(this.deepClone(val.teamMembers) || []);
+        this.editableTeamTitle = this.normalizeSectionTitle(val.teamTitle);
+        this.editableTeamMembers = this.withLocalKeys(val.teamMembers);
         this.expanded = this.editableTeamMembers.map(() => false);
         this.membersTouched = this.editableTeamMembers.map(() => ({
           titre: false, description: false, image_url: false, alt: false,
@@ -346,19 +358,41 @@ export default {
     // --- utils ---
     deepClone(o) { return JSON.parse(JSON.stringify(o ?? null)); },
     _nextLocalKey() { this._localIds += 1; return `local_${this._localIds}`; },
+    normalizeSectionTitle(src = {}) {
+      const s = this.deepClone(src) || {};
+      return {
+        id: s.id ?? null,
+        titre: s.titre ?? "",
+        description: s.description ?? "",
+      };
+    },
+    normalizeMember(m = {}) {
+      const s = this.deepClone(m) || {};
+      return {
+        id: s.id ?? null,
+        __key: s.__key ?? this._nextLocalKey(),
+        // tolère "title" hérité : on unifie tout sur "titre"
+        titre: (s.titre ?? s.title ?? "").trim(),
+        description: s.description ?? "",
+        image_url: s.image_url ?? "",
+        alt: s.alt ?? "",
+      };
+    },
     withLocalKeys(arr) {
-      return (arr || []).map(s => (s?.id ? s : { ...s, __key: s.__key || this._nextLocalKey() }));
+      return (Array.isArray(arr) ? arr : [])
+        .filter(Boolean)
+        .map((s) => this.normalizeMember(s));
     },
 
     // --- search ---
-    matchesSearch(m) {
-      const q = (this.searchQuery || "").toLowerCase();
-      if (!q) return true;
-      return (
-        (m.titre || "").toLowerCase().includes(q) ||
-        (m.description || "").toLowerCase().includes(q)
-      );
-    },
+    // matchesSearch(m) {
+    //   const q = (this.searchQuery || "").toLowerCase();
+    //   if (!q) return true;
+    //   return (
+    //     (m.title || "").toLowerCase().includes(q) ||
+    //     (m.description || "").toLowerCase().includes(q)
+    //   );
+    // },
 
     // --- refs / focus ---
     setTitleRef(i, el) { if (el) this.titleRefs[i] = el; },
@@ -427,8 +461,13 @@ export default {
       this.$nextTick(() => this.focusFirstField(this.editableTeamMembers.length - 1));
     },
     duplicateMember(i) {
-      const src = this.editableTeamMembers[i];
-      const copy = { ...src, id: null, __key: this._nextLocalKey(), titre: `${src.titre || "Membre"} (copie)` };
+      const src = this.normalizeMember(this.editableTeamMembers[i] || {});
+      const copy = {
+        ...src,
+        id: null,
+        __key: this._nextLocalKey(),
+        titre: `${src.titre || "Membre"} (copie)`,
+      };
       this.editableTeamMembers.splice(i + 1, 0, copy);
       this.membersTouched.splice(i + 1, 0, {
         titre: true, description: !!copy.description, image_url: !!copy.image_url, alt: !!copy.alt,
@@ -439,7 +478,7 @@ export default {
     confirmDeletion(index, id) {
       this.memberToDeleteIndex = index;
       this.memberToDeleteId = id ?? null;
-      const m = this.editableTeamMembers?.[index];
+      const m = this.editableTeamMembers?.[index] ? this.normalizeMember(this.editableTeamMembers[index]) : null;
       this.memberToDeleteTitle = m?.titre || `Membre ${index + 1}`;
       this.showConfirm = true;
     },
@@ -643,8 +682,8 @@ export default {
 
   mounted() {
     // init expanded/touched
-    this.expanded = this.editableTeamMembers.map(() => false);
-    this.membersTouched = this.editableTeamMembers.map(() => ({
+    this.expanded = (this.editableTeamMembers || []).map(() => false);
+    this.membersTouched = (this.editableTeamMembers || []).map(() => ({
       titre: false, description: false, image_url: false, alt: false,
     }));
     if (this.membersTouched.length !== this.editableTeamMembers.length) {
@@ -652,9 +691,8 @@ export default {
         this.membersTouched[i] || { titre: false, description: false, image_url: false, alt: false }
       );
     }
-    try {
-      this._initialHash = JSON.stringify({ t: this.editableTeamTitle, s: this.editableTeamMembers });
-    } catch { }
+    try { this._initialHash = JSON.stringify({ t: this.editableTeamTitle, s: this.editableTeamMembers }); } catch { }
+
 
     // Ctrl/Cmd + S
     this._onKeydown = (e) => {
