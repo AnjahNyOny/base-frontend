@@ -6,6 +6,9 @@ import router from "./router";
 import store from "./store";
 import http from "./api/http";
 
+import 'filepond/dist/filepond.min.css';
+import 'filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css';
+
 import "@/assets/main.css";
 import "@fortawesome/fontawesome-free/css/all.css";
 

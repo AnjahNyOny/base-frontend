@@ -1,20 +1,16 @@
 <template>
   <!-- Backdrop -->
-  <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
-    @keydown.esc="$emit('close')"
-    tabindex="-1"
-  >
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+    @keydown.esc="$emit('close')" tabindex="-1">
     <!-- Modal -->
     <div
       class="relative w-11/12 md:w-3/4 lg:w-[900px] max-h-[90vh] overflow-hidden rounded-2xl bg-white/95 backdrop-blur border border-gray-100 shadow-2xl"
-      role="dialog"
-      aria-modal="true"
-    >
+      role="dialog" aria-modal="true">
       <!-- Header -->
       <div class="relative px-6 sm:px-8 pt-6 pb-4 border-b border-gray-100">
         <div class="flex items-start gap-3">
-          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+          <span
+            class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
             <i class="fas fa-images"></i>
           </span>
           <div>
@@ -23,11 +19,9 @@
             </h2>
             <p class="text-ink-500 text-sm">Titre de section + liste des projets (avec image/alt).</p>
           </div>
-          <button
-            @click="$emit('close')"
+          <button @click="$emit('close')"
             class="ml-auto inline-flex items-center justify-center h-9 w-9 rounded-lg text-ink-400 hover:text-ink-700 hover:bg-ink-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-            aria-label="Fermer"
-          >
+            aria-label="Fermer">
             <i class="fas fa-xmark"></i>
           </button>
         </div>
@@ -43,35 +37,24 @@
           </h3>
           <div class="grid grid-cols-1 gap-4">
             <div>
-              <label for="section-title" class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Titre</label>
-              <input
-                id="section-title"
-                type="text"
-                v-model="editableGalerieTitle.titre"
-                @blur="markSectionTouched('titre')"
-                :class="[
+              <label for="section-title"
+                class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Titre</label>
+              <input id="section-title" type="text" v-model="editableGalerieTitle.titre"
+                @blur="markSectionTouched('titre')" :class="[
                   'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
                   sectionTouched.titre && sectionErrors.titre ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                ]"
-                placeholder="Ex: Galerie"
-              />
+                ]" placeholder="Ex: Galerie" />
               <p v-if="sectionTouched.titre && sectionErrors.titre" class="mt-1 text-xs text-red-600">
                 {{ sectionErrors.titre }}
               </p>
             </div>
             <div>
               <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Description</label>
-              <textarea
-                v-model="editableGalerieTitle.description"
-                rows="3"
-                maxlength="300"
-                @blur="markSectionTouched('description')"
-                :class="[
+              <textarea v-model="editableGalerieTitle.description" rows="3" maxlength="300"
+                @blur="markSectionTouched('description')" :class="[
                   'w-full rounded-lg border bg-white px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
                   sectionTouched.description && sectionErrors.description ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                ]"
-                placeholder="Bref texte d’introduction…"
-              ></textarea>
+                ]" placeholder="Bref texte d’introduction…"></textarea>
               <p v-if="sectionTouched.description && sectionErrors.description" class="mt-1 text-xs text-red-600">
                 {{ sectionErrors.description }}
               </p>
@@ -90,77 +73,56 @@
           <div class="mb-4 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
             <div class="relative w-full sm:max-w-sm">
               <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"></i>
-              <input
-                v-model.trim="searchQuery"
-                type="text"
+              <input v-model.trim="searchQuery" type="text"
                 class="w-full rounded-full border border-gray-300 bg-white pl-9 pr-3 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300"
-                placeholder="Rechercher…"
-              />
+                placeholder="Rechercher…" />
             </div>
             <div class="flex items-center gap-2">
-              <button
-                type="button"
-                @click="toggleAllSmart"
-                class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200"
-              >
+              <button type="button" @click="toggleAllSmart"
+                class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200">
                 <i :class="allExpanded ? 'fas fa-minus-square' : 'fas fa-plus-square'"></i>
                 {{ allExpanded ? 'Tout fermer' : 'Tout ouvrir' }}
               </button>
-              <button
-                type="button"
-                @click="addProject"
-                class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700"
-              >
+              <button type="button" @click="addProject"
+                class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700">
                 <i class="fas fa-plus"></i>
                 Ajouter un projet
               </button>
             </div>
           </div>
 
-<!-- Items -->
-<div
-  v-for="(project, idx) in filteredProjects"
-  :key="project.id || project.__key || `idx_${idx}`"
-  class="rounded-xl border border-gray-100 bg-white shadow-soft overflow-hidden mb-4"
->
+          <!-- Items -->
+          <div v-for="(project, idx) in filteredProjects" :key="project.id || project.__key || `idx_${idx}`"
+            class="rounded-xl border border-gray-100 bg-white shadow-soft overflow-hidden mb-4">
 
             <!-- Row header -->
-            <button
-              type="button"
-              class="w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-ink-50/60"
-              @click="toggle(idx)"
-            >
-              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+            <button type="button" class="w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-ink-50/60"
+              @click="toggle(idx)">
+              <span
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100">
                 <i class="fas fa-image"></i>
               </span>
               <span class="min-w-0 flex-1 truncate text-ink-900 font-medium">
                 {{ project.titre || `Projet ${idx + 1}` }}
               </span>
-              <span
-                v-if="!project.id"
-                class="ml-2 inline-flex items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 px-2 py-0.5 text-[11px] font-medium"
-              >
+              <span v-if="!project.id"
+                class="ml-2 inline-flex items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 px-2 py-0.5 text-[11px] font-medium">
                 Nouveau
               </span>
               <div class="hidden sm:flex items-center gap-2 mr-2">
-                <button
-                  type="button"
-                  @click.stop="duplicateProject(idx)"
+                <button type="button" @click.stop="duplicateProject(idx)"
                   class="inline-flex items-center justify-center h-8 w-8 rounded-md text-ink-500 hover:bg-ink-50"
-                  aria-label="Dupliquer"
-                >
+                  aria-label="Dupliquer">
                   <i class="fas fa-clone"></i>
                 </button>
-                <button
-                  type="button"
-                  @click.stop="confirmDeletion(idx, project.id)"
+                <button type="button" @click.stop="confirmDeletion(idx, project.id)"
                   class="inline-flex items-center justify-center h-8 w-8 rounded-md text-red-600 hover:bg-red-50"
-                  aria-label="Supprimer"
-                >
+                  aria-label="Supprimer">
                   <i class="fas fa-trash-can"></i>
                 </button>
               </div>
-              <i class="fas fa-chevron-down text-ink-400 transition-transform duration-200" :class="{ 'rotate-180': isExpanded(idx) }"></i>
+              <i class="fas fa-chevron-down text-ink-400 transition-transform duration-200"
+                :class="{ 'rotate-180': isExpanded(idx) }"></i>
             </button>
 
             <!-- Row details -->
@@ -168,75 +130,60 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="sm:col-span-2">
                   <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Titre</label>
-                  <input
-                    type="text"
-                    v-model="project.titre"
-                    @blur="markItemTouched(idx, 'titre')"
-                    :ref="el => setTitleRef(idx, el)"
-                    :class="[
+                  <input type="text" v-model="project.titre" @blur="markItemTouched(idx, 'titre')"
+                    :ref="el => setTitleRef(idx, el)" :class="[
                       'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
                       itemsTouched[idx]?.titre && itemsErrors[idx]?.titre ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                    ]"
-                    placeholder="Ex: Projet SAP"
-                  />
+                    ]" placeholder="Ex: Projet SAP" />
                   <p v-if="itemsTouched[idx]?.titre && itemsErrors[idx]?.titre" class="mt-1 text-xs text-red-600">
                     {{ itemsErrors[idx].titre }}
                   </p>
                 </div>
 
                 <div class="sm:col-span-2">
-                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Description</label>
-                  <textarea
-                    v-model="project.description"
-                    rows="3"
-                    maxlength="300"
-                    @blur="markItemTouched(idx, 'description')"
-                    :ref="el => setDescRef(idx, el)"
-                    :class="[
+                  <label
+                    class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Description</label>
+                  <textarea v-model="project.description" rows="3" maxlength="300"
+                    @blur="markItemTouched(idx, 'description')" :ref="el => setDescRef(idx, el)" :class="[
                       'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300 resize-y',
                       itemsTouched[idx]?.description && itemsErrors[idx]?.description ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                    ]"
-                    placeholder="Bref descriptif (max 300 caractères)..."
-                  ></textarea>
+                    ]" placeholder="Bref descriptif (max 300 caractères)..."></textarea>
                   <div class="mt-1 flex items-center justify-between">
-                    <p v-if="itemsTouched[idx]?.description && itemsErrors[idx]?.description" class="text-xs text-red-600">
+                    <p v-if="itemsTouched[idx]?.description && itemsErrors[idx]?.description"
+                      class="text-xs text-red-600">
                       {{ itemsErrors[idx].description }}
                     </p>
                     <span class="ml-auto text-[11px] text-ink-400">{{ descCount(project) }}/300</span>
                   </div>
                 </div>
 
+                <!-- Image -->
                 <div>
-                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">URL de l'image</label>
-                  <input
-                    type="text"
-                    v-model="project.image_url"
-                    @blur="markItemTouched(idx, 'image_url')"
-                    :ref="el => setUrlRef(idx, el)"
-                    :class="[
+                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">URL de
+                    l'image</label>
+                  <ImagePicker v-model="project.image_url" label="Image"
+                    help="Glissez/déposez, parcourez ou collez une URL existante." />
+
+                  <!-- <input type="text" v-model="project.image_url" @blur="markItemTouched(idx, 'image_url')"
+                    :ref="el => setUrlRef(idx, el)" :class="[
                       'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
                       itemsTouched[idx]?.image_url && itemsErrors[idx]?.image_url ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                    ]"
-                    placeholder="https://…"
-                  />
-                  <p v-if="itemsTouched[idx]?.image_url && itemsErrors[idx]?.image_url" class="mt-1 text-xs text-red-600">
+                    ]" placeholder="https://…" /> -->
+
+                  <p v-if="itemsTouched[idx]?.image_url && itemsErrors[idx]?.image_url"
+                    class="mt-1 text-xs text-red-600">
                     {{ itemsErrors[idx].image_url }}
                   </p>
                 </div>
 
                 <div>
-                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Texte alternatif (alt)</label>
-                  <input
-                    type="text"
-                    v-model="project.alt"
-                    @blur="markItemTouched(idx, 'alt')"
-                    :ref="el => setAltRef(idx, el)"
-                    :class="[
+                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Texte alternatif
+                    (alt)</label>
+                  <input type="text" v-model="project.alt" @blur="markItemTouched(idx, 'alt')"
+                    :ref="el => setAltRef(idx, el)" :class="[
                       'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
                       itemsTouched[idx]?.alt && itemsErrors[idx]?.alt ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                    ]"
-                    placeholder="Description de l’image"
-                  />
+                    ]" placeholder="Description de l’image" />
                   <p v-if="itemsTouched[idx]?.alt && itemsErrors[idx]?.alt" class="mt-1 text-xs text-red-600">
                     {{ itemsErrors[idx].alt }}
                   </p>
@@ -245,11 +192,8 @@
 
               <!-- Row footer (mobile) -->
               <div class="mt-4 flex sm:hidden justify-end">
-                <button
-                  type="button"
-                  @click.stop="confirmDeletion(idx, project.id)"
-                  class="inline-flex items-center gap-2 text-red-600 hover:text-red-700 text-sm font-medium"
-                >
+                <button type="button" @click.stop="confirmDeletion(idx, project.id)"
+                  class="inline-flex items-center gap-2 text-red-600 hover:text-red-700 text-sm font-medium">
                   <i class="fas fa-trash-can"></i>
                   Supprimer
                 </button>
@@ -260,35 +204,25 @@
       </div>
 
       <!-- Footer -->
-      <div class="sticky bottom-0 w-full bg-white/90 backdrop-blur border-t border-gray-100 px-6 sm:px-8 py-4 flex items-center justify-end gap-3">
-        <button
-          @click="onCancel"
-          type="button"
-          class="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-        >
+      <div
+        class="sticky bottom-0 w-full bg-white/90 backdrop-blur border-t border-gray-100 px-6 sm:px-8 py-4 flex items-center justify-end gap-3">
+        <button @click="onCancel" type="button"
+          class="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
           Annuler
         </button>
-        <button
-          @click="saveChanges"
-          type="button"
-          :disabled="hasErrors"
-          :title="hasErrors ? 'Veuillez corriger les erreurs avant d’enregistrer' : ''"
-          class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white
+        <button @click="saveChanges" type="button" :disabled="hasErrors"
+          :title="hasErrors ? 'Veuillez corriger les erreurs avant d’enregistrer' : ''" class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white
                  bg-brand-600 hover:bg-brand-700 shadow-soft hover:shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300
-                 disabled:opacity-60 disabled:cursor-not-allowed"
-        >
+                 disabled:opacity-60 disabled:cursor-not-allowed">
           <i class="fas fa-floppy-disk"></i>
           Enregistrer
         </button>
       </div>
 
       <!-- Confirm delete -->
-      <ConfirmationModal
-        v-if="showConfirm"
+      <ConfirmationModal v-if="showConfirm"
         :message="`Voulez-vous vraiment supprimer « ${projectToDeleteTitle || 'ce projet'} » ?`"
-        @confirm="deleteProject"
-        @cancel="showConfirm = false"
-      />
+        @confirm="deleteProject" @cancel="showConfirm = false" />
     </div>
   </div>
 </template>
@@ -296,13 +230,14 @@
 <script>
 import { useToast } from "vue-toastification";
 import ConfirmationModal from "@/components/Admin_Component/Modals/ConfirmationModal.vue";
+import ImagePicker from "@/components/Admin_Component/Shared/ui/ImagePicker.vue";
 import http from "@/api/http";
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
 export default {
   name: "GallerieComponentEditModal",
-  components: { ConfirmationModal },
+  components: { ConfirmationModal, ImagePicker },
   emits: ["close", "saved", "content-deleted"],
   props: {
     // data attendu: { galerieTitle, galerieProjects }
@@ -418,7 +353,7 @@ export default {
           titre: false, description: false, image_url: false, alt: false,
         }));
         this.$nextTick(() => {
-          try { this._initialHash = JSON.stringify({ t: this.editableGalerieTitle, s: this.editableGalerieProjects }); } catch {}
+          try { this._initialHash = JSON.stringify({ t: this.editableGalerieTitle, s: this.editableGalerieProjects }); } catch { }
         });
       },
     },
@@ -434,8 +369,8 @@ export default {
     // refs
     setTitleRef(idx, el) { if (el) this.titleRefs[idx] = el; },
     setDescRef(idx, el) { if (el) this.descRefs[idx] = el; },
-    setUrlRef(idx, el)  { if (el) this.urlRefs[idx]  = el; },
-    setAltRef(idx, el)  { if (el) this.altRefs[idx]  = el; },
+    setUrlRef(idx, el) { if (el) this.urlRefs[idx] = el; },
+    setAltRef(idx, el) { if (el) this.altRefs[idx] = el; },
     focusFirstField(idx) {
       const el = this.titleRefs[idx] || this.descRefs[idx] || this.urlRefs[idx] || this.altRefs[idx];
       if (el && typeof el.focus === "function") el.focus();
@@ -614,7 +549,7 @@ export default {
                     image_url: p.image_url?.trim() || "",
                     alt: p.alt?.trim() || "",
                   });
-                } catch {}
+                } catch { }
               }
             }
           }
@@ -651,7 +586,7 @@ export default {
             .filter((p) => (p.image_url && p.image_url.trim()) || (p.alt && p.alt.trim()))
             .map((p) => this.upsertImageForContenu(this.resolveId(p), p.image_url?.trim() || "", (p.alt || "").trim()));
           await Promise.all(syncs);
-        } catch {}
+        } catch { }
 
         const createdMsg = createdIds.length ? `${createdIds.length} créé(s)` : "";
         toast.success(`Galerie sauvegardée. ${createdMsg}`.trim());
@@ -664,7 +599,7 @@ export default {
 
         // reset hash
         this.$nextTick(() => {
-          try { this._initialHash = JSON.stringify({ t: this.editableGalerieTitle, s: this.editableGalerieProjects }); } catch {}
+          try { this._initialHash = JSON.stringify({ t: this.editableGalerieTitle, s: this.editableGalerieProjects }); } catch { }
         });
       } catch (error) {
         // rollback
@@ -700,7 +635,7 @@ export default {
 
     try {
       this._initialHash = JSON.stringify({ t: this.editableGalerieTitle, s: this.editableGalerieProjects });
-    } catch {}
+    } catch { }
 
     // Ctrl/Cmd + S
     this._onKeydown = (e) => {
@@ -720,5 +655,7 @@ export default {
 
 
 <style scoped>
-.rotate-180 { transform: rotate(180deg); }
+.rotate-180 {
+  transform: rotate(180deg);
+}
 </style>
