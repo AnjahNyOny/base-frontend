@@ -201,6 +201,14 @@
       <ConfirmationModal v-if="showConfirm" :message="`Supprimer « ${itemToDeleteTitle || 'cette sous-section'} » ?`"
         @confirm="deleteItem" @cancel="showConfirm = false" />
     </div>
+        <!-- 📚 Bibliothèque d’images -->
+    <FileLibraryModal
+      :show="library.show"
+      :multiple="false"
+      :returnPathOnly="false"
+      @close="library.show = false"
+      @picked="onPickFromLibrary"
+    />
   </div>
 </template>
 
@@ -210,11 +218,15 @@ import ConfirmationModal from "@/components/Admin_Component/Modals/ConfirmationM
 import { fetchPageIdByCode } from "@/utils/pageUtils";
 import http from "@/api/http";
 
+import ImagePicker from "@/components/Admin_Component/Shared/ui/ImagePicker.vue";
+import FileLibraryModal from "@/components/Admin_Component/Shared/ui/FileLibraryModal.vue";
+
+
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
 export default {
   name: "CompanyOverviewEditModal",
-  components: { ConfirmationModal },
+  components: { ConfirmationModal, ImagePicker, FileLibraryModal },
   emits: ["close", "saved", "content-deleted"],
   props: {
     data: { type: Object, required: true }, // { overviewTitle, companyOverviewSections }
@@ -246,6 +258,9 @@ export default {
       _snapshot: null,
       _initialHash: null,
       _onKeydown: null,
+
+      // Bibliothèque
+      library: { show: false, activeIdx: null },
     };
   },
   created() {
@@ -302,6 +317,17 @@ export default {
     },
   },
   methods: {
+
+        // --- Bibliothèque: callback
+    onPickFromLibrary(valueOrArray) {
+      const value = Array.isArray(valueOrArray) ? valueOrArray[0] : valueOrArray;
+      if (this.library.activeIdx != null && value) {
+        this.editableItems[this.library.activeIdx].image_url = value;
+      }
+      this.library.show = false;
+      this.library.activeIdx = null;
+    },
+
     // refs
     setTitleRef(idx, el) { if (el) this.titleRefs[idx] = el; },
     setDescRef(idx, el) { if (el) this.descRefs[idx] = el; },

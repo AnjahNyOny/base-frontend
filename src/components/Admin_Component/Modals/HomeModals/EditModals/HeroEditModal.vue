@@ -13,9 +13,14 @@
     ></div>
 
     <!-- Card -->
-    <div
+    <!-- <div
       class="relative w-full max-w-xl rounded-2xl overflow-hidden animate-[pop_.18s_ease-out] bg-white/80 backdrop-blur-xl border border-white/60 shadow-[0_10px_40px_rgba(17,24,39,0.18)] ring-1 ring-black/5"
-    >
+    > -->
+    <div
+  class="relative w-full max-w-xl rounded-2xl overflow-hidden animate-[pop_.18s_ease-out] bg-white/80 backdrop-blur-xl border border-white/60 shadow-[0_10px_40px_rgba(17,24,39,0.18)] ring-1 ring-black/5
+         max-h-[90vh] flex flex-col"
+>
+
       <!-- Subtle corner accents -->
       <span class="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-brand-500/10 blur-3xl"></span>
       <span class="pointer-events-none absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-brand-400/10 blur-3xl"></span>
@@ -46,7 +51,11 @@
       </div>
 
       <!-- Body -->
-      <div class="px-6 py-5 space-y-6 bg-gradient-to-b from-white/90 via-white/80 to-brand-50/40">
+      <!-- <div class="px-6 py-5 space-y-6 bg-gradient-to-b from-white/90 via-white/80 to-brand-50/40">
+         -->
+        <!-- Body (scrollable) -->
+<div class="flex-1 overflow-y-auto px-6 py-5 space-y-6 bg-gradient-to-b from-white/90 via-white/80 to-brand-50/40">
+
         <!-- Titre -->
         <div>
           <label class="block text-sm font-medium text-brand-700 mb-1">Titre</label>
@@ -116,16 +125,23 @@
           </div>
         </div>
 
-        <!-- Image -->
-        <div>
-          <label class="block text-sm font-medium text-brand-700 mb-1">URL de l'image</label>
-          <div class="relative">
-            <i class="fas fa-image absolute left-3 top-1/2 -translate-y-1/2 text-brand-500/80"></i>
+        <!-- Image (ImagePicker + bibliothèque) -->
+        <div class="space-y-3">
+          <label class="block text-sm font-medium text-brand-700">Image du héros</label>
+
+          <ImagePicker
+            v-model="editableHeroImage.image_url"
+            :use-library="true"
+            @open-library="() => { library.show = true; }"
+          />
+
+          <div>
+            <label class="block text-xs font-medium text-ink-500 mb-1">Texte alternatif (alt)</label>
             <input
-              v-model="editableHeroImage.image_url"
+              v-model="editableHeroImage.alt"
               type="text"
-              class="w-full pl-9 pr-3 py-2.5 rounded-lg border border-gray-200 bg-white/90 shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-300 transition"
-              placeholder="https://exemple.com/hero.jpg"
+              class="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-white/90 shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-300 transition"
+              placeholder="Description de l’image"
             />
           </div>
         </div>
@@ -148,6 +164,15 @@
         </button>
       </div>
     </div>
+
+    <!-- 📚 File Library -->
+    <FileLibraryModal
+      :show="library.show"
+      :multiple="false"
+      :returnPathOnly="false"
+      @close="library.show = false"
+      @picked="onPickFromLibrary"
+    />
   </div>
 </template>
 
@@ -160,34 +185,45 @@
 </style>
 
 <script>
-
 import http from '@/api/http';
 import { useToast } from 'vue-toastification';
+
+import ImagePicker from '@/components/Admin_Component/Shared/ui/ImagePicker.vue';
+import FileLibraryModal from '@/components/Admin_Component/Shared/ui/FileLibraryModal.vue';
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
 export default {
   name: "HeroEditModal",
+  components: { ImagePicker, FileLibraryModal },
   props: {
     data: { type: Object, required: true }, // { heroContent|heroTitle, heroButtons, heroImage }
   },
   data() {
     return {
       editableHeroContent: { ...(this.data.heroContent || this.data.heroTitle || {}) },
-      // On garde label tel quel (backend ContenuBouton = { id, contenu_id, label, action })
       editableHeroButtons: Array.isArray(this.data.heroButtons)
         ? this.data.heroButtons.map(b => ({ ...b, label: b.label ?? "" }))
         : [],
       editableHeroImage: { ...(this.data.heroImage || {}) },
       isSaving: false,
+      toast: null,
+      library: { show: false },
     };
   },
+  created() {
+    this.toast = useToast();
+  },
   methods: {
+    onPickFromLibrary(valueOrArray) {
+      const value = Array.isArray(valueOrArray) ? valueOrArray[0] : valueOrArray;
+      if (value) this.editableHeroImage.image_url = value;
+      this.library.show = false;
+    },
+
     async upsertImageForContenu(contenuId, imageUrl, altText) {
       try {
-        const { data: existing = [] } = await http.get("images", {
-          params: { contenu_id: contenuId }
-        });
+        const { data: existing = [] } = await http.get("images", { params: { contenu_id: contenuId } });
         const current = Array.isArray(existing) ? existing[0] : null;
 
         const url = (imageUrl || "").trim();
@@ -208,19 +244,18 @@ export default {
     },
 
     async saveChanges() {
-      const toast = useToast();
       try {
         if (this.isSaving) return;
 
         const titleId = this.editableHeroContent?.id;
         if (!titleId) {
-          toast.error("ID du héros introuvable. Rechargez la page et réessayez.");
+          this.toast.error("ID du héros introuvable. Rechargez la page et réessayez.");
           return;
         }
 
         this.isSaving = true;
 
-        // 1) PUT agrégé (titre + boutons) — ⚠️ on envoie bien `label`
+        // 1) PUT agrégé (titre + boutons)
         const heroTitlePayload = {
           id: titleId,
           titre: (this.editableHeroContent?.titre || "").trim(),
@@ -228,7 +263,7 @@ export default {
         };
 
         const heroButtonsPayload = (this.editableHeroButtons || [])
-          .filter(b => b?.id) // MAJ seulement des boutons existants ici
+          .filter(b => b?.id)
           .map(b => ({
             id: b.id,
             label: (b.label || "").trim(),
@@ -247,7 +282,7 @@ export default {
           this.editableHeroImage?.alt || ""
         );
 
-        toast.success("Hero mis à jour avec succès !");
+        this.toast.success("Hero mis à jour avec succès !");
         // remonter les valeurs au parent
         this.$emit("save", {
           heroContent: { ...heroTitlePayload },
@@ -255,10 +290,11 @@ export default {
           heroImage: this.editableHeroImage,
         });
         this.$emit("close");
+        this.$emit("saved");
       } catch (e) {
         console.error("[HeroEditModal] saveChanges error:", e);
         const msg = e?.response?.data?.message || e?.message || "Erreur lors de la sauvegarde.";
-        useToast().error(msg);
+        this.toast.error(msg);
       } finally {
         this.isSaving = false;
       }

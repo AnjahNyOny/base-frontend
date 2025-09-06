@@ -1,29 +1,23 @@
 <template>
   <!-- Backdrop -->
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
-    @keydown.esc="$emit('close')" tabindex="-1">
+       @keydown.esc="$emit('close')" tabindex="-1">
     <!-- Card -->
-    <div
-      class="relative w-11/12 md:w-3/4 lg:w-[900px] max-h-[90vh] overflow-hidden rounded-2xl bg-white/95 backdrop-blur border border-gray-100 shadow-2xl animate-[modalIn_.2s_ease-out]"
-      role="dialog" aria-modal="true">
+    <div class="relative w-11/12 md:w-3/4 lg:w-[900px] max-h-[90vh] overflow-hidden rounded-2xl bg-white/95 backdrop-blur border border-gray-100 shadow-2xl animate-[modalIn_.2s_ease-out]"
+         role="dialog" aria-modal="true">
       <!-- Header -->
       <div class="relative px-6 sm:px-8 pt-6 pb-4 border-b border-gray-100">
         <div class="flex items-start gap-3">
-          <span
-            class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
             <i class="fas fa-diagram-project"></i>
           </span>
           <div>
-            <h2 class="text-xl sm:text-2xl font-bold text-ink-900 leading-tight">
-              Modifier — Réalisations
-            </h2>
-            <p class="text-ink-500 text-sm">
-              Mettez à jour le titre de la section et les éléments (stats / réalisations).
-            </p>
+            <h2 class="text-xl sm:text-2xl font-bold text-ink-900 leading-tight">Modifier — Réalisations</h2>
+            <p class="text-ink-500 text-sm">Mettez à jour le titre de la section et les éléments (stats / réalisations).</p>
           </div>
           <button @click="$emit('close')"
-            class="ml-auto inline-flex items-center justify-center h-9 w-9 rounded-lg text-ink-400 hover:text-ink-700 hover:bg-ink-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-            aria-label="Fermer">
+                  class="ml-auto inline-flex items-center justify-center h-9 w-9 rounded-lg text-ink-400 hover:text-ink-700 hover:bg-ink-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+                  aria-label="Fermer">
             <i class="fas fa-xmark"></i>
           </button>
         </div>
@@ -39,28 +33,24 @@
           </h3>
           <div class="grid grid-cols-1 gap-4">
             <div>
-              <label for="real-title" class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
-                Titre
-              </label>
+              <label for="real-title" class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Titre</label>
               <input id="real-title" type="text" v-model="editableTitle.titre" @blur="markHeaderTouched('titre')"
-                :class="[
-                  'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
-                  headerTouched.titre && headerErrors.titre ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                ]" placeholder="Ex: Nos réalisations" />
-              <p v-if="headerTouched.titre && headerErrors.titre" class="mt-1 text-xs text-red-600">
-                {{ headerErrors.titre }}
-              </p>
+                     :class="[
+                       'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
+                       headerTouched.titre && headerErrors.titre ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
+                     ]"
+                     placeholder="Ex: Nos réalisations"/>
+              <p v-if="headerTouched.titre && headerErrors.titre" class="mt-1 text-xs text-red-600">{{ headerErrors.titre }}</p>
             </div>
 
             <div>
-              <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
-                Description
-              </label>
-              <textarea v-model="editableTitle.description" rows="3" maxlength="300"
-                @blur="markHeaderTouched('description')" :class="[
-                  'w-full rounded-lg border bg-white px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
-                  headerTouched.description && headerErrors.description ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                ]" placeholder="Bref texte d’introduction…"></textarea>
+              <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Description</label>
+              <textarea v-model="editableTitle.description" rows="3" maxlength="300" @blur="markHeaderTouched('description')"
+                        :class="[
+                          'w-full rounded-lg border bg-white px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
+                          headerTouched.description && headerErrors.description ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
+                        ]"
+                        placeholder="Bref texte d’introduction…"></textarea>
               <p v-if="headerTouched.description && headerErrors.description" class="mt-1 text-xs text-red-600">
                 {{ headerErrors.description }}
               </p>
@@ -78,17 +68,17 @@
             <div class="relative w-full sm:max-w-sm">
               <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"></i>
               <input v-model.trim="searchQuery" type="text"
-                class="w-full rounded-full border border-gray-300 bg-white pl-9 pr-3 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300"
-                placeholder="Rechercher un élément…" />
+                     class="w-full rounded-full border border-gray-300 bg-white pl-9 pr-3 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300"
+                     placeholder="Rechercher un élément…"/>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" @click="toggleAllSmart"
-                class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200">
+                      class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200">
                 <i :class="allExpanded ? 'fas fa-minus-square' : 'fas fa-plus-square'"></i>
                 {{ allExpanded ? 'Tout fermer' : 'Tout ouvrir' }}
               </button>
               <button type="button" @click="addItem"
-                class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700">
+                      class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700">
                 <i class="fas fa-plus"></i>
                 Ajouter une réalisation
               </button>
@@ -97,37 +87,36 @@
 
           <!-- Items -->
           <div v-for="(item, _i) in filteredItems" :key="item.id || getIndex(item)"
-            class="rounded-xl border border-gray-100 bg-white shadow-soft overflow-hidden mb-4">
+               class="rounded-xl border border-gray-100 bg-white shadow-soft overflow-hidden mb-4">
             <!-- Row header -->
             <button type="button" class="w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-ink-50/60"
-              @click="toggle(getIndex(item))">
-              <span
-                class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                    @click="toggle(getIndex(item))">
+              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100">
                 <i class="fas fa-chart-column"></i>
               </span>
               <span class="min-w-0 flex-1 truncate text-ink-900 font-medium">
                 {{ item.titre || `Élément ${getIndex(item) + 1}` }}
               </span>
               <span v-if="!item.id"
-                class="ml-2 inline-flex items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 px-2 py-0.5 text-[11px] font-medium">
+                    class="ml-2 inline-flex items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 px-2 py-0.5 text-[11px] font-medium">
                 Nouveau
               </span>
 
               <div class="hidden sm:flex items-center gap-2 mr-2">
                 <button type="button" @click.stop="duplicateItem(getIndex(item))"
-                  class="inline-flex items-center justify-center h-8 w-8 rounded-md text-ink-500 hover:bg-ink-50"
-                  aria-label="Dupliquer" title="Dupliquer">
+                        class="inline-flex items-center justify-center h-8 w-8 rounded-md text-ink-500 hover:bg-ink-50"
+                        aria-label="Dupliquer" title="Dupliquer">
                   <i class="fas fa-clone"></i>
                 </button>
                 <button type="button" @click.stop="confirmDeletion(getIndex(item), item.id)"
-                  class="inline-flex items-center justify-center h-8 w-8 rounded-md text-red-600 hover:bg-red-50"
-                  aria-label="Supprimer">
+                        class="inline-flex items-center justify-center h-8 w-8 rounded-md text-red-600 hover:bg-red-50"
+                        aria-label="Supprimer">
                   <i class="fas fa-trash-can"></i>
                 </button>
               </div>
 
               <i class="fas fa-chevron-down text-ink-400 transition-transform duration-200"
-                :class="{ 'rotate-180': isExpanded(getIndex(item)) }"></i>
+                 :class="{ 'rotate-180': isExpanded(getIndex(item)) }"></i>
             </button>
 
             <!-- Row details -->
@@ -136,57 +125,65 @@
                 <div class="sm:col-span-2">
                   <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Titre</label>
                   <input type="text" v-model="item.titre" @blur="markItemTouched(getIndex(item), 'titre')"
-                    :ref="el => setTitleRef(getIndex(item), el)" :class="[
-                      'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
-                      itemsTouched[getIndex(item)]?.titre && itemsErrors[getIndex(item)]?.titre ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                    ]" placeholder="Ex: Projets" />
+                         :ref="el => setTitleRef(getIndex(item), el)"
+                         :class="[
+                           'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
+                           itemsTouched[getIndex(item)]?.titre && itemsErrors[getIndex(item)]?.titre ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
+                         ]"
+                         placeholder="Ex: Projets"/>
                   <p v-if="itemsTouched[getIndex(item)]?.titre && itemsErrors[getIndex(item)]?.titre"
-                    class="mt-1 text-xs text-red-600">
+                     class="mt-1 text-xs text-red-600">
                     {{ itemsErrors[getIndex(item)].titre }}
                   </p>
                 </div>
 
                 <div class="sm:col-span-2">
-                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Description /
-                    valeur</label>
+                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Description / valeur</label>
                   <textarea v-model="item.description" rows="3" @blur="markItemTouched(getIndex(item), 'description')"
-                    :ref="el => setDescRef(getIndex(item), el)" :class="[
-                      'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300 resize-y',
-                      itemsTouched[getIndex(item)]?.description && itemsErrors[getIndex(item)]?.description ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                    ]" placeholder="Ex: 99% / 78 / “+ de 120 clients” (max 300 caractères)"></textarea>
+                            :ref="el => setDescRef(getIndex(item), el)"
+                            :class="[
+                              'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300 resize-y',
+                              itemsTouched[getIndex(item)]?.description && itemsErrors[getIndex(item)]?.description ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
+                            ]"
+                            placeholder="Ex: 99% / 78 / “+ de 120 clients” (max 300 caractères)"></textarea>
                   <div class="mt-1 flex items-center justify-between">
                     <p v-if="itemsTouched[getIndex(item)]?.description && itemsErrors[getIndex(item)]?.description"
-                      class="text-xs text-red-600">
+                       class="text-xs text-red-600">
                       {{ itemsErrors[getIndex(item)].description }}
                     </p>
                     <span class="ml-auto text-[11px] text-ink-400">{{ descCount(item) }}/300</span>
                   </div>
                 </div>
 
+                <!-- ImagePicker + bibliothèque -->
                 <div>
-                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">URL de
-                    l’image</label>
-                  <input type="text" v-model="item.image_url" @blur="markItemTouched(getIndex(item), 'image_url')"
-                    :ref="el => setUrlRef(getIndex(item), el)" :class="[
-                      'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
-                      itemsTouched[getIndex(item)]?.image_url && itemsErrors[getIndex(item)]?.image_url ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                    ]" placeholder="https://…" />
+                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
+                    Image (drag & drop / bibliothèque)
+                  </label>
+                  <ImagePicker
+                    v-model="item.image_url"
+                    :use-library="true"
+                    @open-library="() => { library.activeIdx = getIndex(item); library.show = true; }"
+                    label="Image"
+                    help="Glissez/déposez, parcourez ou collez une URL. Accepte /uploads/…"
+                  />
                   <p v-if="itemsTouched[getIndex(item)]?.image_url && itemsErrors[getIndex(item)]?.image_url"
-                    class="mt-1 text-xs text-red-600">
+                     class="mt-1 text-xs text-red-600">
                     {{ itemsErrors[getIndex(item)].image_url }}
                   </p>
                 </div>
 
                 <div>
-                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Texte alternatif
-                    (alt)</label>
+                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Texte alternatif (alt)</label>
                   <input type="text" v-model="item.alt" @blur="markItemTouched(getIndex(item), 'alt')"
-                    :ref="el => setAltRef(getIndex(item), el)" :class="[
-                      'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
-                      itemsTouched[getIndex(item)]?.alt && itemsErrors[getIndex(item)]?.alt ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                    ]" placeholder="Description de l’image" />
+                         :ref="el => setAltRef(getIndex(item), el)"
+                         :class="[
+                           'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
+                           itemsTouched[getIndex(item)]?.alt && itemsErrors[getIndex(item)]?.alt ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
+                         ]"
+                         placeholder="Description de l’image"/>
                   <p v-if="itemsTouched[getIndex(item)]?.alt && itemsErrors[getIndex(item)]?.alt"
-                    class="mt-1 text-xs text-red-600">
+                     class="mt-1 text-xs text-red-600">
                     {{ itemsErrors[getIndex(item)].alt }}
                   </p>
                 </div>
@@ -195,7 +192,7 @@
               <!-- Row footer actions (mobile) -->
               <div class="mt-4 flex sm:hidden justify-end">
                 <button type="button" @click.stop="confirmDeletion(getIndex(item), item.id)"
-                  class="inline-flex items-center gap-2 text-red-600 hover:text-red-700 text-sm font-medium">
+                        class="inline-flex items-center gap-2 text-red-600 hover:text-red-700 text-sm font-medium">
                   <i class="fas fa-trash-can"></i>
                   Supprimer
                 </button>
@@ -206,17 +203,17 @@
       </div>
 
       <!-- Footer -->
-      <div
-        class="sticky bottom-0 w-full bg-white/90 backdrop-blur border-t border-gray-100 px-6 sm:px-8 py-4 flex items-center justify-end gap-3">
+      <div class="sticky bottom-0 w-full bg-white/90 backdrop-blur border-t border-gray-100 px-6 sm:px-8 py-4 flex items-center justify-end gap-3">
         <button @click="$emit('close')" type="button"
-          class="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
+                class="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
           Annuler
         </button>
         <button @click="saveChanges" type="button" :disabled="hasErrors || isSaving"
-          :title="hasErrors ? 'Veuillez corriger les erreurs avant d’enregistrer' : ''" class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white
-                 bg-brand-600 hover:bg-brand-700 shadow-soft hover:shadow-card
-                 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300
-                 disabled:opacity-60 disabled:cursor-not-allowed">
+                :title="hasErrors ? 'Veuillez corriger les erreurs avant d’enregistrer' : ''"
+                class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white
+                       bg-brand-600 hover:bg-brand-700 shadow-soft hover:shadow-card
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300
+                       disabled:opacity-60 disabled:cursor-not-allowed">
           <i class="fas fa-floppy-disk"></i>
           <span v-if="!isSaving">Enregistrer</span>
           <span v-else>Enregistrement…</span>
@@ -225,24 +222,37 @@
 
       <!-- Confirm -->
       <ConfirmationModal v-if="showConfirm"
-        :message="`Voulez-vous vraiment supprimer « ${itemToDeleteTitle || 'cet élément'} » ?`" @confirm="deleteItem"
-        @cancel="showConfirm = false" />
+                         :message="`Voulez-vous vraiment supprimer « ${itemToDeleteTitle || 'cet élément'} » ?`"
+                         @confirm="deleteItem"
+                         @cancel="showConfirm = false"/>
     </div>
+
+    <!-- 📚 Bibliothèque d’images -->
+    <FileLibraryModal
+      :show="library.show"
+      :multiple="false"
+      :returnPathOnly="false"
+      @close="library.show = false"
+      @picked="onPickFromLibrary"
+    />
   </div>
 </template>
 
 <script>
-
 import { useToast } from "vue-toastification";
 import ConfirmationModal from "@/components/Admin_Component/Modals/ConfirmationModal.vue";
 import { fetchPageIdByCode } from "@/utils/pageUtils";
 import http from "@/api/http";
 
+// médias
+import ImagePicker from "@/components/Admin_Component/Shared/ui/ImagePicker.vue";
+import FileLibraryModal from "@/components/Admin_Component/Shared/ui/FileLibraryModal.vue";
+
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
 export default {
   name: "RealisationEditModal",
-  components: { ConfirmationModal },
+  components: { ConfirmationModal, ImagePicker, FileLibraryModal },
   emits: ["close", "saved", "content-deleted"],
   props: {
     data: { type: Object, required: true }, // { realisationTitle, realisationStats }
@@ -260,14 +270,14 @@ export default {
       },
       editableItems: Array.isArray(this.data?.realisationStats)
         ? this.data.realisationStats.map(s => ({
-          ...s,
-          titre: s?.titre ?? "",
-          description: s?.description ?? "",
-          image_url: s?.image_url ?? "",
-          alt: s?.alt ?? "",
-        }))
+            ...s,
+            titre: s?.titre ?? "",
+            description: s?.description ?? "",
+            image_url: s?.image_url ?? "",
+            alt: s?.alt ?? "",
+          }))
         : [],
-      // UI state
+      // UI
       searchQuery: "",
       expanded: [],
       showConfirm: false,
@@ -277,11 +287,14 @@ export default {
       // validation/touched
       headerTouched: { titre: false, description: false },
       itemsTouched: [],
-      // focus refs
+      // refs
       titleRefs: {}, descRefs: {}, urlRefs: {}, altRefs: {},
       // save
       isSaving: false,
       _snapshot: null,
+
+      // bibliothèque
+      library: { show: false, activeIdx: null },
     };
   },
   created() {
@@ -315,7 +328,10 @@ export default {
         const alt = (s.alt || "").trim();
         if (!title) errors.titre = "Le titre est obligatoire.";
         if (desc.length > 300) errors.description = `Max 300 caractères (${desc.length}/300).`;
-        if (url && !/^https?:\/\/.+/i.test(url)) errors.image_url = "URL invalide (http ou https).";
+        // ✅ accepte http(s) OU path local /uploads/…
+        if (url && !/^https?:\/\//i.test(url) && !url.startsWith("/uploads/")) {
+          errors.image_url = "URL invalide (http/https) ou path /uploads/…";
+        }
         if (url && !alt) errors.alt = "Requis si une image est fournie.";
         return errors;
       });
@@ -331,11 +347,22 @@ export default {
     },
   },
   methods: {
+    // Bibliothèque
+    onPickFromLibrary(valueOrArray) {
+      const value = Array.isArray(valueOrArray) ? valueOrArray[0] : valueOrArray;
+      if (this.library.activeIdx != null && value) {
+        this.editableItems[this.library.activeIdx].image_url = value;
+        this.markItemTouched(this.library.activeIdx, "image_url");
+      }
+      this.library.show = false;
+      this.library.activeIdx = null;
+    },
+
     // refs setters
     setTitleRef(i, el) { if (el) this.titleRefs[i] = el; },
-    setDescRef(i, el) { if (el) this.descRefs[i] = el; },
-    setUrlRef(i, el) { if (el) this.urlRefs[i] = el; },
-    setAltRef(i, el) { if (el) this.altRefs[i] = el; },
+    setDescRef(i, el)  { if (el) this.descRefs[i] = el; },
+    setUrlRef(i, el)   { if (el) this.urlRefs[i]  = el; },
+    setAltRef(i, el)   { if (el) this.altRefs[i]  = el; },
     focusFirstField(i) {
       const el = this.titleRefs[i] || this.descRefs[i] || this.urlRefs[i] || this.altRefs[i];
       if (el && typeof el.focus === "function") el.focus();
@@ -356,14 +383,13 @@ export default {
 
     // helpers
     getIndex(item) { return this.editableItems.indexOf(item); },
-    descCount(s) { return (s?.description || "").length; },
+    descCount(s)   { return (s?.description || "").length; },
     resolveId(s) {
       const raw = s && s.id;
       if (raw === undefined || raw === null || raw === "") return null;
       const n = Number(raw);
       if (Number.isFinite(n) && n > 0) return n;
-      const str = String(raw);
-      if (/^\d+$/.test(str)) return Number(str);
+      if (/^\d+$/.test(String(raw))) return Number(raw);
       return null;
     },
 
@@ -408,7 +434,7 @@ export default {
       this.$nextTick(() => this.focusFirstField(idx + 1));
     },
 
-    // delete (optimistic + rollback)
+    // delete
     confirmDeletion(index, id) {
       this.itemToDeleteIndex = index;
       this.itemToDeleteId = id ?? null;
@@ -432,15 +458,7 @@ export default {
         this.$emit("content-deleted");
         this.showConfirm = false;
 
-        const resp = await fetch(`${API_BASE}/api/realisation/${this.itemToDeleteId}`, { method: "DELETE" });
-        if (!resp.ok) {
-          // rollback
-          this.editableItems.splice(idx, 0, removed);
-          this.itemsTouched.splice(idx, 0, removedTouched || { titre: false, description: false, image_url: false, alt: false });
-          let errMsg = "Erreur lors de la suppression";
-          try { const e = await resp.json(); if (e?.message) errMsg = e.message; } catch { }
-          throw new Error(errMsg);
-        }
+        await http.delete(`realisation/${this.itemToDeleteId}`);
         this.toast.success("Élément supprimé avec succès !");
       } catch (e) {
         this.showConfirm = false;
@@ -449,31 +467,41 @@ export default {
       }
     },
 
-    // images: upsert (optionnel)
+    // images: upsert (by-contenu) + fallback — IMPORTANT: envoie contenu_id
     async upsertImageForContenu(contenuId, imageUrl, altText) {
+      const url = (imageUrl || "").trim();
+      const alt = (altText || "").trim();
+      if (!contenuId) return;
+
       try {
-        const { data: existing = [] } = await http.get("images", { params: { contenu_id: contenuId } });
-        const current = Array.isArray(existing) ? existing[0] : null;
-
-        const url = (imageUrl || "").trim();
-        const alt = (altText || "").trim();
-
         if (!url) {
+          // si URL vide => suppression si existe
+          const { data: existing = [] } = await http.get("images", { params: { contenu_id: contenuId } });
+          const current = Array.isArray(existing) ? existing[0] : null;
           if (current?.id) await http.delete(`images/${current.id}`);
           return;
         }
-
-        if (current?.id) {
-          await http.put(`images/${current.id}`, { image_url: url, alt: alt || null });
-        } else {
-          await http.post("images", { contenu_id: contenuId, image_url: url, alt: alt || null });
+        await http.put(`images/by-contenu/${contenuId}`, {
+          contenu_id: Number(contenuId),
+          image_url: url,
+          alt: alt || null,
+        });
+      } catch (e1) {
+        try {
+          const { data: list = [] } = await http.get("images", { params: { contenu_id: contenuId } });
+          const first = Array.isArray(list) && list.length ? list[0] : null;
+          if (first?.id) {
+            await http.put(`images/${first.id}`, { image_url: url, alt: alt || null });
+          } else {
+            await http.post("images", { contenu_id: Number(contenuId), image_url: url, alt: alt || null });
+          }
+        } catch (e2) {
+          console.warn("[RealisationEditModal] upsertImageForContenu error:", e2?.response?.data || e2?.message || e2);
         }
-      } catch (e) {
-        console.warn("[RealisationEditModal] upsertImageForContenu error:", e?.response?.data || e.message);
       }
     },
 
-    // SAVE (create missing via POST, then bulk PUT)
+    // SAVE
     async saveChanges() {
       try {
         if (this.isSaving) return;
@@ -505,7 +533,7 @@ export default {
           return;
         }
 
-        // 1) POST for new items (no id)
+        // 1) POST for new items (no id) + optional image create
         for (const s of this.editableItems) {
           const sid = this.resolveId(s);
           if (!sid) {
@@ -518,40 +546,20 @@ export default {
             const newId = data?.id ?? data?.insertId ?? null;
             if (newId) {
               s.id = newId;
-              // optionnel: créer image
+              // image optionnelle
               if ((s.image_url && s.image_url.trim()) || (s.alt && s.alt.trim())) {
-                try { await this.upsertImageForContenu(newId, s.image_url, s.alt); } catch { }
+                try { await http.post("images", { contenu_id: newId, image_url: s.image_url?.trim() || "", alt: s.alt?.trim() || "" }); } catch {}
               }
-            }
-          } else {
-            // item existant: upsert image si champs modifiés
-            if ((s.image_url && s.image_url.trim()) || (s.alt && s.alt.trim())) {
-              try { await this.upsertImageForContenu(sid, s.image_url, s.alt); } catch { }
-            } else {
-              // si l'url est vide → supprime image liée si existante
-              try { await this.upsertImageForContenu(sid, "", ""); } catch { }
             }
           }
         }
 
-        // 2) PUT bulk: title + items (sans images)
+        // 2) PUT bulk: title + items (le service met aussi à jour ContenuImage)
         const titlePayload = {
           id: this.editableTitle?.id,
           titre: (this.editableTitle?.titre || "").trim(),
           description: (this.editableTitle?.description || "").trim(),
         };
-        if (!titlePayload.id) {
-          // essayer de le résoudre via /api/contenu
-          try {
-            const lang = (this.langue || "fr").trim() || "fr";
-            const res = await fetch(`${API_BASE}/api/contenu?type=realisation_title&langue=${encodeURIComponent(lang)}`);
-            if (res.ok) {
-              const j = await res.json().catch(() => ({}));
-              const tid = j?.singleContenu?.id;
-              if (tid) titlePayload.id = tid;
-            }
-          } catch { }
-        }
         if (!titlePayload.id) {
           this.toast.error("ID du titre introuvable (realisationTitle.id). Rechargez la page et réessayez.");
           this.isSaving = false;
@@ -573,6 +581,14 @@ export default {
           realisationTitle: titlePayload,
           realisationList: listPayload,
         });
+
+        // 3) Par sécurité, resynchroniser via /images/by-contenu (corrige le 400 précédent si service ne passe pas)
+        try {
+          const syncs = this.editableItems
+            .filter(s => this.resolveId(s))
+            .map(s => this.upsertImageForContenu(this.resolveId(s), s.image_url, s.alt));
+          await Promise.all(syncs);
+        } catch {}
 
         this.toast.success("Réalisations sauvegardées.");
         this.isSaving = false;
@@ -604,18 +620,8 @@ export default {
 
 <style scoped>
 @keyframes modalIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(.98);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(6px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0)  scale(1); }
 }
-
-.rotate-180 {
-  transform: rotate(180deg);
-}
+.rotate-180 { transform: rotate(180deg); }
 </style>

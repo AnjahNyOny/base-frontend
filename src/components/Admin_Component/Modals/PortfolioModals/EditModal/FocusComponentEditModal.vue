@@ -14,9 +14,7 @@
       <!-- Header -->
       <div class="relative px-6 sm:px-8 pt-6 pb-4 border-b border-gray-100">
         <div class="flex items-start gap-3">
-          <span
-            class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100"
-          >
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
             <i class="fas fa-crosshairs"></i>
           </span>
           <div>
@@ -125,31 +123,25 @@
             </div>
           </div>
 
-<!-- Items -->
-<div
-  v-for="(item, idx) in filteredItems"
-  :key="safeKey(item, idx)"
-  class="rounded-xl border border-gray-100 bg-white shadow-soft overflow-hidden mb-4"
->
-
+          <!-- Items -->
+          <div
+            v-for="(item, idx) in filteredItems"
+            :key="safeKey(item, idx)"
+            class="rounded-xl border border-gray-100 bg-white shadow-soft overflow-hidden mb-4"
+          >
             <!-- Row header -->
             <button
               type="button"
               class="w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-ink-50/60"
               @click="toggle(idx)"
             >
-              <span
-                class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100"
-              >
+              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100">
                 <i class="fas fa-microchip"></i>
               </span>
               <span class="min-w-0 flex-1 truncate text-ink-900 font-medium">
                 {{ item.titre || `Technologie ${idx + 1}` }}
               </span>
-              <span
-                v-if="!item.id"
-                class="ml-2 inline-flex items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 px-2 py-0.5 text-[11px] font-medium"
-              >
+              <span v-if="!item.id" class="ml-2 inline-flex items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 px-2 py-0.5 text-[11px] font-medium">
                 Nouveau
               </span>
               <div class="hidden sm:flex items-center gap-2 mr-2">
@@ -216,18 +208,17 @@
                   </div>
                 </div>
 
+                <!-- ImagePicker + bibliothèque -->
                 <div>
-                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">URL de l'image</label>
-                  <input
-                    type="text"
+                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
+                    Image (drag & drop / bibliothèque)
+                  </label>
+                  <ImagePicker
                     v-model="item.image_url"
-                    @blur="markItemTouched(idx, 'image_url')"
-                    :ref="el => setUrlRef(idx, el)"
-                    :class="[
-                      'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
-                      itemsTouched[idx]?.image_url && itemsErrors[idx]?.image_url ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                    ]"
-                    placeholder="https://…"
+                    :use-library="true"
+                    @open-library="() => { library.activeIdx = idx; library.show = true; }"
+                    label="Image"
+                    help="Glissez/déposez, parcourez la bibliothèque ou collez une URL."
                   />
                   <p v-if="itemsTouched[idx]?.image_url && itemsErrors[idx]?.image_url" class="mt-1 text-xs text-red-600">
                     {{ itemsErrors[idx].image_url }}
@@ -300,6 +291,15 @@
         @cancel="showConfirm = false"
       />
     </div>
+
+    <!-- 📚 Bibliothèque d’images -->
+    <FileLibraryModal
+      :show="library.show"
+      :multiple="false"
+      :returnPathOnly="false"
+      @close="library.show = false"
+      @picked="onPickFromLibrary"
+    />
   </div>
 </template>
 
@@ -308,9 +308,13 @@ import { useToast } from "vue-toastification";
 import ConfirmationModal from "@/components/Admin_Component/Modals/ConfirmationModal.vue";
 import http from "@/api/http";
 
+// ✅ médias
+import ImagePicker from "@/components/Admin_Component/Shared/ui/ImagePicker.vue";
+import FileLibraryModal from "@/components/Admin_Component/Shared/ui/FileLibraryModal.vue";
+
 export default {
   name: "FocusComponentEditModal",
-  components: { ConfirmationModal },
+  components: { ConfirmationModal, ImagePicker, FileLibraryModal },
   emits: ["close", "saved", "content-deleted"],
   props: {
     data: { type: Object, required: true }, // { focusTitle, focusList }
@@ -348,15 +352,13 @@ export default {
 
       _localIds: 0,
       _onKeydown: null,
+
+      // 📚 Bibliothèque
+      library: { show: false, activeIdx: null },
     };
   },
   created() {
     this.toast = useToast();
-    console.log("[FocusEditModal] created with props:", {
-      pageId: this.pageId,
-      titleId: this.editableFocusTitle?.id,
-      count: (this.editableFocusList || []).length,
-    });
   },
   computed: {
     sectionErrors() {
@@ -378,8 +380,10 @@ export default {
 
         if (!title) errors.titre = "Le titre est obligatoire.";
         if (desc.length > 300) errors.description = `Max 300 caractères (${desc.length}/300).`;
-        if (url && !/^https?:\/\/.+/i.test(url))
-          errors.image_url = "URL invalide (http ou https).";
+        // ✅ accepte http(s) OU path local /uploads/…
+        if (url && !/^https?:\/\//i.test(url) && !url.startsWith("/uploads/")) {
+          errors.image_url = "URL invalide (http/https) ou path /uploads/…";
+        }
         if (url && !alt) errors.alt = "Requis si une image est fournie.";
         return errors;
       });
@@ -397,12 +401,8 @@ export default {
       try {
         const cur = JSON.stringify({ t: this.editableFocusTitle, s: this.editableFocusList });
         return this._initialHash !== cur;
-      } catch {
-        return false;
-      }
+      } catch { return false; }
     },
-
-    // ✅ Liste filtrée pour éviter v-if à l’intérieur du v-for
     filteredItems() {
       const list = Array.isArray(this.editableFocusList) ? this.editableFocusList : [];
       const q = (this.searchQuery || "").trim().toLowerCase();
@@ -416,7 +416,6 @@ export default {
       immediate: false,
       handler(val, oldVal) {
         if (!val || val === oldVal) return;
-        console.log("[FocusEditModal] props.data changed:", val);
         this.editableFocusTitle = this.deepClone(val.focusTitle) || {};
         this.editableFocusList = this.withLocalKeys(this.deepClone(val.focusList) || []);
         this.expanded = this.editableFocusList.map(() => false);
@@ -430,13 +429,21 @@ export default {
     },
   },
   methods: {
-    deepClone(o) { return JSON.parse(JSON.stringify(o ?? null)); },
-    _nextLocalKey() { this._localIds += 1; return `local_${this._localIds}`; },
-    withLocalKeys(arr) {
-      return (arr || []).map(s => (s?.id ? s : { ...s, __key: s?.__key || this._nextLocalKey() }));
+    // Bibliothèque: callback
+    onPickFromLibrary(valueOrArray) {
+      const value = Array.isArray(valueOrArray) ? valueOrArray[0] : valueOrArray;
+      if (this.library.activeIdx != null && value) {
+        this.editableFocusList[this.library.activeIdx].image_url = value;
+        this.markItemTouched(this.library.activeIdx, "image_url");
+      }
+      this.library.show = false;
+      this.library.activeIdx = null;
     },
 
-    // ✅ Recherche robuste (évite les accès à undefined)
+    deepClone(o) { return JSON.parse(JSON.stringify(o ?? null)); },
+    _nextLocalKey() { this._localIds += 1; return `local_${this._localIds}`; },
+    withLocalKeys(arr) { return (arr || []).map(s => (s?.id ? s : { ...s, __key: s?.__key || this._nextLocalKey() })); },
+
     matchesSearch(s) {
       if (!s || typeof s !== "object") return false;
       const q = (this.searchQuery || "").toLowerCase();
@@ -445,20 +452,16 @@ export default {
       const desc  = String(s.description || "").toLowerCase();
       return titre.includes(q) || desc.includes(q);
     },
-
-    // ✅ key sûre (évite les collisions/id undefined)
-    safeKey(item, idx) {
-      return item?.id ?? item?.__key ?? `row_${idx}`;
-    },
+    safeKey(item, idx) { return item?.id ?? item?.__key ?? `row_${idx}`; },
 
     // refs / focus
-    setTitleRef(idx, el) { if (el) this.titleRefs[idx] = el; },
-    setDescRef(idx, el) { if (el) this.descRefs[idx] = el; },
-    setUrlRef(idx, el) { if (el) this.urlRefs[idx] = el; },
-    setAltRef(idx, el) { if (el) this.altRefs[idx] = el; },
-    focusFirstField(idx) {
-      const el = this.titleRefs[idx] || this.descRefs[idx] || this.urlRefs[idx] || this.altRefs[idx];
-      if (el && typeof el.focus === "function") el.focus();
+    setTitleRef(i, el) { if (el) this.titleRefs[i] = el; },
+    setDescRef(i, el) { if (el) this.descRefs[i] = el; },
+    setUrlRef(i, el)  { if (el) this.urlRefs[i]  = el; },
+    setAltRef(i, el)  { if (el) this.altRefs[i]  = el; },
+    focusFirstField(i) {
+      const el = this.titleRefs[i] || this.descRefs[i] || this.urlRefs[i] || this.altRefs[i];
+      if (el?.focus) el.focus();
     },
     focusFirstErrorField() {
       if (this.sectionErrors.titre) {
@@ -485,12 +488,12 @@ export default {
 
     // rows
     descCount(s) { return (s?.description || "").length; },
-    isExpanded(idx) { return !!this.expanded[idx]; },
-    toggle(idx) {
+    isExpanded(i) { return !!this.expanded[i]; },
+    toggle(i) {
       const arr = [...this.expanded];
-      arr[idx] = !arr[idx];
+      arr[i] = !arr[i];
       this.expanded = arr;
-      if (this.expanded[idx]) this.$nextTick(() => this.focusFirstField(idx));
+      if (this.expanded[i]) this.$nextTick(() => this.focusFirstField(i));
     },
     toggleAllSmart() {
       const total = this.editableFocusList.length;
@@ -498,21 +501,20 @@ export default {
       const shouldOpen = openCount < total;
       this.expanded = this.editableFocusList.map(() => shouldOpen);
     },
+    addFocusItem() {
+      const blank = { __key: this._nextLocalKey(), titre: "", description: "", image_url: "", alt: "" };
+      this.editableFocusList.push(blank);
+      this.expanded = this.editableFocusList.map((_, i) => i === this.editableFocusList.length - 1);
+      this.itemsTouched.push({ titre: false, description: false, image_url: false, alt: false });
+      this.$nextTick(() => this.focusFirstField(this.editableFocusList.length - 1));
+    },
     duplicateItem(idx) {
       const src = this.editableFocusList[idx];
-      const copy = {
-        ...src,
-        id: null,
-        __key: this._nextLocalKey(),
-        titre: `${src.titre || "Technologie"} (copie)`,
-      };
+      const copy = { ...src, id: null, __key: this._nextLocalKey(), titre: `${src.titre || "Technologie"} (copie)` };
       this.editableFocusList.splice(idx + 1, 0, copy);
-      this.expanded = this.editableFocusList.map((_, i) => i === idx + 1 ? true : this.expanded[i] || false);
+      this.expanded = this.editableFocusList.map((_, i) => (i === idx + 1 ? true : this.expanded[i] || false));
       this.itemsTouched.splice(idx + 1, 0, {
-        titre: true,
-        description: !!copy.description,
-        image_url: !!copy.image_url,
-        alt: !!copy.alt,
+        titre: true, description: !!copy.description, image_url: !!copy.image_url, alt: !!copy.alt,
       });
       this.$nextTick(() => this.focusFirstField(idx + 1));
     },
@@ -526,27 +528,23 @@ export default {
       this.showConfirm = true;
     },
     async deleteItem() {
-      const toast = this.toast;
       try {
         if (!this.itemToDeleteId) {
           this.editableFocusList.splice(this.itemToDeleteIndex, 1);
           this.itemsTouched.splice(this.itemToDeleteIndex, 1);
           this.$emit("content-deleted");
           this.showConfirm = false;
-          toast.success("Élément retiré.");
+          this.toast.success("Élément retiré.");
           return;
         }
-
         const idx = this.itemToDeleteIndex;
-        const removed = this.editableFocusList.splice(idx, 1)[0];
-        const removedTouched = this.itemsTouched.splice(idx, 1)[0];
+        this.editableFocusList.splice(idx, 1);
+        this.itemsTouched.splice(idx, 1);
         this.$emit("content-deleted");
         this.showConfirm = false;
 
-        // ✅ utilise http.delete (plus de fetch/API_BASE)
         await http.delete(`focus/${this.itemToDeleteId}`);
-
-        toast.success("Technologie supprimée avec succès !");
+        this.toast.success("Technologie supprimée avec succès !");
       } catch (error) {
         this.showConfirm = false;
         this.toast.error(error?.message || "Erreur lors de la suppression.");
@@ -564,43 +562,47 @@ export default {
       return null;
     },
 
-    // image sync — upsert + fallback
+    // image sync — upsert + fallback (envoie contenu_id dans le body)
     async upsertImageForContenu(contenuId, image_url, alt) {
-      try {
-        console.log("[FocusEditModal] upsert image via by-contenu:", { contenuId, image_url, alt });
-        const r = await http.put(`images/by-contenu/${contenuId}`, { image_url: image_url || "", alt: alt || "" });
-        return r.data;
-      } catch (e1) {
-        console.warn("[FocusEditModal] upsert route failed, fallback get+put/post. Cause:", e1?.message || e1);
+      const url = (image_url || "").trim();
+      const altTxt = (alt || "").trim();
+      if (!contenuId) return;
 
-        const { data: list } = await http.get(`images?contenu_id=${encodeURIComponent(contenuId)}`);
-        const first = Array.isArray(list) && list.length ? list[0] : null;
-        if (first) {
-          console.log("[FocusEditModal] PUT existing image id:", first.id);
-          const upd = await http.put(`images/${first.id}`, {
-            image_url: image_url || "",
-            alt: alt || "",
-          });
-          return upd.data;
+      try {
+        if (!url) {
+          // suppression si pas d'URL
+          const { data: imgs = [] } = await http.get("images", { params: { contenu_id: contenuId } });
+          const current = Array.isArray(imgs) ? imgs[0] : null;
+          if (current?.id) await http.delete(`images/${current.id}`);
+          return;
         }
-        console.log("[FocusEditModal] POST create image for contenu:", contenuId);
-        const crt = await http.post("images", {
-          contenu_id: contenuId,
-          image_url: image_url || "",
-          alt: alt || "",
+        await http.put(`images/by-contenu/${contenuId}`, {
+          contenu_id: Number(contenuId),
+          image_url: url,
+          alt: altTxt || null,
         });
-        return crt.data;
+      } catch (e1) {
+        try {
+          const { data: list } = await http.get("images", { params: { contenu_id: contenuId } });
+          const first = Array.isArray(list) && list.length ? list[0] : null;
+          if (first?.id) {
+            await http.put(`images/${first.id}`, { image_url: url, alt: altTxt || null });
+          } else {
+            await http.post("images", { contenu_id: Number(contenuId), image_url: url, alt: altTxt || null });
+          }
+        } catch (e2) {
+          console.warn("[FocusEditModal] upsertImageForContenu failed:", e2?.response?.data || e2);
+        }
       }
     },
 
     // save
     async saveChanges() {
-      const toast = this.toast;
       try {
         if (this.isSaving) return;
         this.isSaving = true;
 
-        // snapshot for rollback
+        // snapshot
         this._snapshot = {
           title: JSON.parse(JSON.stringify(this.editableFocusTitle)),
           items: JSON.parse(JSON.stringify(this.editableFocusList)),
@@ -608,7 +610,7 @@ export default {
 
         // validate
         if (this.hasErrors) {
-          toast.error("Veuillez corriger les erreurs avant d’enregistrer.");
+          this.toast.error("Veuillez corriger les erreurs avant d’enregistrer.");
           this.$nextTick(() => this.focusFirstErrorField());
           this.isSaving = false;
           return;
@@ -617,14 +619,13 @@ export default {
         // ensure page_id
         let pageIdNum = Number(this.pageId);
         if (!Number.isFinite(pageIdNum) || pageIdNum <= 0) {
-          console.warn("[FocusEditModal] pageId non fourni ou invalide.");
-          toast.error("page_id manquant — impossible d’enregistrer.");
+          this.toast.error("page_id manquant — impossible d’enregistrer.");
           this.isSaving = false;
           this._snapshot = null;
           return;
         }
 
-        // 1) CREATE new items (no id) + optional image create
+        // 1) CREATE (sans id)
         const createdIds = [];
         for (const s of this.editableFocusList) {
           const sid = this.resolveId(s);
@@ -634,13 +635,11 @@ export default {
               description: (s.description || "").trim(),
               page_id: pageIdNum,
             };
-            console.log("[FocusEditModal] POST /focus payload:", payload);
             const { data } = await http.post("focus", payload);
             const newId = data?.id ?? data?.insertId ?? null;
             if (newId) {
               s.id = newId;
               createdIds.push(newId);
-              // image (optionnelle)
               if ((s.image_url && s.image_url.trim()) || (s.alt && s.alt.trim())) {
                 try {
                   await http.post("images", {
@@ -648,23 +647,20 @@ export default {
                     image_url: s.image_url?.trim() || "",
                     alt: s.alt?.trim() || "",
                   });
-                  console.log("[FocusEditModal] image created for new focus:", newId);
-                } catch (e) {
-                  console.warn("[FocusEditModal] image not created (optional):", newId, e?.message || e);
-                }
+                } catch {}
               }
             }
           }
         }
 
-        // 2) BULK UPDATE (title + items, sans images)
+        // 2) BULK UPDATE (titre + items texte)
         const focusTitlePayload = {
           id: this.editableFocusTitle?.id,
           titre: (this.editableFocusTitle?.titre || "").trim(),
           description: (this.editableFocusTitle?.description || "").trim(),
         };
         if (!focusTitlePayload.id) {
-          toast.error("ID du titre introuvable. Recharge la page et réessayez.");
+          this.toast.error("ID du titre introuvable. Recharge la page et réessayez.");
           this.isSaving = false;
           this._snapshot = null;
           return;
@@ -678,37 +674,25 @@ export default {
             description: (s.description || "").trim(),
           }));
 
-        const bulk = {
+        await http.put("focus", {
           focusTitle: focusTitlePayload,
           focusList: focusListPayload,
           page_id: pageIdNum,
-        };
-        console.log("[FocusEditModal] PUT /focus payload:", bulk);
-        await http.put("focus", bulk);
+        });
 
         // 3) Sync images
-        try {
-          const syncs = this.editableFocusList
-            .filter((s) => this.resolveId(s))
-            .filter((s) => (s.image_url && s.image_url.trim()) || (s.alt && s.alt.trim()))
-            .map((s) =>
-              this.upsertImageForContenu(this.resolveId(s), s.image_url?.trim() || "", (s.alt || "").trim())
-            );
-          await Promise.all(syncs);
-          console.log("[FocusEditModal] images synced.");
-        } catch (e) {
-          console.warn("[FocusEditModal] image sync warning:", e?.message || e);
+        for (const s of this.editableFocusList) {
+          const cid = this.resolveId(s);
+          if (!cid) continue;
+          await this.upsertImageForContenu(cid, s.image_url, s.alt);
         }
 
         const createdMsg = createdIds.length ? `${createdIds.length} créé(s)` : "";
-        toast.success(`Section Focus sauvegardée. ${createdMsg}`.trim());
+        this.toast.success(`Section Focus sauvegardée. ${createdMsg}`.trim());
         this.isSaving = false;
         this._snapshot = null;
-
-        // Notifier le parent pour recharger
         this.$emit("saved");
 
-        // Reset du hash
         this.$nextTick(() => {
           try { this._initialHash = JSON.stringify({ t: this.editableFocusTitle, s: this.editableFocusList }); } catch {}
         });
@@ -716,7 +700,7 @@ export default {
         // rollback
         if (this._snapshot) {
           this.editableFocusTitle = JSON.parse(JSON.stringify(this._snapshot.title));
-          this.editableFocusList = JSON.parse(JSON.stringify(this._snapshot.items));
+          this.editableFocusList  = JSON.parse(JSON.stringify(this._snapshot.items));
           this._snapshot = null;
         }
         this.isSaving = false;
@@ -728,17 +712,11 @@ export default {
     },
 
     onCancel() {
-      if (this.hasUnsavedChanges) {
-        if (!confirm("Vous avez des modifications non enregistrées. Quitter quand même ?")) return;
-      }
+      if (this.hasUnsavedChanges && !confirm("Vous avez des modifications non enregistrées. Quitter quand même ?")) return;
       this.$emit("close");
     },
   },
   mounted() {
-    console.log("[FocusEditModal] mounted with data:", {
-      title: this.editableFocusTitle, itemsCount: this.editableFocusList.length, pageId: this.pageId
-    });
-
     this.expanded = this.editableFocusList.map(() => false);
     this.itemsTouched = this.editableFocusList.map(() => ({
       titre: false, description: false, image_url: false, alt: false,
@@ -763,7 +741,6 @@ export default {
   },
 };
 </script>
-
 
 <style scoped>
 .rotate-180 { transform: rotate(180deg); }
