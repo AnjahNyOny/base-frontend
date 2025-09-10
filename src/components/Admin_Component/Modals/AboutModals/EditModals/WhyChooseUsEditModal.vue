@@ -7,16 +7,14 @@
   >
     <!-- Card -->
     <div
-      class="relative w-11/12 md:w-3/4 lg:w-[900px] max-h-[90vh] overflow-hidden rounded-2xl bg-white/95 backdrop-blur border border-gray-100 shadow-2xl animate-[modalIn_.2s_ease-out]"
+      class="relative w-11/12 md:w-3/4 lg:w-[900px] max-h-[90vh] overflow-hidden rounded-2xl bg-white/95 backdrop-blur border border-gray-100 shadow-2xl"
       role="dialog"
       aria-modal="true"
     >
       <!-- Header -->
       <div class="relative px-6 sm:px-8 pt-6 pb-4 border-b border-gray-100">
         <div class="flex items-start gap-3">
-          <span
-            class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100"
-          >
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
             <i class="fas fa-handshake-angle"></i>
           </span>
           <div>
@@ -24,7 +22,7 @@
               Modifier – Pourquoi nous choisir
             </h2>
             <p class="text-ink-500 text-sm">
-              Mettez à jour le titre de la section et les raisons.
+              Titre de la section et raisons (icône Font Awesome uniquement).
             </p>
           </div>
           <button
@@ -59,7 +57,7 @@
                   'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
                   sectionTouched.titre && sectionErrors.titre ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
                 ]"
-                placeholder="Ex: Pourquoi nous choisir"
+                placeholder="Ex: Pourquoi nous choisir ?"
               />
               <p v-if="sectionTouched.titre && sectionErrors.titre" class="mt-1 text-xs text-red-600">
                 {{ sectionErrors.titre }}
@@ -137,18 +135,13 @@
               class="w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-ink-50/60"
               @click="toggle(getIndex(reason))"
             >
-              <span
-                class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100"
-              >
+              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100">
                 <i class="fas fa-star"></i>
               </span>
               <span class="min-w-0 flex-1 truncate text-ink-900 font-medium">
                 {{ reason.titre || `Raison ${getIndex(reason) + 1}` }}
               </span>
-              <span
-                v-if="!reason.id"
-                class="ml-2 inline-flex items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 px-2 py-0.5 text-[11px] font-medium"
-              >
+              <span v-if="!reason.id" class="ml-2 inline-flex items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 px-2 py-0.5 text-[11px] font-medium">
                 Nouveau
               </span>
               <div class="hidden sm:flex items-center gap-2 mr-2">
@@ -170,10 +163,7 @@
                   <i class="fas fa-trash-can"></i>
                 </button>
               </div>
-              <i
-                class="fas fa-chevron-down text-ink-400 transition-transform duration-200"
-                :class="{ 'rotate-180': isExpanded(getIndex(reason)) }"
-              ></i>
+              <i class="fas fa-chevron-down text-ink-400 transition-transform duration-200" :class="{ 'rotate-180': isExpanded(getIndex(reason)) }"></i>
             </button>
 
             <!-- Détails -->
@@ -202,6 +192,7 @@
                   <textarea
                     v-model="reason.description"
                     rows="3"
+                    maxlength="300"
                     @blur="markReasonTouched(getIndex(reason), 'description')"
                     :ref="el => setDescRef(getIndex(reason), el)"
                     :class="[
@@ -218,37 +209,14 @@
                   </div>
                 </div>
 
-                <!-- ImagePicker + bibliothèque -->
-                <div>
-                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
-                    Image (drag & drop / bibliothèque)
-                  </label>
-                  <ImagePicker
-                    v-model="reason.image_url"
-                    :use-library="true"
-                    @open-library="() => { library.activeIdx = getIndex(reason); library.show = true; }"
-                  />
-                  <p v-if="reasonsTouched[getIndex(reason)]?.image_url && reasonsErrors[getIndex(reason)]?.image_url" class="mt-1 text-xs text-red-600">
-                    {{ reasonsErrors[getIndex(reason)].image_url }}
-                  </p>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Texte alternatif (alt)</label>
-                  <input
-                    type="text"
+                <!-- Icône (uniquement) -->
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Icône</label>
+                  <IconPicker
                     v-model="reason.alt"
-                    @blur="markReasonTouched(getIndex(reason), 'alt')"
-                    :ref="el => setAltRef(getIndex(reason), el)"
-                    :class="[
-                      'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
-                      reasonsTouched[getIndex(reason)]?.alt && reasonsErrors[getIndex(reason)]?.alt ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
-                    ]"
-                    placeholder="Description de l’image"
+                    label="Icône"
+                    help="Choisissez une icône Font Awesome (un token « icon:… » sera enregistré)."
                   />
-                  <p v-if="reasonsTouched[getIndex(reason)]?.alt && reasonsErrors[getIndex(reason)]?.alt" class="mt-1 text-xs text-red-600">
-                    {{ reasonsErrors[getIndex(reason)].alt }}
-                  </p>
                 </div>
               </div>
 
@@ -269,9 +237,7 @@
       </div>
 
       <!-- Footer -->
-      <div
-        class="sticky bottom-0 w-full bg-white/90 backdrop-blur border-t border-gray-100 px-6 sm:px-8 py-4 flex items-center justify-end gap-3"
-      >
+      <div class="sticky bottom-0 w-full bg-white/90 backdrop-blur border-t border-gray-100 px-6 sm:px-8 py-4 flex items-center justify-end gap-3">
         <button
           @click="$emit('close')"
           type="button"
@@ -282,7 +248,7 @@
         <button
           @click="saveChanges"
           type="button"
-          :disabled="hasErrors || isSaving"
+          :disabled="isSaving || hasErrors"
           :title="hasErrors ? 'Veuillez corriger les erreurs avant d’enregistrer' : ''"
           class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white
                  bg-brand-600 hover:bg-brand-700 shadow-soft hover:shadow-card
@@ -303,42 +269,29 @@
         @cancel="showConfirm = false"
       />
     </div>
-
-    <!-- 📚 Bibliothèque d’images -->
-    <FileLibraryModal
-      :show="library.show"
-      :multiple="false"
-      :returnPathOnly="false"
-      @close="library.show = false"
-      @picked="onPickFromLibrary"
-    />
   </div>
 </template>
 
 <script>
-import { useToast } from 'vue-toastification';
-import ConfirmationModal from '@/components/Admin_Component/Modals/ConfirmationModal.vue';
-import { fetchPageIdByCode } from '@/utils/pageUtils';
-import http from '@/api/http';
-
-// médias
-import ImagePicker from '@/components/Admin_Component/Shared/ui/ImagePicker.vue';
-import FileLibraryModal from '@/components/Admin_Component/Shared/ui/FileLibraryModal.vue';
+import { useToast } from 'vue-toastification'
+import ConfirmationModal from '@/components/Admin_Component/Modals/ConfirmationModal.vue'
+import { fetchPageIdByCode } from '@/utils/pageUtils'
+import http from '@/api/http'
+import IconPicker from '@/components/Admin_Component/Shared/ui/IconPicker.vue'
 
 export default {
   name: 'WhyChooseUsEditModal',
-  components: { ConfirmationModal, ImagePicker, FileLibraryModal },
+  components: { ConfirmationModal, IconPicker },
   emits: ['close', 'saved', 'content-deleted'],
   props: {
     data: { type: Object, required: true }, // { whyChooseUsTitle, whyChooseUsList }
     langue: { type: String, default: null },
     pageId: { type: [Number, String], default: null },
-    pageCode: { type: String, default: 'about' }, // section "About"
+    pageCode: { type: String, default: 'about' },
   },
   data() {
     return {
       toast: null,
-      // contenu éditable (normalisé)
       editableTitle: {
         ...(this.data?.whyChooseUsTitle || {}),
         titre: this.data?.whyChooseUsTitle?.titre ?? '',
@@ -349,312 +302,242 @@ export default {
             ...r,
             titre: r?.titre ?? '',
             description: r?.description ?? '',
-            image_url: r?.image_url ?? '',
-            alt: r?.alt ?? '',
+            alt: r?.alt ?? '', // token "icon:…"
           }))
         : [],
-
-      // UI state
       searchQuery: '',
       expanded: [],
       sectionTouched: { titre: false, description: false },
       reasonsTouched: [],
-      // focus refs
-      titleRefs: {}, descRefs: {}, urlRefs: {}, altRefs: {},
-      // delete
       showConfirm: false,
       reasonToDeleteIndex: null,
       reasonToDeleteId: null,
       reasonToDeleteTitle: null,
-      // saving
       isSaving: false,
       _snapshot: null,
-
-      // bibliothèque
-      library: { show: false, activeIdx: null },
-    };
+      titleRefs: {}, descRefs: {},
+    }
   },
-  created() {
-    this.toast = useToast();
-  },
+  created() { this.toast = useToast() },
   computed: {
     filteredReasons() {
-      const q = (this.searchQuery || '').toLowerCase();
-      if (!q) return this.editableReasons;
-      return this.editableReasons.filter(r => {
-        const t = (r.titre || '').toLowerCase();
-        const d = (r.description || '').toLowerCase();
-        return t.includes(q) || d.includes(q);
-      });
+      const q = (this.searchQuery || '').toLowerCase()
+      if (!q) return this.editableReasons
+      return this.editableReasons.filter(r =>
+        (r.titre || '').toLowerCase().includes(q) ||
+        (r.description || '').toLowerCase().includes(q)
+      )
     },
     sectionErrors() {
-      const desc = this.editableTitle?.description || '';
+      const desc = this.editableTitle?.description || ''
       return {
-        titre: !(this.editableTitle?.titre || '').trim()
-          ? 'Le titre de la section est obligatoire.'
-          : null,
+        titre: !(this.editableTitle?.titre || '').trim() ? 'Le titre de la section est obligatoire.' : null,
         description: desc.length > 300 ? `Max 300 caractères (${desc.length}/300).` : null,
-      };
+      }
     },
     reasonsErrors() {
       return this.editableReasons.map(r => {
-        const errors = { titre: null, description: null, image_url: null, alt: null };
-        const title = (r.titre || '').trim();
-        const desc = (r.description || '');
-        const url = (r.image_url || '').trim();
-        const alt = (r.alt || '').trim();
-        if (!title) errors.titre = 'Le titre est obligatoire.';
-        if (desc.length > 300) errors.description = `Max 300 caractères (${desc.length}/300).`;
-        // ✅ accepte http(s) OU path local /uploads/…
-        if (url && !/^https?:\/\//i.test(url) && !url.startsWith('/uploads/')) {
-          errors.image_url = 'URL invalide (http/https) ou path /uploads/…';
-        }
-        if (url && !alt) errors.alt = 'Requis si une image est fournie.';
-        return errors;
-      });
+        const errors = { titre: null, description: null }
+        const title = (r.titre || '').trim()
+        const desc = (r.description || '')
+        if (!title) errors.titre = 'Le titre est obligatoire.'
+        if (desc.length > 300) errors.description = `Max 300 caractères (${desc.length}/300).`
+        return errors
+      })
     },
     hasErrors() {
-      if (this.sectionErrors.titre) return true;
-      return this.reasonsErrors.some(e => e.titre || e.image_url || e.description || e.alt);
+      if (this.sectionErrors.titre) return true
+      return this.reasonsErrors.some(e => e.titre || e.description)
     },
     allExpanded() {
-      const total = this.editableReasons.length;
-      if (total === 0) return false;
-      return this.expanded.length === total && this.expanded.every(Boolean);
+      const total = this.editableReasons.length
+      if (total === 0) return false
+      return this.expanded.length === total && this.expanded.every(Boolean)
     },
   },
   methods: {
-    // bibliothèque
-    onPickFromLibrary(valueOrArray) {
-      const value = Array.isArray(valueOrArray) ? valueOrArray[0] : valueOrArray;
-      if (this.library.activeIdx != null && value) {
-        this.editableReasons[this.library.activeIdx].image_url = value;
-        this.markReasonTouched(this.library.activeIdx, 'image_url');
-      }
-      this.library.show = false;
-      this.library.activeIdx = null;
-    },
-
-    // focus helpers
-    setTitleRef(i, el) { if (el) this.titleRefs[i] = el; },
-    setDescRef(i, el) { if (el) this.descRefs[i] = el; },
-    setUrlRef(i, el) { if (el) this.urlRefs[i] = el; },
-    setAltRef(i, el) { if (el) this.altRefs[i] = el; },
-    focusFirstField(i) {
-      const el = this.titleRefs[i] || this.descRefs[i] || this.urlRefs[i] || this.altRefs[i];
-      if (el && typeof el.focus === 'function') el.focus();
-    },
+    // Focus helpers
+    setTitleRef(i, el) { if (el) this.titleRefs[i] = el },
+    setDescRef(i, el)  { if (el) this.descRefs[i]  = el },
+    focusFirstField(i) { (this.titleRefs[i] || this.descRefs[i])?.focus?.() },
     focusFirstErrorField() {
-      if (this.sectionErrors.titre) {
-        const headerInput = this.$el.querySelector('#section-title');
-        if (headerInput) { headerInput.focus(); return; }
-      }
+      if (this.sectionErrors.titre) return this.$el.querySelector('#section-title')?.focus()
       for (let i = 0; i < this.reasonsErrors.length; i++) {
-        const e = this.reasonsErrors[i] || {};
-        if (e.titre && this.titleRefs[i]) { this.titleRefs[i].focus(); return; }
-        if (e.description && this.descRefs[i]) { this.descRefs[i].focus(); return; }
-        if (e.image_url && this.urlRefs[i]) { this.urlRefs[i].focus(); return; }
-        if (e.alt && this.altRefs[i]) { this.altRefs[i].focus(); return; }
+        const e = this.reasonsErrors[i] || {}
+        if (e.titre && this.titleRefs[i]) { this.titleRefs[i].focus(); return }
+        if (e.description && this.descRefs[i]) { this.descRefs[i].focus(); return }
       }
     },
 
-    // accordion
-    isExpanded(idx) { return !!this.expanded[idx]; },
+    // Accordion
+    isExpanded(idx) { return !!this.expanded[idx] },
     toggle(idx) {
-      const arr = [...this.expanded];
-      arr[idx] = !arr[idx];
-      this.expanded = arr;
-      if (this.expanded[idx]) this.$nextTick(() => this.focusFirstField(idx));
+      const arr = [...this.expanded]
+      arr[idx] = !arr[idx]
+      this.expanded = arr
+      if (this.expanded[idx]) this.$nextTick(() => this.focusFirstField(idx))
     },
     toggleAllSmart() {
-      const total = this.editableReasons.length;
-      const openCount = this.expanded.filter(Boolean).length;
-      const shouldOpen = openCount < total;
-      this.expanded = this.editableReasons.map(() => shouldOpen);
+      const total = this.editableReasons.length
+      const openCount = this.expanded.filter(Boolean).length
+      const shouldOpen = openCount < total
+      this.expanded = this.editableReasons.map(() => shouldOpen)
     },
 
-    // touched + counters
-    markSectionTouched(field) { this.sectionTouched[field] = true; },
+    // Touched
+    markSectionTouched(field) { this.sectionTouched[field] = true },
     markReasonTouched(idx, field) {
-      if (!this.reasonsTouched[idx]) {
-        this.reasonsTouched[idx] = { titre: false, description: false, image_url: false, alt: false };
-      }
-      this.reasonsTouched[idx][field] = true;
+      if (!this.reasonsTouched[idx]) this.reasonsTouched[idx] = { titre: false, description: false }
+      this.reasonsTouched[idx][field] = true
     },
-    descCount(r) { return (r?.description || '').length; },
+    descCount(r) { return (r?.description || '').length },
+    getIndex(reason) { return this.editableReasons.indexOf(reason) },
 
-    // list ops
-    getIndex(reason) { return this.editableReasons.indexOf(reason); },
+    // CRUD list
     addReason() {
-      const blank = { titre: '', description: '', image_url: '', alt: '' };
-      this.editableReasons.push(blank);
-      this.expanded = this.editableReasons.map((_, i) => i === this.editableReasons.length - 1);
-      this.reasonsTouched.push({ titre: false, description: false, image_url: false, alt: false });
-      this.$nextTick(() => this.focusFirstField(this.editableReasons.length - 1));
+      const blank = { titre: '', description: '', alt: '' }
+      this.editableReasons.push(blank)
+      this.expanded = this.editableReasons.map((_, i) => i === this.editableReasons.length - 1)
+      this.reasonsTouched.push({ titre: false, description: false })
+      this.$nextTick(() => this.focusFirstField(this.editableReasons.length - 1))
     },
     duplicateReason(idx) {
-      const src = this.editableReasons[idx];
-      const copy = { ...src, id: null, titre: `${src.titre || 'Raison'} (copie)` };
-      this.editableReasons.splice(idx + 1, 0, copy);
-      this.expanded = this.editableReasons.map((_, i) => i === idx + 1 ? true : this.expanded[i] || false);
-      this.reasonsTouched.splice(idx + 1, 0, {
-        titre: true,
-        description: !!copy.description,
-        image_url: !!copy.image_url,
-        alt: !!copy.alt
-      });
-      this.$nextTick(() => this.focusFirstField(idx + 1));
+      const src = this.editableReasons[idx]
+      const copy = { ...src, id: null, titre: `${src.titre || 'Raison'} (copie)` }
+      this.editableReasons.splice(idx + 1, 0, copy)
+      this.expanded = this.editableReasons.map((_, i) => (i === idx + 1 ? true : this.expanded[i] || false))
+      this.reasonsTouched.splice(idx + 1, 0, { titre: true, description: !!copy.description })
+      this.$nextTick(() => this.focusFirstField(idx + 1))
     },
-
-    // delete (optimistic + rollback)
     confirmDeletion(index, id) {
-      this.reasonToDeleteIndex = index;
-      this.reasonToDeleteId = id ?? null;
-      const r = this.editableReasons?.[index];
-      this.reasonToDeleteTitle = r?.titre || `Élément ${index + 1}`;
-      this.showConfirm = true;
+      this.reasonToDeleteIndex = index
+      this.reasonToDeleteId = id ?? null
+      const r = this.editableReasons?.[index]
+      this.reasonToDeleteTitle = r?.titre || `Élément ${index + 1}`
+      this.showConfirm = true
     },
     async deleteReason() {
       try {
-        if (!this.reasonToDeleteId) {
-          this.editableReasons.splice(this.reasonToDeleteIndex, 1);
-          this.reasonsTouched.splice(this.reasonToDeleteIndex, 1);
-          this.$emit('content-deleted');
-          this.showConfirm = false;
-          this.toast.success('Élément retiré.');
-          return;
-        }
-        const idx = this.reasonToDeleteIndex;
-        const removed = this.editableReasons.splice(idx, 1)[0];
-        const removedTouched = this.reasonsTouched.splice(idx, 1)[0];
-        this.$emit('content-deleted');
-        this.showConfirm = false;
+        const idx = this.reasonToDeleteIndex
+        const id = this.reasonToDeleteId
+        this.showConfirm = false
 
-        await http.delete(`why-choose-us/${this.reasonToDeleteId}`);
-
-        this.toast.success('Élément supprimé avec succès !');
-      } catch (e) {
-        this.showConfirm = false;
-        this.toast.error(e?.message || 'Erreur lors de la suppression.');
-        console.error('[WhyEditModal] delete error:', e);
-      }
-    },
-
-    // helpers
-    resolveId(obj) {
-      const raw = obj && obj.id;
-      if (raw === undefined || raw === null || raw === '') return null;
-      const asNum = Number(raw);
-      if (Number.isFinite(asNum) && asNum > 0) return asNum;
-      const str = String(raw);
-      if (/^\d+$/.test(str)) return Number(str);
-      return null;
-    },
-
-    // image upsert (by contenu_id) + fallback
-    async upsertImageForContenu(contenuId, imageUrl, altText) {
-      try {
-        const url = (imageUrl || '').trim();
-        const alt = (altText || '').trim();
-
-        if (!contenuId) return;
-
-        if (!url) {
-          // pas d'URL → suppression si existante
-          const { data: existing = [] } = await http.get('images', { params: { contenu_id: contenuId } });
-          const current = Array.isArray(existing) ? existing[0] : null;
-          if (current?.id) await http.delete(`images/${current.id}`);
-          return;
+        if (!id) {
+          this.editableReasons.splice(idx, 1)
+          this.reasonsTouched.splice(idx, 1)
+          this.$emit('content-deleted')
+          this.toast.success('Élément retiré.')
+          return
         }
 
-        // route upsert
-        await http.put(`images/by-contenu/${contenuId}`, {
-          contenu_id: Number(contenuId),
-          image_url: url,
-          alt: alt || null,
-        });
-      } catch (e1) {
-        // fallback GET → PUT/POST
+        // delete image row (if any)
         try {
-          const { data: list = [] } = await http.get('images', { params: { contenu_id: contenuId } });
-          const first = Array.isArray(list) && list.length ? list[0] : null;
-          if (first?.id) {
-            await http.put(`images/${first.id}`, { image_url: (imageUrl || '').trim(), alt: (altText || '').trim() || null });
-          } else {
-            await http.post('images', {
-              contenu_id: Number(contenuId),
-              image_url: (imageUrl || '').trim(),
-              alt: (altText || '').trim() || null,
-            });
-          }
-        } catch (e2) {
-          console.warn('[WhyEditModal] upsertImageForContenu error:', e2?.response?.data || e2?.message || e2);
-        }
+          const { data: imgs = [] } = await http.get('images', { params: { contenu_id: id } })
+          const current = Array.isArray(imgs) ? imgs[0] : null
+          if (current?.id) await http.delete(`images/${current.id}`)
+        } catch {}
+
+        await http.delete(`why-choose-us/${id}`)
+
+        this.editableReasons.splice(idx, 1)
+        this.reasonsTouched.splice(idx, 1)
+        this.$emit('content-deleted')
+        this.toast.success('Élément supprimé avec succès !')
+      } catch (e) {
+        this.toast.error(e?.message || 'Erreur lors de la suppression.')
+        console.error('[WhyEditModal] delete error:', e)
       }
     },
 
-    // SAVE
+    resolveId(o) {
+      const raw = o && o.id
+      if (raw == null || raw === '') return null
+      const n = Number(raw)
+      if (Number.isFinite(n) && n > 0) return n
+      if (/^\d+$/.test(String(raw))) return Number(raw)
+      return null
+    },
+
+    // --- Persistance de l'icône via la table images (workaround sans changer l’API) ---
+    // Règle: on stocke le token dans image_url ET dans alt
+    async syncIconForContenu(contenuId, iconToken) {
+      try {
+        const token = (iconToken || '').trim()
+        const { data: list = [] } = await http.get('images', { params: { contenu_id: contenuId } })
+        const first = Array.isArray(list) && list.length ? list[0] : null
+
+        if (!token) {
+          if (first?.id) await http.delete(`images/${first.id}`)
+          return
+        }
+
+        if (first?.id) {
+          await http.put(`images/${first.id}`, { image_url: token, alt: token })
+        } else {
+          await http.post('images', { contenu_id: Number(contenuId), image_url: token, alt: token })
+        }
+      } catch (e) {
+        console.warn('[WhyEditModal] syncIconForContenu failed:', e?.response?.data || e?.message || e)
+      }
+    },
+
     async saveChanges() {
       try {
-        if (this.isSaving) return;
+        if (this.isSaving) return
 
         // validation
         if (this.hasErrors) {
-          this.toast.error('Veuillez corriger les erreurs avant d’enregistrer.');
-          this.$nextTick(() => this.focusFirstErrorField());
-          return;
+          this.toast.error('Veuillez corriger les erreurs avant d’enregistrer.')
+          this.$nextTick(() => this.focusFirstErrorField())
+          return
         }
 
-        this.isSaving = true;
+        this.isSaving = true
         this._snapshot = {
           title: JSON.parse(JSON.stringify(this.editableTitle)),
           reasons: JSON.parse(JSON.stringify(this.editableReasons)),
-        };
-
-        // 1) Résoudre page_id
-        let pageIdNum = Number(this.pageId);
-        if (!Number.isFinite(pageIdNum) || pageIdNum <= 0) {
-          const lang = (this.langue || 'fr').trim() || 'fr';
-          const resolved = await fetchPageIdByCode(this.pageCode || 'about', lang);
-          pageIdNum = Number(resolved?.page_id ?? resolved?.id ?? resolved);
-        }
-        if (!Number.isFinite(pageIdNum) || pageIdNum <= 0) {
-          this.toast.error('Identifiant de page introuvable (page_id).');
-          this.isSaving = false;
-          this._snapshot = null;
-          return;
         }
 
-        // 2) Créer les nouvelles raisons (sans id)
-        const createdIds = [];
+        // 1) page_id
+        let pageIdNum = Number(this.pageId)
+        if (!Number.isFinite(pageIdNum) || pageIdNum <= 0) {
+          const lang = (this.langue || 'fr').trim() || 'fr'
+          const resolved = await fetchPageIdByCode(this.pageCode || 'about', lang)
+          pageIdNum = Number(resolved?.page_id ?? resolved?.id ?? resolved)
+        }
+        if (!Number.isFinite(pageIdNum) || pageIdNum <= 0) {
+          this.toast.error('Identifiant de page introuvable (page_id).')
+          this.isSaving = false
+          this._snapshot = null
+          return
+        }
+
+        // 2) créer les nouvelles raisons
         for (const r of this.editableReasons) {
-          const rid = this.resolveId(r);
+          const rid = this.resolveId(r)
           if (!rid) {
             const payload = {
               titre: (r.titre || '').trim(),
               description: (r.description || '').trim(),
               page_id: pageIdNum,
-            };
-            const { data } = await http.post('why-choose-us', payload);
-            const newId = data?.id ?? data?.insertId ?? null;
-            if (newId) {
-              r.id = newId;
-              createdIds.push(newId);
             }
+            const { data } = await http.post('why-choose-us', payload)
+            const newId = data?.id ?? data?.insertId ?? null
+            if (newId) r.id = newId
           }
         }
 
-        // 3) PUT bulk (titre + raisons) — images séparées
+        // 3) PUT bulk (titre + raisons)
         const titlePayload = {
           id: this.editableTitle?.id,
           titre: (this.editableTitle?.titre || '').trim(),
           description: (this.editableTitle?.description || '').trim(),
-        };
+        }
         if (!titlePayload.id) {
-          this.toast.error("ID du titre introuvable (whyChooseUsTitle.id). Rechargez la page et réessayez.");
-          this.isSaving = false;
-          this._snapshot = null;
-          return;
+          this.toast.error("ID du titre introuvable (whyChooseUsTitle.id). Rechargez la page et réessayez.")
+          this.isSaving = false
+          this._snapshot = null
+          return
         }
 
         const listPayload = this.editableReasons
@@ -663,59 +546,43 @@ export default {
             id: Number(this.resolveId(r)),
             titre: (r.titre || '').trim(),
             description: (r.description || '').trim(),
-          }));
+          }))
 
         await http.put('why-choose-us', {
           whyChooseUsTitle: titlePayload,
           whyChooseUsList: listPayload,
-        });
+        })
 
-        // 4) Sync images pour TOUTES les raisons (nouvelles + existantes)
-        try {
-          const syncs = this.editableReasons
-            .filter(r => this.resolveId(r))
-            .map(r => this.upsertImageForContenu(this.resolveId(r), r.image_url, r.alt));
-          await Promise.all(syncs);
-        } catch (e) {
-          console.warn('[WhyEditModal] image sync warning:', e?.message || e);
-        }
+        // 4) Sync des icônes (via table images)
+        const ops = this.editableReasons
+          .filter(r => this.resolveId(r))
+          .map(r => this.syncIconForContenu(this.resolveId(r), r.alt))
+        await Promise.all(ops)
 
-        const createdMsg = createdIds.length ? `${createdIds.length} créé(s)` : '';
-        this.toast.success(`Section enregistrée. ${createdMsg}`.trim());
-
-        // notify parent
-        this.isSaving = false;
-        this._snapshot = null;
-        this.$emit('saved');
+        this.toast.success('Section enregistrée.')
+        this.isSaving = false
+        this._snapshot = null
+        this.$emit('saved')
       } catch (e) {
-        // rollback
         if (this._snapshot) {
-          this.editableTitle = JSON.parse(JSON.stringify(this._snapshot.title));
-          this.editableReasons = JSON.parse(JSON.stringify(this._snapshot.reasons));
-          this._snapshot = null;
+          this.editableTitle  = JSON.parse(JSON.stringify(this._snapshot.title))
+          this.editableReasons = JSON.parse(JSON.stringify(this._snapshot.reasons))
+          this._snapshot = null
         }
-        this.isSaving = false;
-        this.$nextTick(() => this.focusFirstErrorField());
-        console.error('[WhyEditModal] saveChanges error:', e);
-        this.toast.error(e?.message || 'Erreur lors de la sauvegarde');
+        this.isSaving = false
+        this.$nextTick(() => this.focusFirstErrorField())
+        console.error('[WhyEditModal] saveChanges error:', e)
+        this.toast.error(e?.message || 'Erreur lors de la sauvegarde')
       }
     },
   },
   mounted() {
-    this.toast = useToast();
-    this.expanded = this.editableReasons.map(() => false);
-    this.reasonsTouched = this.editableReasons.map(() => ({ titre: false, description: false, image_url: false, alt: false }));
-    if (this.reasonsTouched.length !== this.editableReasons.length) {
-      this.reasonsTouched = this.editableReasons.map((_, i) => this.reasonsTouched[i] || { titre: false, description: false, image_url: false, alt: false });
-    }
+    this.expanded = this.editableReasons.map(() => false)
+    this.reasonsTouched = this.editableReasons.map(() => ({ titre: false, description: false }))
   },
-};
+}
 </script>
 
 <style scoped>
-@keyframes modalIn {
-  from { opacity: 0; transform: translateY(6px) scale(.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
 .rotate-180 { transform: rotate(180deg); }
 </style>

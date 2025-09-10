@@ -19,13 +19,6 @@
           <i class="fas fa-pen-to-square text-sm"></i>
           {{ getLangue === 'en' ? 'Edit' : 'Éditer' }}
         </button>
-        <!-- <button
-          @click="addFocus"
-          class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium
-                 text-white bg-brand-600 rounded-full hover:bg-brand-700 shadow transition">
-          <i class="fas fa-plus text-sm"></i>
-          {{ getLangue === 'en' ? 'Add' : 'Ajouter' }}
-        </button> -->
       </div>
 
       <!-- Header -->
@@ -50,7 +43,7 @@
         </div>
       </div>
 
-      <!-- Pills premium -->
+      <!-- Cards -->
       <ul v-else role="list" class="grid gap-5 sm:gap-6 md:gap-7 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         <li v-for="(tech, i) in focusList" :key="tech.id || i"
           class="group relative rounded-2xl p-[1px] transition-all duration-300 will-change-transform">
@@ -64,11 +57,13 @@
                    group-hover:shadow-[0_18px_60px_-20px_rgba(30,64,175,.35)] transition-all duration-300
                    focus-within:ring-2 focus-within:ring-brand-500/30 focus-within:border-brand-200">
             <div class="p-5 sm:p-6 flex items-start gap-4">
-              <!-- icon -->
+              <!-- icon (only from admin-provided token) -->
               <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
                        bg-gradient-to-br from-brand-50 to-indigo-50 text-brand-700 ring-1 ring-brand-100
                        transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
-                <i :class="iconFor(tech.titre) + ' text-[18px]'"></i>
+                <i
+                  :class="(isIconToken(tech.image_url) ? iconFromToken(tech.image_url) : defaultIcon) + ' text-[18px]'"
+                />
               </span>
 
               <!-- content -->
@@ -79,15 +74,6 @@
                 <p v-if="tech.description" class="mt-1 text-sm text-ink-600 leading-relaxed line-clamp-2">
                   {{ tech.description }}
                 </p>
-
-                <!-- micro divider -->
-                <!-- <div class="mt-3 h-px w-16 bg-gradient-to-r from-brand-300 to-transparent opacity-70"></div> -->
-
-                <!-- subtle CTA feel (sans texte statique) -->
-                <!-- <div class="mt-3 flex items-center gap-2 text-[12px] font-semibold text-ink-400 group-hover:text-brand-600 transition">
-                  <span>{{ getLangue === 'en' ? 'Explore' : 'Explorer' }}</span>
-                  <i class="fas fa-chevron-right text-[10px] translate-x-0 group-hover:translate-x-0.5 transition"></i>
-                </div> -->
               </div>
             </div>
 
@@ -109,12 +95,9 @@
 </template>
 
 <script>
-import axios from "axios";
 import { mapGetters } from "vuex";
 import { fetchPageIdByCode } from "@/utils/pageUtils";
 import http from "@/api/http";
-
-const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
 export default {
   name: "FocusComponent",
@@ -131,15 +114,16 @@ export default {
       focusTitle: null,
       focusList: [],
       _pageId: null,
+
+      // Icône générique si aucun token "icon:..."
+      defaultIcon: "fas fa-cogs",
     };
   },
   computed: {
     ...mapGetters(["getLangue"]),
   },
   watch: {
-    getLangue(lang) {
-      this.initAndFetch(lang);
-    },
+    getLangue(lang) { this.initAndFetch(lang); },
   },
   methods: {
     async initAndFetch(lang) {
@@ -177,37 +161,13 @@ export default {
       return String(raw || "").replace(/\s*\(copie\)\s*$/i, "").trim();
     },
 
-    /** Mapping local “nom techno SAP” → icône Font Awesome */
-    iconFor(name = "") {
-      const s = String(name || "").toLowerCase();
-
-      const map = [
-        // ERP cœur
-        { k: [/s\/?4\s*hana/, /\bs4hana\b/, /\bsap\s*erp/], icon: "fas fa-database" },
-        // Achats / Ariba
-        { k: [/ariba/, /procure/, /achat|achats|achat(s)?/], icon: "fas fa-shopping-cart" },
-        // RH / SuccessFactors
-        { k: [/success\s*factors?/, /\bsf\b/, /rh|hr|talent|recrut/], icon: "fas fa-users" },
-        // Finances (FI/CO)
-        { k: [/\bfi\b/, /\bfico\b/, /finance|compta|controlling/], icon: "fas fa-calculator" },
-        // Logistique (MM/SD)
-        { k: [/\bmm\b/, /\bsd\b/, /logist|supply|ventes/], icon: "fas fa-boxes-stacked" },
-        // Analytics / BW / SAC
-        { k: [/\bbw\b/, /analytics?|sac|report|bi\b/], icon: "fas fa-chart-line" },
-        // Cloud / BTP
-        { k: [/\bbtp\b/, /business\s*technology|cloud|scp/], icon: "fas fa-cloud" },
-        // Intégration / PI/PO / CPI
-        { k: [/\bpi\b/, /\bpo\b/, /\bcpi\b/, /integrat|middleware/], icon: "fas fa-diagram-project" },
-        // Sécurité / GRC
-        { k: [/grc|security|sécur|sod/], icon: "fas fa-shield-alt" },
-        // Par défaut
-        { k: [/.*/], icon: "fas fa-cogs" },
-      ];
-
-      for (const row of map) {
-        if (row.k.some((re) => re.test(s))) return row.icon;
-      }
-      return "fas fa-cogs";
+    /** Détecte un token d’icône (ex: "icon:fa-solid fa-microchip") */
+    isIconToken(v) {
+      return typeof v === "string" && /^icon:(.+)$/i.test(v.trim());
+    },
+    /** Extrait la classe Font Awesome à partir du token */
+    iconFromToken(v) {
+      return String(v || "").replace(/^icon:/i, "").trim() || this.defaultIcon;
     },
 
     // Admin
@@ -225,11 +185,7 @@ export default {
 </script>
 
 <style scoped>
-/* Accessibilité et micro-interactions supplémentaires */
-:focus-visible {
-  outline: none;
-}
-
+:focus-visible { outline: none; }
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;

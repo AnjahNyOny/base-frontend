@@ -22,7 +22,7 @@
               Modifier la section Focus
             </h2>
             <p class="text-ink-500 text-sm">
-              Titre de section + liste des technologies (image/alt en option).
+              Titre de section + liste des technologies (icône en option).
             </p>
           </div>
           <button
@@ -208,24 +208,23 @@
                   </div>
                 </div>
 
-                <!-- ImagePicker + bibliothèque -->
-                <div>
-                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
-                    Image (drag & drop / bibliothèque)
-                  </label>
-                  <ImagePicker
+                <!-- Icône (via IconPicker) -->
+                <div class="sm:col-span-1">
+                  <!-- <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
+                    Icône
+                  </label> -->
+                  <IconPicker
                     v-model="item.image_url"
-                    :use-library="true"
-                    @open-library="() => { library.activeIdx = idx; library.show = true; }"
-                    label="Image"
-                    help="Glissez/déposez, parcourez la bibliothèque ou collez une URL."
+                    @blur="markItemTouched(idx, 'image_url')"
+                    :error="itemsTouched[idx]?.image_url && itemsErrors[idx]?.image_url"
+
                   />
                   <p v-if="itemsTouched[idx]?.image_url && itemsErrors[idx]?.image_url" class="mt-1 text-xs text-red-600">
                     {{ itemsErrors[idx].image_url }}
                   </p>
                 </div>
 
-                <div>
+                <div class="sm:col-span-1">
                   <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Texte alternatif (alt)</label>
                   <input
                     type="text"
@@ -236,7 +235,7 @@
                       'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
                       itemsTouched[idx]?.alt && itemsErrors[idx]?.alt ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
                     ]"
-                    placeholder="Description de l’image"
+                    placeholder="Utilisé avec des images. Optionnel pour une icône."
                   />
                   <p v-if="itemsTouched[idx]?.alt && itemsErrors[idx]?.alt" class="mt-1 text-xs text-red-600">
                     {{ itemsErrors[idx].alt }}
@@ -291,15 +290,6 @@
         @cancel="showConfirm = false"
       />
     </div>
-
-    <!-- 📚 Bibliothèque d’images -->
-    <FileLibraryModal
-      :show="library.show"
-      :multiple="false"
-      :returnPathOnly="false"
-      @close="library.show = false"
-      @picked="onPickFromLibrary"
-    />
   </div>
 </template>
 
@@ -307,14 +297,13 @@
 import { useToast } from "vue-toastification";
 import ConfirmationModal from "@/components/Admin_Component/Modals/ConfirmationModal.vue";
 import http from "@/api/http";
+import IconPicker from "@/components/Admin_Component/Shared/ui/IconPicker.vue";
 
-// ✅ médias
-import ImagePicker from "@/components/Admin_Component/Shared/ui/ImagePicker.vue";
-import FileLibraryModal from "@/components/Admin_Component/Shared/ui/FileLibraryModal.vue";
+const ICON_TOKEN_RE = /^icon:\s*fa-(solid|regular|brands)\s+fa-[\w-]+$/i;
 
 export default {
   name: "FocusComponentEditModal",
-  components: { ConfirmationModal, ImagePicker, FileLibraryModal },
+  components: { ConfirmationModal, IconPicker },
   emits: ["close", "saved", "content-deleted"],
   props: {
     data: { type: Object, required: true }, // { focusTitle, focusList }
@@ -352,9 +341,6 @@ export default {
 
       _localIds: 0,
       _onKeydown: null,
-
-      // 📚 Bibliothèque
-      library: { show: false, activeIdx: null },
     };
   },
   created() {
@@ -375,16 +361,20 @@ export default {
         const errors = { titre: null, image_url: null, description: null, alt: null };
         const title = (s?.titre || "").replace(/\s+/g, " ").trim();
         const desc = s?.description || "";
-        const url = (s?.image_url || "").trim();
-        const alt = (s?.alt || "").replace(/\s+/g, " ").trim();
+        const iconToken = (s?.image_url || "").trim();
+        const alt = (s?.alt || "").trim();
 
         if (!title) errors.titre = "Le titre est obligatoire.";
         if (desc.length > 300) errors.description = `Max 300 caractères (${desc.length}/300).`;
-        // ✅ accepte http(s) OU path local /uploads/…
-        if (url && !/^https?:\/\//i.test(url) && !url.startsWith("/uploads/")) {
-          errors.image_url = "URL invalide (http/https) ou path /uploads/…";
+
+        // Icône facultative : si fournie, doit respecter le token icon:fa-*
+        if (iconToken && !ICON_TOKEN_RE.test(iconToken)) {
+          errors.image_url = "Icône invalide. Utilisez un token du type « icon:fa-solid fa-microchip ».";
         }
-        if (url && !alt) errors.alt = "Requis si une image est fournie.";
+
+        // alt non requis pour une icône (utile seulement pour une vraie image — que l’on n’utilise plus ici)
+        errors.alt = null;
+
         return errors;
       });
     },
@@ -429,17 +419,6 @@ export default {
     },
   },
   methods: {
-    // Bibliothèque: callback
-    onPickFromLibrary(valueOrArray) {
-      const value = Array.isArray(valueOrArray) ? valueOrArray[0] : valueOrArray;
-      if (this.library.activeIdx != null && value) {
-        this.editableFocusList[this.library.activeIdx].image_url = value;
-        this.markItemTouched(this.library.activeIdx, "image_url");
-      }
-      this.library.show = false;
-      this.library.activeIdx = null;
-    },
-
     deepClone(o) { return JSON.parse(JSON.stringify(o ?? null)); },
     _nextLocalKey() { this._localIds += 1; return `local_${this._localIds}`; },
     withLocalKeys(arr) { return (arr || []).map(s => (s?.id ? s : { ...s, __key: s?.__key || this._nextLocalKey() })); },
@@ -562,7 +541,7 @@ export default {
       return null;
     },
 
-    // image sync — upsert + fallback (envoie contenu_id dans le body)
+    // upsert “icône” dans la table images (on stocke le token dans image_url)
     async upsertImageForContenu(contenuId, image_url, alt) {
       const url = (image_url || "").trim();
       const altTxt = (alt || "").trim();
@@ -570,7 +549,7 @@ export default {
 
       try {
         if (!url) {
-          // suppression si pas d'URL
+          // suppression si pas de valeur
           const { data: imgs = [] } = await http.get("images", { params: { contenu_id: contenuId } });
           const current = Array.isArray(imgs) ? imgs[0] : null;
           if (current?.id) await http.delete(`images/${current.id}`);
@@ -578,7 +557,7 @@ export default {
         }
         await http.put(`images/by-contenu/${contenuId}`, {
           contenu_id: Number(contenuId),
-          image_url: url,
+          image_url: url, // ← token icon:fa-*
           alt: altTxt || null,
         });
       } catch (e1) {
@@ -640,7 +619,8 @@ export default {
             if (newId) {
               s.id = newId;
               createdIds.push(newId);
-              if ((s.image_url && s.image_url.trim()) || (s.alt && s.alt.trim())) {
+              // icône optionnelle
+              if ((s.image_url && s.image_url.trim())) {
                 try {
                   await http.post("images", {
                     contenu_id: newId,
@@ -680,7 +660,7 @@ export default {
           page_id: pageIdNum,
         });
 
-        // 3) Sync images
+        // 3) Sync icônes (stockées dans table images.image_url)
         for (const s of this.editableFocusList) {
           const cid = this.resolveId(s);
           if (!cid) continue;

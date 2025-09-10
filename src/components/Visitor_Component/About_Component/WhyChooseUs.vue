@@ -24,28 +24,10 @@
           <i class="fas fa-pen-to-square text-sm"></i>
           {{ t('edit') }}
         </button>
-        <!--
-        <button
-          @click="addWhyChooseUs"
-          class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium
-                 text-white bg-brand-600 rounded-full hover:bg-brand-700 transition"
-        >
-          <i class="fas fa-plus text-sm"></i>
-          {{ t('add') }}
-        </button>
-        -->
       </div>
 
       <!-- Header -->
       <header class="text-center mb-10 sm:mb-12">
-        <!-- <span
-          class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12px] font-semibold
-                 bg-brand-50 text-brand-700 ring-1 ring-brand-200/70"
-        >
-          <i class="fa-solid fa-thumbs-up"></i>
-          {{ t('kicker') }}
-        </span> -->
-
         <h2
           class="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight
                  bg-gradient-to-r from-brand-700 via-brand-700 to-brand-600 bg-clip-text text-transparent"
@@ -90,23 +72,15 @@
           <!-- barre dégradée -->
           <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-brand-500 via-brand-500 to-brand-600"></div>
 
-          <article class="p-6 sm:p-7 text-center" aria-labelledby="wcu-ttl-{{reason.id || index}}">
-            <!-- Icon / image -->
+          <article class="p-6 sm:p-7 text-center" :aria-labelledby="'wcu-ttl-'+(reason.id || index)">
+            <!-- Icône uniquement -->
             <div class="relative mx-auto">
               <div
-                class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500 ring-1 ring-brand-100 shadow-sm"
+                class="mx-auto mb-4 grid place-items-center h-14 w-14 rounded-2xl
+                       bg-gradient-to-br from-brand-50 to-indigo-50 text-brand-700 ring-1 ring-brand-100"
                 aria-hidden="true"
               >
-                <img
-                  v-if="reason.image_url"
-                  :src="reason.image_url"
-                  :alt="reason.alt || reason.titre || 'Icône'"
-                  class="h-7 w-7 object-contain"
-                  loading="lazy"
-                  width="28" height="28"
-                  decoding="async"
-                />
-                <i v-else class="fas fa-star text-brand-600 text-xl"></i>
+                <i :class="iconClassFromAlt(reason.alt)" class="text-[18px]"></i>
               </div>
               <span
                 class="pointer-events-none absolute inset-0 -z-10 blur-2xl opacity-25 bg-gradient-to-br from-brand-500/30 to-brand-600/30 translate-y-2"
@@ -121,11 +95,6 @@
               {{ reason.description }}
             </p>
           </article>
-
-          <!-- Accent bottom -->
-          <!-- <span
-            class="pointer-events-none absolute bottom-0 left-0 right-0 h-1.5 bg-gradient-to-r from-brand-500 to-brand-400 transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 ease-out"
-          ></span> -->
         </li>
       </ul>
     </div>
@@ -133,11 +102,8 @@
 </template>
 
 <script>
-import axios from "axios";
 import { mapGetters } from "vuex";
 import http from "@/api/http";
-
-const API = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
 export default {
   name: "WhyChooseUs",
@@ -151,70 +117,59 @@ export default {
       errorMsg: "",
       whyChooseUsTitle: null,
       whyChooseUsList: [],
-      _aborter: null, // annulation si on change de langue vite
+      _aborter: null,
     };
   },
   computed: {
     ...mapGetters(["getLangue"]),
     i18n() {
-      const en = {
-        kicker: "Why choose us",
-        title: "Why choose us?",
-        loading: "Loading…",
-        empty: "No items to display.",
-        edit: "Edit",
-        add: "Add",
-      };
-      const fr = {
-        kicker: "Pourquoi nous",
-        title: "Pourquoi nous choisir ?",
-        loading: "Chargement…",
-        empty: "Aucun élément à afficher.",
-        edit: "Éditer",
-        add: "Ajouter",
-      };
-      return this.getLangue === "en" ? en : fr;
+      return this.getLangue === "en"
+        ? { title: "Why choose us?", loading: "Loading…", empty: "No items to display.", edit: "Edit" }
+        : { title: "Pourquoi nous choisir ?", loading: "Chargement…", empty: "Aucun élément à afficher.", edit: "Éditer" };
     },
   },
-  watch: {
-    getLangue(newLang) {
-      this.fetchWhyChooseUs(newLang);
-    },
-  },
+  watch: { getLangue(newLang) { this.fetchWhyChooseUs(newLang); } },
   methods: {
     t(k) { return this.i18n[k] ?? k; },
 
+    // alt -> classes Font Awesome
+    iconClassFromAlt(alt) {
+      const def = "fa-solid fa-star";
+      if (!alt || typeof alt !== "string") return def;
+      const raw = alt.startsWith("icon:") ? alt.slice(5).trim() : alt.trim();
+      const parts = raw.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2 && /^fa-/.test(parts[0]) && /^fa-/.test(parts[1])) return `${parts[0]} ${parts[1]}`;
+      if (parts.length === 1 && /^fa-/.test(parts[0])) return `fa-solid ${parts[0]}`;
+      return def;
+    },
+
     async fetchWhyChooseUs(lang) {
-      // annule la requête précédente si existante
       if (this._aborter) { try { this._aborter.abort(); } catch {} }
       this._aborter = new AbortController();
 
       this.loading = true;
       this.errorMsg = "";
       try {
-        const url = `${API}/api/why-choose-us?langue=${encodeURIComponent(lang)}`;
-        const { data } = await http.get("why-choose-us", { signal: this._aborter.signal });
+        // IMPORTANT: on passe la langue pour récupérer le bon page_id
+        const { data } = await http.get("why-choose-us", {
+          params: { langue: lang || this.getLangue || "fr" },
+          signal: this._aborter.signal
+        });
 
-        // API: { title, list, images }
-        const title = data?.title || {};
-        const list = Array.isArray(data?.list) ? data.list : [];
+        const title  = data?.title  || {};
+        const list   = Array.isArray(data?.list) ? data.list : [];
         const images = Array.isArray(data?.images) ? data.images : [];
 
-        // index images by contenu_id
-        const imgByContenuId = images.reduce((acc, img) => {
-          if (img?.contenu_id != null) acc[img.contenu_id] = img;
+        // On lit UNIQUEMENT alt depuis ContenuImage (où on a stocké le token icon:…)
+        const altByContenuId = images.reduce((acc, img) => {
+          if (img?.contenu_id != null && img?.alt) acc[img.contenu_id] = img.alt;
           return acc;
         }, {});
 
-        // merge image_url/alt
-        const mergedList = list.map((item) => {
-          const img = imgByContenuId[item.id];
-          return {
-            ...item,
-            image_url: img?.image_url || item.image_url || null,
-            alt: img?.alt || item.alt || (item.titre ?? "Icône"),
-          };
-        });
+        const mergedList = list.map(item => ({
+          ...item,
+          alt: altByContenuId[item.id] || null, // pas de fallback vers le titre
+        }));
 
         this.whyChooseUsTitle = {
           id: title?.id ?? null,
@@ -225,10 +180,7 @@ export default {
       } catch (err) {
         if (err?.name === "CanceledError" || err?.message === "canceled") return;
         console.error("[WhyChooseUs] fetch error:", err);
-        this.errorMsg =
-          this.getLangue === "en"
-            ? "Unable to load this section."
-            : "Impossible de charger cette section.";
+        this.errorMsg = this.getLangue === "en" ? "Unable to load this section." : "Impossible de charger cette section.";
         this.whyChooseUsTitle = { titre: "", description: "" };
         this.whyChooseUsList = [];
       } finally {
@@ -236,30 +188,21 @@ export default {
       }
     },
 
-    // Admin
     editWhyChooseUs() {
       this.$emit("edit", {
         whyChooseUsTitle: this.whyChooseUsTitle,
         whyChooseUsList: this.whyChooseUsList,
       });
     },
-    addWhyChooseUs() {
-      this.$emit("add");
-    },
   },
-  mounted() {
-    this.fetchWhyChooseUs(this.getLangue || "fr");
-  },
-  beforeUnmount() {
-    if (this._aborter) { try { this._aborter.abort(); } catch {} }
-  },
+  mounted() { this.fetchWhyChooseUs(this.getLangue || "fr"); },
+  beforeUnmount() { if (this._aborter) { try { this._aborter.abort(); } catch {} } },
 };
 </script>
 
 <style scoped>
 .why-card:hover { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce){ .why-card:hover { transform: none; } }
-
 .why-card { animation: fadeUp .35s ease both; }
 .why-card:nth-child(1) { animation-delay: .02s; }
 .why-card:nth-child(2) { animation-delay: .06s; }
@@ -267,9 +210,5 @@ export default {
 .why-card:nth-child(4) { animation-delay: .14s; }
 .why-card:nth-child(5) { animation-delay: .18s; }
 .why-card:nth-child(6) { animation-delay: .22s; }
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 </style>
