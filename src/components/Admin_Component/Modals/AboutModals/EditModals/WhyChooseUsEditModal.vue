@@ -209,13 +209,13 @@
                   </div>
                 </div>
 
-                <!-- Icône (uniquement) -->
+                <!-- Icône (token icon_alt) -->
                 <div class="sm:col-span-2">
                   <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Icône</label>
                   <IconPicker
-                    v-model="reason.alt"
+                    v-model="reason.icon_alt"
                     label="Icône"
-                    help="Choisissez une icône Font Awesome (un token « icon:… » sera enregistré)."
+                    help="Choisissez une icône Font Awesome. Un token « icon:fa-solid fa-... » sera enregistré."
                   />
                 </div>
               </div>
@@ -302,7 +302,7 @@ export default {
             ...r,
             titre: r?.titre ?? '',
             description: r?.description ?? '',
-            alt: r?.alt ?? '', // token "icon:…"
+            icon_alt: r?.icon_alt ?? (typeof r?.alt === 'string' && r.alt.startsWith('icon:') ? r.alt : ''), // rétro-compat
           }))
         : [],
       searchQuery: '',
@@ -337,17 +337,21 @@ export default {
     },
     reasonsErrors() {
       return this.editableReasons.map(r => {
-        const errors = { titre: null, description: null }
+        const errors = { titre: null, description: null, icon_alt: null }
         const title = (r.titre || '').trim()
         const desc = (r.description || '')
         if (!title) errors.titre = 'Le titre est obligatoire.'
         if (desc.length > 300) errors.description = `Max 300 caractères (${desc.length}/300).`
+        // Optionnel: si l'icône est fournie, elle doit commencer par "icon:"
+        if (r.icon_alt && !/^icon:/i.test(String(r.icon_alt))) {
+          errors.icon_alt = 'Format icône invalide. Utilisez un token "icon:fa-solid fa-...".'
+        }
         return errors
       })
     },
     hasErrors() {
       if (this.sectionErrors.titre) return true
-      return this.reasonsErrors.some(e => e.titre || e.description)
+      return this.reasonsErrors.some(e => e.titre || e.description || e.icon_alt)
     },
     allExpanded() {
       const total = this.editableReasons.length
@@ -387,7 +391,7 @@ export default {
     // Touched
     markSectionTouched(field) { this.sectionTouched[field] = true },
     markReasonTouched(idx, field) {
-      if (!this.reasonsTouched[idx]) this.reasonsTouched[idx] = { titre: false, description: false }
+      if (!this.reasonsTouched[idx]) this.reasonsTouched[idx] = { titre: false, description: false, icon_alt: false }
       this.reasonsTouched[idx][field] = true
     },
     descCount(r) { return (r?.description || '').length },
@@ -395,10 +399,10 @@ export default {
 
     // CRUD list
     addReason() {
-      const blank = { titre: '', description: '', alt: '' }
+      const blank = { titre: '', description: '', icon_alt: '' }
       this.editableReasons.push(blank)
       this.expanded = this.editableReasons.map((_, i) => i === this.editableReasons.length - 1)
-      this.reasonsTouched.push({ titre: false, description: false })
+      this.reasonsTouched.push({ titre: false, description: false, icon_alt: false })
       this.$nextTick(() => this.focusFirstField(this.editableReasons.length - 1))
     },
     duplicateReason(idx) {
@@ -406,7 +410,7 @@ export default {
       const copy = { ...src, id: null, titre: `${src.titre || 'Raison'} (copie)` }
       this.editableReasons.splice(idx + 1, 0, copy)
       this.expanded = this.editableReasons.map((_, i) => (i === idx + 1 ? true : this.expanded[i] || false))
-      this.reasonsTouched.splice(idx + 1, 0, { titre: true, description: !!copy.description })
+      this.reasonsTouched.splice(idx + 1, 0, { titre: true, description: !!copy.description, icon_alt: !!copy.icon_alt })
       this.$nextTick(() => this.focusFirstField(idx + 1))
     },
     confirmDeletion(index, id) {
@@ -430,12 +434,8 @@ export default {
           return
         }
 
-        // delete image row (if any)
-        try {
-          const { data: imgs = [] } = await http.get('images', { params: { contenu_id: id } })
-          const current = Array.isArray(imgs) ? imgs[0] : null
-          if (current?.id) await http.delete(`images/${current.id}`)
-        } catch {}
+        // Nettoyer aussi la ligne ContenuImage via upsert "vide"
+        try { await http.put(`images/by-contenu/${id}`, { image_url: '', alt: '', icon_alt: '' }) } catch {}
 
         await http.delete(`why-choose-us/${id}`)
 
@@ -458,26 +458,19 @@ export default {
       return null
     },
 
-    // --- Persistance de l'icône via la table images (workaround sans changer l’API) ---
-    // Règle: on stocke le token dans image_url ET dans alt
-    async syncIconForContenu(contenuId, iconToken) {
+    // --- Upsert icon_alt dédié (via /images/by-contenu/:id) ---
+    async upsertIconAlt(contenuId, token) {
+      if (!Number.isFinite(contenuId) || contenuId <= 0) return
+      const icon = (token || '').trim()
       try {
-        const token = (iconToken || '').trim()
-        const { data: list = [] } = await http.get('images', { params: { contenu_id: contenuId } })
-        const first = Array.isArray(list) && list.length ? list[0] : null
-
-        if (!token) {
-          if (first?.id) await http.delete(`images/${first.id}`)
-          return
-        }
-
-        if (first?.id) {
-          await http.put(`images/${first.id}`, { image_url: token, alt: token })
+        if (!icon) {
+          // envoi vide -> le contrôleur supprime la ligne si aucun champ
+          await http.put(`images/by-contenu/${contenuId}`, { image_url: '', alt: '', icon_alt: '' })
         } else {
-          await http.post('images', { contenu_id: Number(contenuId), image_url: token, alt: token })
+          await http.put(`images/by-contenu/${contenuId}`, { icon_alt: icon })
         }
       } catch (e) {
-        console.warn('[WhyEditModal] syncIconForContenu failed:', e?.response?.data || e?.message || e)
+        console.warn('[WhyEditModal] upsertIconAlt failed:', e?.response?.data || e?.message || e)
       }
     },
 
@@ -553,11 +546,12 @@ export default {
           whyChooseUsList: listPayload,
         })
 
-        // 4) Sync des icônes (via table images)
-        const ops = this.editableReasons
-          .filter(r => this.resolveId(r))
-          .map(r => this.syncIconForContenu(this.resolveId(r), r.alt))
-        await Promise.all(ops)
+        // 4) Upsert icon_alt pour chaque raison
+        await Promise.all(
+          this.editableReasons
+            .filter(r => this.resolveId(r))
+            .map(r => this.upsertIconAlt(this.resolveId(r), r.icon_alt))
+        )
 
         this.toast.success('Section enregistrée.')
         this.isSaving = false
@@ -578,7 +572,7 @@ export default {
   },
   mounted() {
     this.expanded = this.editableReasons.map(() => false)
-    this.reasonsTouched = this.editableReasons.map(() => ({ titre: false, description: false }))
+    this.reasonsTouched = this.editableReasons.map(() => ({ titre: false, description: false, icon_alt: false }))
   },
 }
 </script>

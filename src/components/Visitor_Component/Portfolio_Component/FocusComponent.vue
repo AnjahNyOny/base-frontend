@@ -3,11 +3,8 @@
     <!-- Full-bleed background tied to this component’s height -->
     <div class="absolute inset-0 mx-[calc(50%-50vw)] -z-10"
       :class="tone === 'soft' ? 'bg-gray-50' : tone === 'muted' ? 'bg-ink-50' : 'bg-white'">
-      <!-- motif premium discret -->
       <div class="absolute inset-0 opacity-[0.045] [mask-image:radial-gradient(black,transparent_70%)]">
-        <div
-          class="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(0,0,0,0.7)_1px,transparent_1px)] [background-size:24px_24px]">
-        </div>
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(0,0,0,0.7)_1px,transparent_1px)] [background-size:24px_24px]"></div>
       </div>
     </div>
 
@@ -23,8 +20,7 @@
 
       <!-- Header -->
       <header class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-        <h2
-          class="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-brand-700 via-indigo-700 to-brand-600 bg-clip-text text-transparent">
+        <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-brand-700 via-indigo-700 to-brand-600 bg-clip-text text-transparent">
           {{ focusTitle?.titre || (getLangue === 'en' ? 'Focus on SAP Technologies' : 'Technologies SAP au cœur') }}
         </h2>
         <p v-if="focusTitle?.description" class="mt-4 text-ink-600 text-lg sm:text-xl leading-relaxed">
@@ -48,22 +44,18 @@
         <li v-for="(tech, i) in focusList" :key="tech.id || i"
           class="group relative rounded-2xl p-[1px] transition-all duration-300 will-change-transform">
           <!-- gradient ring -->
-          <div
-            class="absolute inset-0 rounded-2xl bg-gradient-to-br from-brand-500/25 via-transparent to-indigo-500/25 opacity-60 group-hover:opacity-100 blur-[2px] transition">
-          </div>
+          <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-brand-500/25 via-transparent to-indigo-500/25 opacity-60 group-hover:opacity-100 blur-[2px] transition"></div>
 
           <!-- card -->
           <div class="relative rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/70 shadow-[0_12px_40px_-20px_rgba(30,64,175,.25)]
                    group-hover:shadow-[0_18px_60px_-20px_rgba(30,64,175,.35)] transition-all duration-300
                    focus-within:ring-2 focus-within:ring-brand-500/30 focus-within:border-brand-200">
             <div class="p-5 sm:p-6 flex items-start gap-4">
-              <!-- icon (only from admin-provided token) -->
+              <!-- Icône: priorité à icon_alt ; rétro-compat alt token ; sinon défaut -->
               <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
-                       bg-gradient-to-br from-brand-50 to-indigo-50 text-brand-700 ring-1 ring-brand-100
-                       transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
-                <i
-                  :class="(isIconToken(tech.image_url) ? iconFromToken(tech.image_url) : defaultIcon) + ' text-[18px]'"
-                />
+                           bg-gradient-to-br from-brand-50 to-indigo-50 text-brand-700 ring-1 ring-brand-100
+                           transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
+                <i :class="(iconClassFor(tech) || defaultIcon) + ' text-[18px]'" />
               </span>
 
               <!-- content -->
@@ -77,10 +69,7 @@
               </div>
             </div>
 
-            <!-- hover aura -->
-            <div
-              class="pointer-events-none absolute -inset-px rounded-2xl bg-gradient-to-br from-brand-500/0 via-brand-500/0 to-brand-500/0 group-hover:from-brand-500/10 group-hover:to-brand-500/10 transition">
-            </div>
+            <div class="pointer-events-none absolute -inset-px rounded-2xl bg-gradient-to-br from-brand-500/0 via-brand-500/0 to-brand-500/0 group-hover:from-brand-500/10 group-hover:to-brand-500/10 transition"></div>
           </div>
         </li>
       </ul>
@@ -114,9 +103,8 @@ export default {
       focusTitle: null,
       focusList: [],
       _pageId: null,
-
-      // Icône générique si aucun token "icon:..."
-      defaultIcon: "fas fa-cogs",
+      // Icône générique si aucun token
+      defaultIcon: "fa-solid fa-cogs",
     };
   },
   computed: {
@@ -145,6 +133,7 @@ export default {
 
         const { data } = await http.get("focus", { params: { page_id: this._pageId } });
         this.focusTitle = data?.focusTitle || {};
+        // focusList doit inclure icon_alt grâce au service patché
         this.focusList = Array.isArray(data?.focusList) ? data.focusList : [];
       } catch (e) {
         console.error("[FocusComponent] fetch error:", e?.message || e);
@@ -156,18 +145,29 @@ export default {
       }
     },
 
-    /** Affichage: masque les suffixes “(copie)” éventuels sans toucher aux données */
+    /** Affichage: masque “(copie)” éventuel sans modifier les données */
     displayTitle(raw = "") {
       return String(raw || "").replace(/\s*\(copie\)\s*$/i, "").trim();
     },
 
-    /** Détecte un token d’icône (ex: "icon:fa-solid fa-microchip") */
-    isIconToken(v) {
-      return typeof v === "string" && /^icon:(.+)$/i.test(v.trim());
+    /** Retourne une classe Font Awesome à partir d’un token icon:… */
+    classFromToken(token) {
+      if (!token || typeof token !== "string") return null;
+      const raw = token.startsWith("icon:") ? token.slice(5).trim() : token.trim();
+      const parts = raw.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2 && /^fa-/.test(parts[0]) && /^fa-/.test(parts[1])) return `${parts[0]} ${parts[1]}`;
+      if (parts.length === 1 && /^fa-/.test(parts[0])) return `fa-solid ${parts[0]}`;
+      return null;
     },
-    /** Extrait la classe Font Awesome à partir du token */
-    iconFromToken(v) {
-      return String(v || "").replace(/^icon:/i, "").trim() || this.defaultIcon;
+
+    /** Priorité: icon_alt → (rétro) alt si c’est un token → sinon null */
+    iconClassFor(tech = {}) {
+      const fromIconAlt = this.classFromToken(tech.icon_alt);
+      if (fromIconAlt) return fromIconAlt;
+      // rétro-compat si autrefois alt stockait le token
+      const fromAlt = this.classFromToken(tech.alt);
+      if (fromAlt) return fromAlt;
+      return null;
     },
 
     // Admin

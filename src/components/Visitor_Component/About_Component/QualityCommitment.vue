@@ -28,7 +28,7 @@
           <span
             class="relative z-10 flex h-full w-full items-center justify-center rounded-full bg-blue-600 text-white shadow ring-2 ring-white"
             aria-hidden="true">
-            <i class="fas fa-shield-alt text-xl"></i>
+            <i :class="iconClassFromAlt(qualityCommitmentTitle?.icon_alt) || 'fa-solid fa-shield-heart'" class="text-xl"></i>
           </span>
         </div>
 
@@ -46,127 +46,91 @@
         <p class="text-base sm:text-lg lg:text-xl leading-relaxed text-gray-700">
           {{ descriptionText }}
         </p>
-        <span
-          class="pointer-events-none mt-6 block h-[3px] w-0 rounded-full bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 mx-auto transition-[width] duration-500 group-hover:w-24"></span>
       </article>
     </div>
   </section>
 </template>
 
 <script>
-import axios from "axios";
 import { mapGetters } from "vuex";
 import { fetchPageIdByCode } from "@/utils/pageUtils";
 import http from "@/api/http";
 
-const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
+const ICON_TOKEN_RE = /^icon:\s*fa-(solid|regular|brands)\s+fa-[\w-]+$/i;
 
 export default {
   name: "QualityCommitment",
   props: {
     isEditMode: { type: Boolean, default: false },
     tone: { type: String, default: "default" },
-    // Option B (comme les autres composants)
     pageId: { type: [Number, String], default: null },
-    pageCode: { type: String, default: "home" }, // override si nécessaire
+    pageCode: { type: String, default: "home" },
   },
   data() {
     return {
-      qualityCommitmentTitle: {}, // { id, titre, description }
+      qualityCommitmentTitle: {}, // { id, titre, description, icon_alt? }
       visible: false,
     };
   },
   computed: {
     ...mapGetters(["getLangue"]),
     titleText() {
-      return (
-        this.qualityCommitmentTitle?.titre ||
-        (this.getLangue === "en"
-          ? "Quality & Security Commitment"
-          : "Engagement qualité et sécurité")
-      );
+      return this.qualityCommitmentTitle?.titre ||
+        (this.getLangue === "en" ? "Quality & Security Commitment" : "Engagement qualité et sécurité");
     },
     descriptionText() {
-      return (
-        this.qualityCommitmentTitle?.description ||
+      return this.qualityCommitmentTitle?.description ||
         (this.getLangue === "en"
           ? "We are committed to delivering reliable, secure solutions aligned with best practices. Our priority is to ensure data security and outstanding delivery quality."
-          : "Nous nous engageons à fournir des solutions fiables, sécurisées et conformes aux meilleures pratiques. Notre priorité est de garantir la sécurité de vos données et la qualité de nos prestations.")
-      );
+          : "Nous nous engageons à fournir des solutions fiables, sécurisées et conformes aux meilleures pratiques. Notre priorité est de garantir la sécurité de vos données et la qualité de nos prestations.");
     },
   },
-  watch: {
-    getLangue(newLang) {
-      this.loadData(newLang);
-    },
-  },
+  watch: { getLangue(newLang) { this.loadData(newLang); } },
   methods: {
+    iconClassFromAlt(alt) {
+      if (!alt || typeof alt !== "string") return "";
+      const raw = alt.startsWith("icon:") ? alt.slice(5).trim() : alt.trim();
+      if (!ICON_TOKEN_RE.test("icon:" + raw)) return "";
+      const parts = raw.split(/\s+/);
+      if (parts.length >= 2) return `${parts[0]} ${parts[1]}`;
+      if (parts.length === 1) return `fa-solid ${parts[0]}`;
+      return "";
+    },
     async resolvePageId(lang) {
-      // 1) priorité prop
       const direct = Number(this.pageId);
       if (Number.isFinite(direct) && direct > 0) return direct;
-      // 2) fallback util (pageCode + langue)
       const resolved = await fetchPageIdByCode(this.pageCode || "home", lang || "fr");
       const n = Number(resolved?.page_id ?? resolved?.id ?? resolved);
       return Number.isFinite(n) && n > 0 ? n : null;
     },
-
     async loadData(lang) {
       try {
         const pageId = await this.resolvePageId(lang);
-        if (!pageId) {
-          this.qualityCommitmentTitle = {};
-          return;
-        }
-
-        // Endpoint agrégé (option B)
-        const { data } = await http.get("quality-commitment", {
-          params: { page_id: pageId },
-        });
-
-        // API renvoie { title, list, images }, ici on n’utilise que le title
-        const title = data?.title || null;
-        this.qualityCommitmentTitle = title
-          ? {
-            id: title.id,
-            titre: title.titre || "",
-            description: title.description || "",
-          }
-          : {};
+        if (!pageId) { this.qualityCommitmentTitle = {}; return; }
+        const { data } = await http.get("quality-commitment", { params: { page_id: pageId } });
+        // API patchée renvoie { title: { ..., icon_alt }, list }
+        this.qualityCommitmentTitle = data?.title || {};
       } catch (e) {
         console.error("[QualityCommitment] loadData error:", e);
         this.qualityCommitmentTitle = {};
       }
     },
-
     editQualityCommitment() {
       this.$emit("edit", { qualityCommitmentTitle: this.qualityCommitmentTitle });
     },
-
     observeVisibility() {
       const el = this.$refs.sectionRef;
       if (!el) return;
-      const io = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            this.visible = true;
-            io.disconnect();
-          }
-        },
-        { threshold: 0.1 }
-      );
+      const io = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) { this.visible = true; io.disconnect(); }
+      }, { threshold: 0.1 });
       io.observe(el);
     },
   },
-  mounted() {
-    this.loadData(this.getLangue);
-    this.observeVisibility();
-  },
+  mounted() { this.loadData(this.getLangue); this.observeVisibility(); },
 };
 </script>
 
 <style scoped>
-.shadow-soft {
-  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
-}
+.shadow-soft { box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08); }
 </style>

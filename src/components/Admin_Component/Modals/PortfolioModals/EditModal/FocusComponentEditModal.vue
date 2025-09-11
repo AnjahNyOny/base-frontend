@@ -208,22 +208,19 @@
                   </div>
                 </div>
 
-                <!-- Icône (via IconPicker) -->
+                <!-- Icône (via IconPicker → item.icon_alt) -->
                 <div class="sm:col-span-1">
-                  <!-- <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
-                    Icône
-                  </label> -->
                   <IconPicker
-                    v-model="item.image_url"
-                    @blur="markItemTouched(idx, 'image_url')"
-                    :error="itemsTouched[idx]?.image_url && itemsErrors[idx]?.image_url"
-
+                    v-model="item.icon_alt"
+                    @blur="markItemTouched(idx, 'icon_alt')"
+                    :error="itemsTouched[idx]?.icon_alt && itemsErrors[idx]?.icon_alt"
                   />
-                  <p v-if="itemsTouched[idx]?.image_url && itemsErrors[idx]?.image_url" class="mt-1 text-xs text-red-600">
-                    {{ itemsErrors[idx].image_url }}
+                  <p v-if="itemsTouched[idx]?.icon_alt && itemsErrors[idx]?.icon_alt" class="mt-1 text-xs text-red-600">
+                    {{ itemsErrors[idx].icon_alt }}
                   </p>
                 </div>
 
+                <!-- Alt text (utile si un jour on remet des images) -->
                 <div class="sm:col-span-1">
                   <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Texte alternatif (alt)</label>
                   <input
@@ -235,7 +232,7 @@
                       'w-full rounded-lg border px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300',
                       itemsTouched[idx]?.alt && itemsErrors[idx]?.alt ? 'border-red-300 focus:ring-red-300' : 'border-gray-300'
                     ]"
-                    placeholder="Utilisé avec des images. Optionnel pour une icône."
+                    placeholder="Pour une image (optionnel si icône)."
                   />
                   <p v-if="itemsTouched[idx]?.alt && itemsErrors[idx]?.alt" class="mt-1 text-xs text-red-600">
                     {{ itemsErrors[idx].alt }}
@@ -306,7 +303,7 @@ export default {
   components: { ConfirmationModal, IconPicker },
   emits: ["close", "saved", "content-deleted"],
   props: {
-    data: { type: Object, required: true }, // { focusTitle, focusList }
+    data: { type: Object, required: true }, // { focusTitle, focusList (avec icon_alt) }
     pageId: { type: [Number, String], required: true },
   },
   data() {
@@ -314,7 +311,12 @@ export default {
       toast: null,
 
       editableFocusTitle: this.deepClone(this.data?.focusTitle) || {},
-      editableFocusList: this.withLocalKeys(this.deepClone(this.data?.focusList) || []),
+      editableFocusList: this.withLocalKeys(
+        (this.deepClone(this.data?.focusList) || []).map(it => ({
+          ...it,
+          icon_alt: it?.icon_alt || "", // ← clé pilotée par IconPicker
+        }))
+      ),
 
       // UI state
       searchQuery: "",
@@ -336,8 +338,8 @@ export default {
       // refs
       titleRefs: {},
       descRefs: {},
-      urlRefs: {},
       altRefs: {},
+      iconRefs: {},
 
       _localIds: 0,
       _onKeydown: null,
@@ -358,21 +360,20 @@ export default {
     },
     itemsErrors() {
       return (this.editableFocusList || []).map((s) => {
-        const errors = { titre: null, image_url: null, description: null, alt: null };
+        const errors = { titre: null, description: null, icon_alt: null, alt: null };
         const title = (s?.titre || "").replace(/\s+/g, " ").trim();
         const desc = s?.description || "";
-        const iconToken = (s?.image_url || "").trim();
-        const alt = (s?.alt || "").trim();
+        const iconToken = (s?.icon_alt || "").trim();
 
         if (!title) errors.titre = "Le titre est obligatoire.";
         if (desc.length > 300) errors.description = `Max 300 caractères (${desc.length}/300).`;
 
-        // Icône facultative : si fournie, doit respecter le token icon:fa-*
+        // Icône facultative : si fournie, valider le token icon:
         if (iconToken && !ICON_TOKEN_RE.test(iconToken)) {
-          errors.image_url = "Icône invalide. Utilisez un token du type « icon:fa-solid fa-microchip ».";
+          errors.icon_alt = "Icône invalide. Utilisez un token « icon:fa-solid fa-microchip ».";
         }
 
-        // alt non requis pour une icône (utile seulement pour une vraie image — que l’on n’utilise plus ici)
+        // alt non requis (utile si on remet des images)
         errors.alt = null;
 
         return errors;
@@ -380,7 +381,7 @@ export default {
     },
     hasErrors() {
       if (this.sectionErrors.titre) return true;
-      return this.itemsErrors.some((e) => e.titre || e.image_url || e.description || e.alt);
+      return this.itemsErrors.some((e) => e.titre || e.description || e.icon_alt || e.alt);
     },
     allExpanded() {
       const total = this.editableFocusList.length;
@@ -401,21 +402,22 @@ export default {
     },
   },
   watch: {
-    data: {
-      deep: false,
-      immediate: false,
-      handler(val, oldVal) {
-        if (!val || val === oldVal) return;
-        this.editableFocusTitle = this.deepClone(val.focusTitle) || {};
-        this.editableFocusList = this.withLocalKeys(this.deepClone(val.focusList) || []);
-        this.expanded = this.editableFocusList.map(() => false);
-        this.itemsTouched = this.editableFocusList.map(() => ({
-          titre: false, description: false, image_url: false, alt: false,
-        }));
-        this.$nextTick(() => {
-          try { this._initialHash = JSON.stringify({ t: this.editableFocusTitle, s: this.editableFocusList }); } catch {}
-        });
-      },
+    data(val, oldVal) {
+      if (!val || val === oldVal) return;
+      this.editableFocusTitle = this.deepClone(val.focusTitle) || {};
+      this.editableFocusList = this.withLocalKeys(
+        (this.deepClone(val.focusList) || []).map(it => ({
+          ...it,
+          icon_alt: it?.icon_alt || "",
+        }))
+      );
+      this.expanded = this.editableFocusList.map(() => false);
+      this.itemsTouched = this.editableFocusList.map(() => ({
+        titre: false, description: false, icon_alt: false, alt: false,
+      }));
+      this.$nextTick(() => {
+        try { this._initialHash = JSON.stringify({ t: this.editableFocusTitle, s: this.editableFocusList }); } catch {}
+      });
     },
   },
   methods: {
@@ -436,10 +438,10 @@ export default {
     // refs / focus
     setTitleRef(i, el) { if (el) this.titleRefs[i] = el; },
     setDescRef(i, el) { if (el) this.descRefs[i] = el; },
-    setUrlRef(i, el)  { if (el) this.urlRefs[i]  = el; },
     setAltRef(i, el)  { if (el) this.altRefs[i]  = el; },
+    setIconRef(i, el) { if (el) this.iconRefs[i] = el; },
     focusFirstField(i) {
-      const el = this.titleRefs[i] || this.descRefs[i] || this.urlRefs[i] || this.altRefs[i];
+      const el = this.titleRefs[i] || this.descRefs[i] || this.iconRefs[i] || this.altRefs[i];
       if (el?.focus) el.focus();
     },
     focusFirstErrorField() {
@@ -451,7 +453,7 @@ export default {
         const e = this.itemsErrors[i] || {};
         if (e.titre && this.titleRefs[i]) { this.titleRefs[i].focus(); return; }
         if (e.description && this.descRefs[i]) { this.descRefs[i].focus(); return; }
-        if (e.image_url && this.urlRefs[i]) { this.urlRefs[i].focus(); return; }
+        if (e.icon_alt && this.iconRefs[i]) { this.iconRefs[i].focus(); return; }
         if (e.alt && this.altRefs[i]) { this.altRefs[i].focus(); return; }
       }
     },
@@ -460,7 +462,7 @@ export default {
     markSectionTouched(field) { this.sectionTouched[field] = true; },
     markItemTouched(idx, field) {
       if (!this.itemsTouched[idx]) {
-        this.itemsTouched[idx] = { titre: false, description: false, image_url: false, alt: false };
+        this.itemsTouched[idx] = { titre: false, description: false, icon_alt: false, alt: false };
       }
       this.itemsTouched[idx][field] = true;
     },
@@ -481,10 +483,10 @@ export default {
       this.expanded = this.editableFocusList.map(() => shouldOpen);
     },
     addFocusItem() {
-      const blank = { __key: this._nextLocalKey(), titre: "", description: "", image_url: "", alt: "" };
+      const blank = { __key: this._nextLocalKey(), titre: "", description: "", icon_alt: "", alt: "" };
       this.editableFocusList.push(blank);
       this.expanded = this.editableFocusList.map((_, i) => i === this.editableFocusList.length - 1);
-      this.itemsTouched.push({ titre: false, description: false, image_url: false, alt: false });
+      this.itemsTouched.push({ titre: false, description: false, icon_alt: false, alt: false });
       this.$nextTick(() => this.focusFirstField(this.editableFocusList.length - 1));
     },
     duplicateItem(idx) {
@@ -493,7 +495,7 @@ export default {
       this.editableFocusList.splice(idx + 1, 0, copy);
       this.expanded = this.editableFocusList.map((_, i) => (i === idx + 1 ? true : this.expanded[i] || false));
       this.itemsTouched.splice(idx + 1, 0, {
-        titre: true, description: !!copy.description, image_url: !!copy.image_url, alt: !!copy.alt,
+        titre: true, description: !!copy.description, icon_alt: !!copy.icon_alt, alt: !!copy.alt,
       });
       this.$nextTick(() => this.focusFirstField(idx + 1));
     },
@@ -541,36 +543,38 @@ export default {
       return null;
     },
 
-    // upsert “icône” dans la table images (on stocke le token dans image_url)
-    async upsertImageForContenu(contenuId, image_url, alt) {
-      const url = (image_url || "").trim();
-      const altTxt = (alt || "").trim();
-      if (!contenuId) return;
+    // ⬆️ Upsert icône dédiée (images.icon_alt)
+    async upsertIconForContenu(contenuId, iconToken) {
+      if (!Number.isFinite(contenuId) || contenuId <= 0) return;
+      const token = (iconToken || "").trim();
 
       try {
-        if (!url) {
-          // suppression si pas de valeur
+        if (!token) {
+          // pas d'icône → supprimer l'entrée image liée (si existante)
           const { data: imgs = [] } = await http.get("images", { params: { contenu_id: contenuId } });
-          const current = Array.isArray(imgs) ? imgs[0] : null;
-          if (current?.id) await http.delete(`images/${current.id}`);
+          const first = Array.isArray(imgs) ? imgs[0] : null;
+          if (first?.id) await http.delete(`images/${first.id}`);
           return;
         }
+
+        // priorité à l'endpoint upsert by-contenu
         await http.put(`images/by-contenu/${contenuId}`, {
-          contenu_id: Number(contenuId),
-          image_url: url, // ← token icon:fa-*
-          alt: altTxt || null,
+          icon_alt: token,  // 🎯 stocké dans la colonne dédiée
+          image_url: "",    // (pas d'image)
+          alt: "",          // (alt inutile si icône)
         });
       } catch (e1) {
+        // fallback CRUD simple si by-contenu indisponible
         try {
-          const { data: list } = await http.get("images", { params: { contenu_id: contenuId } });
+          const { data: list = [] } = await http.get("images", { params: { contenu_id: contenuId } });
           const first = Array.isArray(list) && list.length ? list[0] : null;
           if (first?.id) {
-            await http.put(`images/${first.id}`, { image_url: url, alt: altTxt || null });
+            await http.put(`images/${first.id}`, { icon_alt: token, image_url: "", alt: "" });
           } else {
-            await http.post("images", { contenu_id: Number(contenuId), image_url: url, alt: altTxt || null });
+            await http.post("images", { contenu_id: Number(contenuId), icon_alt: token, image_url: "", alt: "" });
           }
         } catch (e2) {
-          console.warn("[FocusEditModal] upsertImageForContenu failed:", e2?.response?.data || e2);
+          console.warn("[FocusEditModal] upsertIconForContenu failed:", e2?.response?.data || e2);
         }
       }
     },
@@ -604,7 +608,7 @@ export default {
           return;
         }
 
-        // 1) CREATE (sans id)
+        // 1) CREATE (items sans id)
         const createdIds = [];
         for (const s of this.editableFocusList) {
           const sid = this.resolveId(s);
@@ -619,13 +623,14 @@ export default {
             if (newId) {
               s.id = newId;
               createdIds.push(newId);
-              // icône optionnelle
-              if ((s.image_url && s.image_url.trim())) {
+              // si une icône a été choisie dès la création, on la persiste
+              if ((s.icon_alt && s.icon_alt.trim())) {
                 try {
                   await http.post("images", {
                     contenu_id: newId,
-                    image_url: s.image_url?.trim() || "",
-                    alt: s.alt?.trim() || "",
+                    icon_alt: s.icon_alt?.trim(),
+                    image_url: "",
+                    alt: "",
                   });
                 } catch {}
               }
@@ -660,11 +665,11 @@ export default {
           page_id: pageIdNum,
         });
 
-        // 3) Sync icônes (stockées dans table images.image_url)
+        // 3) Sync icônes (→ ContenuImage.icon_alt)
         for (const s of this.editableFocusList) {
           const cid = this.resolveId(s);
           if (!cid) continue;
-          await this.upsertImageForContenu(cid, s.image_url, s.alt);
+          await this.upsertIconForContenu(cid, s.icon_alt);
         }
 
         const createdMsg = createdIds.length ? `${createdIds.length} créé(s)` : "";
@@ -699,7 +704,7 @@ export default {
   mounted() {
     this.expanded = this.editableFocusList.map(() => false);
     this.itemsTouched = this.editableFocusList.map(() => ({
-      titre: false, description: false, image_url: false, alt: false,
+      titre: false, description: false, icon_alt: false, alt: false,
     }));
 
     try {

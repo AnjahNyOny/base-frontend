@@ -69,18 +69,17 @@
                  transition-all duration-300 outline-none overflow-hidden"
           tabindex="0"
         >
-          <!-- barre dégradée -->
           <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-brand-500 via-brand-500 to-brand-600"></div>
 
           <article class="p-6 sm:p-7 text-center" :aria-labelledby="'wcu-ttl-'+(reason.id || index)">
-            <!-- Icône uniquement -->
+            <!-- Icône -->
             <div class="relative mx-auto">
               <div
                 class="mx-auto mb-4 grid place-items-center h-14 w-14 rounded-2xl
                        bg-gradient-to-br from-brand-50 to-indigo-50 text-brand-700 ring-1 ring-brand-100"
                 aria-hidden="true"
               >
-                <i :class="iconClassFromAlt(reason.alt)" class="text-[18px]"></i>
+                <i :class="iconClassFromReason(reason)" class="text-[18px]"></i>
               </div>
               <span
                 class="pointer-events-none absolute inset-0 -z-10 blur-2xl opacity-25 bg-gradient-to-br from-brand-500/30 to-brand-600/30 translate-y-2"
@@ -132,15 +131,20 @@ export default {
   methods: {
     t(k) { return this.i18n[k] ?? k; },
 
-    // alt -> classes Font Awesome
-    iconClassFromAlt(alt) {
-      const def = "fa-solid fa-star";
-      if (!alt || typeof alt !== "string") return def;
-      const raw = alt.startsWith("icon:") ? alt.slice(5).trim() : alt.trim();
+    // token -> classes Font Awesome
+    iconClassFromToken(token) {
+      const fallback = "fa-solid fa-star";
+      if (!token || typeof token !== "string") return fallback;
+      const raw = token.startsWith("icon:") ? token.slice(5).trim() : token.trim();
       const parts = raw.split(/\s+/).filter(Boolean);
       if (parts.length >= 2 && /^fa-/.test(parts[0]) && /^fa-/.test(parts[1])) return `${parts[0]} ${parts[1]}`;
       if (parts.length === 1 && /^fa-/.test(parts[0])) return `fa-solid ${parts[0]}`;
-      return def;
+      return fallback;
+    },
+    iconClassFromReason(reason = {}) {
+      // Priorité icon_alt ; fallback legacy alt si c'est déjà un token
+      const token = reason.icon_alt || (typeof reason.alt === "string" && reason.alt.startsWith("icon:") ? reason.alt : "");
+      return this.iconClassFromToken(token);
     },
 
     async fetchWhyChooseUs(lang) {
@@ -150,7 +154,6 @@ export default {
       this.loading = true;
       this.errorMsg = "";
       try {
-        // IMPORTANT: on passe la langue pour récupérer le bon page_id
         const { data } = await http.get("why-choose-us", {
           params: { langue: lang || this.getLangue || "fr" },
           signal: this._aborter.signal
@@ -160,15 +163,17 @@ export default {
         const list   = Array.isArray(data?.list) ? data.list : [];
         const images = Array.isArray(data?.images) ? data.images : [];
 
-        // On lit UNIQUEMENT alt depuis ContenuImage (où on a stocké le token icon:…)
-        const altByContenuId = images.reduce((acc, img) => {
-          if (img?.contenu_id != null && img?.alt) acc[img.contenu_id] = img.alt;
+        // Associer icon_alt (prioritaire) / alt-token legacy aux items
+        const iconByContenuId = images.reduce((acc, img) => {
+          if (img?.contenu_id == null) return acc;
+          if (img.icon_alt) acc[img.contenu_id] = img.icon_alt;
+          else if (typeof img.alt === "string" && img.alt.startsWith("icon:")) acc[img.contenu_id] = img.alt;
           return acc;
         }, {});
 
         const mergedList = list.map(item => ({
           ...item,
-          alt: altByContenuId[item.id] || null, // pas de fallback vers le titre
+          icon_alt: item.icon_alt || iconByContenuId[item.id] || null,
         }));
 
         this.whyChooseUsTitle = {

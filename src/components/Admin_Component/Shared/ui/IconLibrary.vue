@@ -2,18 +2,12 @@
   <teleport :to="teleportTarget">
     <div v-if="show" class="fixed inset-0 z-[1000]">
       <!-- Backdrop -->
-      <div
-        class="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
-        @click="close"
-      />
+      <div class="absolute inset-0 bg-black/50 backdrop-blur-[2px]" @click="close" />
       <!-- Panel -->
-      <div
-        class="absolute inset-0 grid place-items-center p-4"
-        @keydown.stop
-      >
+      <div class="absolute inset-0 grid place-items-center p-4" @keydown.stop>
         <div
           ref="panel"
-          class="relative w-[min(1000px,92vw)] max-h-[86vh] overflow-hidden rounded-3xl bg-white shadow-[0_24px_80px_-22px_rgba(2,6,23,.4)] ring-1 ring-ink-200"
+          class="relative w-[min(1000px,92vw)] max-h-[86vh] overflow-hidden rounded-3xl bg-white shadow-[0_24px_80px_-22px_rgba(2,6,23,.4)] ring-1 ring-ink-200 flex flex-col"
           role="dialog"
           aria-modal="true"
           aria-labelledby="iconlib-title"
@@ -32,132 +26,136 @@
                 <h2 id="iconlib-title" class="text-lg sm:text-xl font-extrabold text-ink-900">
                   Bibliothèque d’icônes
                 </h2>
-                <p class="text-sm text-ink-500">
-                  Recherchez et sélectionnez une icône Font Awesome.
-                </p>
+                <p class="text-sm text-ink-500">Recherchez et sélectionnez une icône Font Awesome.</p>
               </div>
 
               <button
                 @click="close"
-                class="ml-auto inline-flex items-center justify-center h-9 w-9 rounded-full
-                       bg-white text-ink-500 ring-1 ring-ink-200/70 hover:text-brand-600 hover:ring-brand-300
-                       shadow-sm transition"
+                class="ml-auto inline-flex items-center justify-center h-9 w-9 rounded-full bg-white text-ink-500 ring-1 ring-ink-200/70 hover:text-brand-600 hover:ring-brand-300 shadow-sm transition"
                 aria-label="Fermer"
               >
                 <i class="fa-solid fa-xmark"></i>
               </button>
             </div>
 
-            <!-- Search + filters -->
-            <div class="mt-4 flex flex-col sm:flex-row gap-3 sm:items-center">
-              <div class="relative flex-1">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"></i>
-                <input
-                  ref="search"
-                  v-model.trim="query"
-                  type="text"
-                  autocomplete="off"
-                  placeholder="Rechercher (ex : microchip, cloud, shield, aws…) — Entrée pour sélectionner"
-                  class="w-full rounded-2xl border border-ink-200 ring-1 ring-ink-100 bg-white pl-9 pr-3 py-2.5
-                         shadow-[inset_0_1px_0_rgba(255,255,255,.6)]
-                         focus:border-brand-300 focus:ring-2 focus:ring-brand-300"
-                  @keydown.down.prevent="moveFocus(1)"
-                  @keydown.up.prevent="moveFocus(-1)"
-                  @keydown.enter.prevent="pickFocused()"
-                />
-              </div>
+            <!-- Search -->
+            <div class="mt-4 relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"></i>
+              <input
+                ref="search"
+                v-model.trim="query"
+                type="text"
+                autocomplete="off"
+                placeholder="Rechercher (ex : microchip, cloud, shield, aws…) — Entrée pour sélectionner"
+                class="w-full rounded-2xl border border-ink-200 ring-1 ring-ink-100 bg-white pl-9 pr-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,.6)] focus:border-brand-300 focus:ring-2 focus:ring-brand-300"
+                @keydown.down.prevent="moveFocus(1)"
+                @keydown.up.prevent="moveFocus(-1)"
+                @keydown.enter.prevent="pickFocused()"
+              />
+            </div>
+          </div>
 
-              <div class="flex items-center gap-2">
+          <!-- Body with sidebar -->
+          <div class="flex-1 px-6 sm:px-7 pb-6 overflow-hidden">
+            <div class="mb-2 text-[12px] text-ink-500">
+              {{ filtered.length }} icône{{ filtered.length>1?'s':'' }}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-[240px,1fr] gap-4 h-full">
+              <!-- Sidebar catégories + styles -->
+              <aside class="rounded-xl border border-ink-200 p-3 h-max md:h-full overflow-auto">
+                <p class="text-[12px] font-semibold text-ink-500 mb-2">Catégories</p>
+                <div class="flex md:flex-col flex-wrap md:flex-nowrap gap-2">
+                  <button type="button" :class="tabClass(activeCategory === 'all')" @click="activeCategory = 'all'; focusedIndex = 0">
+                    <i class="fa-solid fa-layer-group mr-2"></i> Toutes
+                  </button>
+                  <button
+                    v-for="cat in categories"
+                    :key="cat.key"
+                    type="button"
+                    :class="tabClass(activeCategory === cat.key)"
+                    @click="activeCategory = cat.key; focusedIndex = 0"
+                  >
+                    <i :class="cat.icon + ' mr-2'"></i>{{ cat.label }}
+                  </button>
+                </div>
+
+                <div class="my-3 h-px bg-ink-200"></div>
+
+                <p class="text-[12px] font-semibold text-ink-500 mb-2">Styles</p>
+                <div class="flex md:flex-col flex-wrap gap-2">
+                  <button type="button" :class="chipClass(activeSets.solid)" @click="toggleSet('solid')">
+                    <i class="fa-solid fa-shapes mr-2"></i> Solid
+                  </button>
+                  <button type="button" :class="chipClass(activeSets.regular)" @click="toggleSet('regular')">
+                    <i class="fa-regular fa-square mr-2"></i> Regular
+                  </button>
+                  <button type="button" :class="chipClass(activeSets.brands)" @click="toggleSet('brands')">
+                    <i class="fa-brands fa-font-awesome mr-2"></i> Brands
+                  </button>
+                  <button
+                    v-if="anySetOff"
+                    type="button"
+                    class="inline-flex items-center h-8 px-3 rounded-full text-ink-500 hover:text-ink-700 hover:bg-ink-50"
+                    @click="resetSets"
+                    title="Réinitialiser les styles"
+                  >
+                    <i class="fa-solid fa-rotate"></i>
+                  </button>
+                </div>
+              </aside>
+
+<!-- Grid (replace your current grid div with this one) -->
+<div
+  ref="grid"
+  class="grid gap-2.5 sm:gap-3
+         grid-cols-[repeat(auto-fit,minmax(220px,1fr))]
+         auto-rows-max content-start items-stretch
+         max-h-[56vh] overflow-auto pr-1"
+  @keydown.left.prevent="moveFocus(-1)"
+  @keydown.right.prevent="moveFocus(1)"
+  @keydown.down.prevent="moveFocus(gridCols)"
+  @keydown.up.prevent="moveFocus(-gridCols)"
+  @keydown.enter.prevent="pickFocused()"
+>
+
+
                 <button
+                  v-for="(ico, i) in filtered"
+                  :key="ico.style + '-' + ico.name"
+                  :ref="el => cellRefs[i] = el"
                   type="button"
-                  :class="chipClass(activeSets.solid)"
-                  @click="toggleSet('solid')"
+                  class="group relative flex items-center gap-3 rounded-xl border border-ink-200 bg-white px-3 py-2.5 hover:border-brand-300 hover:ring-1 hover:ring-brand-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+                  :class="i === focusedIndex ? 'ring-2 ring-brand-300 border-brand-300' : ''"
+                  @click="pick(ico)"
+                  @mouseenter="focusedIndex = i"
                 >
-                  <i class="fa-solid fa-shapes mr-2"></i> Solid
-                </button>
-                <button
-                  type="button"
-                  :class="chipClass(activeSets.brands)"
-                  @click="toggleSet('brands')"
-                >
-                  <i class="fa-brands fa-font-awesome mr-2"></i> Brands
-                </button>
-                <button
-                  v-if="anySetOff"
-                  type="button"
-                  class="inline-flex items-center h-9 px-3 rounded-full text-ink-500 hover:text-ink-700 hover:bg-ink-50"
-                  @click="resetSets"
-                  title="Réinitialiser les filtres"
-                >
-                  <i class="fa-solid fa-rotate"></i>
+                  <span class="grid place-items-center h-8 w-8 rounded-lg bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+                    <i :class="ico.style + ' ' + ico.name"></i>
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block text-sm font-medium text-ink-800 truncate">
+                      {{ labelOf(ico) }}
+                    </span>
+                    <span class="block text-[10px] text-ink-400 truncate">
+                      {{ ico.style }} • {{ ico.category }}
+                    </span>
+                  </span>
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Body -->
-          <div class="px-6 sm:px-7 pb-6">
-            <!-- Count -->
-            <div class="mb-2 text-[12px] text-ink-500">
-              {{ filtered.length }} icône{{ filtered.length>1?'s':'' }}
-            </div>
-
-            <!-- Grid -->
-            <div
-              ref="grid"
-              class="grid gap-2.5 sm:gap-3 grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6
-                     max-h-[56vh] overflow-auto pr-1"
-              @keydown.left.prevent="moveFocus(-1)"
-              @keydown.right.prevent="moveFocus(1)"
-              @keydown.down.prevent="moveFocus(gridCols)"
-              @keydown.up.prevent="moveFocus(-gridCols)"
-              @keydown.enter.prevent="pickFocused()"
+          <!-- Footer -->
+          <div class="px-6 sm:px-7 pb-4 flex justify-end">
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 px-5 py-2 rounded-full font-medium text-ink-700 bg-white border border-ink-200 ring-1 ring-ink-100 hover:bg-ink-50 hover:text-brand-700 transition"
+              @click="close"
             >
-              <button
-                v-for="(ico, i) in filtered"
-                :key="ico.style + '-' + ico.name"
-                :ref="el => cellRefs[i] = el"
-                type="button"
-                class="group relative flex items-center gap-3 rounded-xl border border-ink-200 bg-white px-3 py-2.5
-                       hover:border-brand-300 hover:ring-1 hover:ring-brand-200
-                       focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-                :class="i === focusedIndex ? 'ring-2 ring-brand-300 border-brand-300' : ''"
-                @click="pick(ico)"
-                @mouseenter="focusedIndex = i"
-              >
-                <span class="grid place-items-center h-8 w-8 rounded-lg bg-brand-50 text-brand-700 ring-1 ring-brand-100">
-                  <i :class="ico.style + ' ' + ico.name"></i>
-                </span>
-                <span class="min-w-0">
-                  <span class="block text-sm font-medium text-ink-800 truncate">
-                    {{ labelOf(ico) }}
-                  </span>
-                  <span class="block text-[10px] text-ink-400 truncate">
-                    {{ ico.style }} {{ ico.name }}
-                  </span>
-                </span>
-              </button>
-            </div>
-
-            <!-- Empty -->
-            <div v-if="!filtered.length" class="py-12 text-center text-ink-500">
-              <i class="fa-regular fa-face-thinking text-xl opacity-70"></i>
-              <p class="mt-2 text-sm">Aucun résultat. Essayez un autre mot-clé ou changez les filtres.</p>
-            </div>
-
-            <!-- Footer actions -->
-            <div class="mt-5 flex justify-end">
-              <button
-                type="button"
-                class="inline-flex items-center gap-2 px-5 py-2 rounded-full font-medium
-                       text-ink-700 bg-white border border-ink-200 ring-1 ring-ink-100
-                       hover:bg-ink-50 hover:text-brand-700 transition"
-                @click="close"
-              >
-                <i class="fa-regular fa-circle-xmark"></i>
-                Fermer
-              </button>
-            </div>
+              <i class="fa-regular fa-circle-xmark"></i>
+              Fermer
+            </button>
           </div>
         </div>
       </div>
@@ -166,13 +164,6 @@
 </template>
 
 <script>
-/**
- * IconLibrary.vue
- * - Retourne un token: "icon:fa-solid fa-microchip" ou "icon:fa-brands fa-aws"
- * - Recherche par nom/tags
- * - Filtres Solid/Brands
- * - Navigation clavier (grille)
- */
 export default {
   name: 'IconLibrary',
   props: {
@@ -183,69 +174,281 @@ export default {
   data() {
     return {
       query: '',
-      activeSets: { solid: true, brands: true },
+      activeSets: { solid: true, regular: true, brands: true },
+      activeCategory: 'all',
       focusedIndex: 0,
       cellRefs: [],
-      // Subset pragmatique d’icônes FA (ajoutez-en au besoin)
+      categories: [
+        { key: 'general',   label: 'Général',            icon: 'fa-solid fa-star' },
+        { key: 'tech',      label: 'Technologie',        icon: 'fa-solid fa-microchip' },
+        { key: 'cloud',     label: 'Cloud',              icon: 'fa-solid fa-cloud' },
+        { key: 'security',  label: 'Sécurité',           icon: 'fa-solid fa-shield-halved' },
+        { key: 'devops',    label: 'DevOps',             icon: 'fa-solid fa-gears' },
+        { key: 'data',      label: 'Données/BI',         icon: 'fa-solid fa-chart-line' },
+        { key: 'ui',        label: 'UI/UX',              icon: 'fa-solid fa-palette' },
+        { key: 'business',  label: 'Business',           icon: 'fa-solid fa-briefcase' },
+        { key: 'finance',   label: 'Finance',            icon: 'fa-solid fa-coins' },
+        { key: 'ecommerce', label: 'E-commerce',         icon: 'fa-solid fa-cart-shopping' },
+        { key: 'hr',        label: 'Ressources Humaines',icon: 'fa-solid fa-users' },
+        { key: 'analytics', label: 'Analytics',          icon: 'fa-solid fa-chart-pie' },
+        { key: 'comm',      label: 'Communication',      icon: 'fa-solid fa-comments' },
+        { key: 'time',      label: 'Temps/Agenda',       icon: 'fa-solid fa-calendar-days' },
+        { key: 'legal',     label: 'Légal',              icon: 'fa-solid fa-scale-balanced' },
+        { key: 'logistics', label: 'Logistique',         icon: 'fa-solid fa-truck' },
+        { key: 'health',    label: 'Santé',              icon: 'fa-solid fa-heart-pulse' },
+        { key: 'media',     label: 'Média',              icon: 'fa-solid fa-photo-film' },
+        { key: 'location',  label: 'Localisation',       icon: 'fa-solid fa-location-dot' },
+        { key: 'education', label: 'Éducation',          icon: 'fa-solid fa-graduation-cap' },
+      ],
+
+      /* ====== 120+ ICÔNES ====== */
       icons: [
-        // --- Solid ---
-        { style: 'fa-solid', name: 'fa-microchip', tags: ['tech','hardware','cpu','chip','micro'] },
-        { style: 'fa-solid', name: 'fa-database', tags: ['data','sql','storage','db'] },
-        { style: 'fa-solid', name: 'fa-cloud', tags: ['cloud','btp','scp','hosting'] },
-        { style: 'fa-solid', name: 'fa-shield-halved', tags: ['security','shield','grc','sod'] },
-        { style: 'fa-solid', name: 'fa-diagram-project', tags: ['pi','po','cpi','integration','project'] },
-        { style: 'fa-solid', name: 'fa-cogs', tags: ['settings','config','erp'] },
-        { style: 'fa-solid', name: 'fa-users', tags: ['people','hr','successfactors','team'] },
-        { style: 'fa-solid', name: 'fa-user-gear', tags: ['admin','roles','iam'] },
-        { style: 'fa-solid', name: 'fa-gears', tags: ['process','ops','automation'] },
-        { style: 'fa-solid', name: 'fa-code', tags: ['dev','code','abap','integration'] },
-        { style: 'fa-solid', name: 'fa-rocket', tags: ['deploy','go-live','launch'] },
-        { style: 'fa-solid', name: 'fa-bug', tags: ['qa','test','debug'] },
-        { style: 'fa-solid', name: 'fa-lock', tags: ['security','auth','privacy'] },
-        { style: 'fa-solid', name: 'fa-key', tags: ['key','auth','token'] },
-        { style: 'fa-solid', name: 'fa-calculator', tags: ['fi','co','finance','accounting'] },
-        { style: 'fa-solid', name: 'fa-chart-line', tags: ['analytics','bi','sac','bw'] },
-        { style: 'fa-solid', name: 'fa-circle-check', tags: ['success','quality','ok'] },
-        { style: 'fa-solid', name: 'fa-wand-magic-sparkles', tags: ['magic','ai','assist','tooling'] },
-        { style: 'fa-solid', name: 'fa-plug', tags: ['connect','integration','api'] },
-        { style: 'fa-solid', name: 'fa-boxes-stacked', tags: ['mm','warehouse','stock','logistics'] },
-        { style: 'fa-solid', name: 'fa-sitemap', tags: ['architecture','structure'] },
-        { style: 'fa-solid', name: 'fa-server', tags: ['server','infra','on-prem'] },
-        { style: 'fa-solid', name: 'fa-shopping-cart', tags: ['ariba','procure','purchasing'] },
-        { style: 'fa-solid', name: 'fa-calendars', tags: ['date','planning'] }, // fallback if exists; harmless if not
-        // --- Brands ---
-        { style: 'fa-brands', name: 'fa-aws', tags: ['aws','cloud'] },
-        { style: 'fa-brands', name: 'fa-microsoft', tags: ['azure','microsoft'] },
-        { style: 'fa-brands', name: 'fa-salesforce', tags: ['salesforce','crm'] },
-        { style: 'fa-brands', name: 'fa-git-alt', tags: ['git','ci','cd','devops'] },
-        { style: 'fa-brands', name: 'fa-docker', tags: ['docker','container'] },
-        { style: 'fa-brands', name: 'fa-linux', tags: ['linux','os'] },
-        { style: 'fa-brands', name: 'fa-npm', tags: ['js','frontend'] },
+        /* --- GENERAL --- */
+        { style: 'fa-solid', name: 'fa-house', tags: ['home','dashboard'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-star', tags: ['favorite','rating'], category: 'general' },
+        { style: 'fa-regular', name: 'fa-star', tags: ['favorite','rating'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-heart', tags: ['like','love'], category: 'general' },
+        { style: 'fa-regular', name: 'fa-heart', tags: ['like','love'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-bell', tags: ['alert','notify'], category: 'general' },
+        { style: 'fa-regular', name: 'fa-bell', tags: ['alert','notify'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-gear', tags: ['settings'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-sliders', tags: ['tuning','settings'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-circle-check', tags: ['success','ok'], category: 'general' },
+        { style: 'fa-regular', name: 'fa-circle-check', tags: ['success','ok'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-circle-xmark', tags: ['error','close'], category: 'general' },
+        { style: 'fa-regular', name: 'fa-circle-xmark', tags: ['error','close'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-circle-exclamation', tags: ['warning'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-plus', tags: ['add','create'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-minus', tags: ['remove'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-pen-to-square', tags: ['edit'], category: 'general' },
+        { style: 'fa-regular', name: 'fa-pen-to-square', tags: ['edit'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-trash-can', tags: ['delete'], category: 'general' },
+        { style: 'fa-regular', name: 'fa-trash-can', tags: ['delete'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-copy', tags: ['duplicate'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-download', tags: ['save'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-upload', tags: ['import'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-share-nodes', tags: ['share'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-magnifying-glass', tags: ['search'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-filter', tags: ['filter'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-print', tags: ['print'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-language', tags: ['i18n','locale'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-palette', tags: ['theme','design'], category: 'ui' },
+        { style: 'fa-solid', name: 'fa-font', tags: ['typography'], category: 'ui' },
+        { style: 'fa-solid', name: 'fa-image', tags: ['media','picture'], category: 'media' },
+        { style: 'fa-regular', name: 'fa-image', tags: ['media','picture'], category: 'media' },
+
+        /* --- TECH --- */
+        { style: 'fa-solid', name: 'fa-microchip', tags: ['cpu','chip'], category: 'tech' },
+        { style: 'fa-solid', name: 'fa-code', tags: ['dev','abap','js'], category: 'tech' },
+        { style: 'fa-solid', name: 'fa-bug', tags: ['debug','qa'], category: 'tech' },
+        { style: 'fa-solid', name: 'fa-rocket', tags: ['deploy','launch'], category: 'tech' },
+        { style: 'fa-solid', name: 'fa-sitemap', tags: ['architecture'], category: 'tech' },
+        { style: 'fa-solid', name: 'fa-diagram-project', tags: ['project','cpi'], category: 'tech' },
+        { style: 'fa-solid', name: 'fa-screwdriver-wrench', tags: ['tools'], category: 'tech' },
+        { style: 'fa-solid', name: 'fa-terminal', tags: ['cli'], category: 'tech' },
+
+        /* --- CLOUD --- */
+        { style: 'fa-solid', name: 'fa-cloud', tags: ['hosting','btp'], category: 'cloud' },
+        { style: 'fa-solid', name: 'fa-server', tags: ['infra','on-prem'], category: 'cloud' },
+        { style: 'fa-solid', name: 'fa-network-wired', tags: ['network'], category: 'cloud' },
+        { style: 'fa-solid', name: 'fa-plug', tags: ['api','connect'], category: 'cloud' },
+
+        /* --- SECURITY --- */
+        { style: 'fa-solid', name: 'fa-shield-halved', tags: ['security','grc','sod'], category: 'security' },
+        { style: 'fa-solid', name: 'fa-lock', tags: ['auth','privacy'], category: 'security' },
+        { style: 'fa-solid', name: 'fa-key', tags: ['token','key'], category: 'security' },
+        { style: 'fa-solid', name: 'fa-user-shield', tags: ['iam','role'], category: 'security' },
+        { style: 'fa-solid', name: 'fa-eye', tags: ['visibility'], category: 'security' },
+        { style: 'fa-solid', name: 'fa-shield', tags: ['shield'], category: 'security' },
+
+        /* --- DEVOPS --- */
+        { style: 'fa-solid', name: 'fa-gears', tags: ['automation','ops'], category: 'devops' },
+        { style: 'fa-solid', name: 'fa-gear', tags: ['config'], category: 'devops' },
+        { style: 'fa-solid', name: 'fa-repeat', tags: ['pipeline','ci'], category: 'devops' },
+        { style: 'fa-solid', name: 'fa-code-branch', tags: ['git','branch'], category: 'devops' },
+        { style: 'fa-solid', name: 'fa-box-open', tags: ['artifacts'], category: 'devops' },
+        { style: 'fa-solid', name: 'fa-cubes', tags: ['modules'], category: 'devops' },
+
+        /* --- DATA / BI --- */
+        { style: 'fa-solid', name: 'fa-database', tags: ['db','sql'], category: 'data' },
+        { style: 'fa-solid', name: 'fa-chart-line', tags: ['bi','bw','sac'], category: 'data' },
+        { style: 'fa-solid', name: 'fa-chart-bar', tags: ['analytics'], category: 'data' },
+        { style: 'fa-solid', name: 'fa-chart-pie', tags: ['analytics'], category: 'analytics' },
+        { style: 'fa-solid', name: 'fa-table', tags: ['grid','report'], category: 'data' },
+        { style: 'fa-solid', name: 'fa-diagram-next', tags: ['flow'], category: 'data' },
+
+        /* --- BUSINESS --- */
+        { style: 'fa-solid', name: 'fa-briefcase', tags: ['business','work'], category: 'business' },
+        { style: 'fa-solid', name: 'fa-handshake', tags: ['contract','agreement'], category: 'business' },
+        { style: 'fa-solid', name: 'fa-building', tags: ['enterprise'], category: 'business' },
+        { style: 'fa-solid', name: 'fa-people-group', tags: ['stakeholders'], category: 'business' },
+
+        /* --- FINANCE --- */
+        { style: 'fa-solid', name: 'fa-coins', tags: ['money','fi'], category: 'finance' },
+        { style: 'fa-solid', name: 'fa-calculator', tags: ['accounting','co'], category: 'finance' },
+        { style: 'fa-solid', name: 'fa-file-invoice-dollar', tags: ['invoice'], category: 'finance' },
+        { style: 'fa-solid', name: 'fa-chart-simple', tags: ['kpi'], category: 'finance' },
+
+        /* --- ECOMMERCE / SUPPLY --- */
+        { style: 'fa-solid', name: 'fa-cart-shopping', tags: ['ariba','procure'], category: 'ecommerce' },
+        { style: 'fa-solid', name: 'fa-bag-shopping', tags: ['purchase'], category: 'ecommerce' },
+        { style: 'fa-solid', name: 'fa-boxes-stacked', tags: ['mm','warehouse'], category: 'logistics' },
+        { style: 'fa-solid', name: 'fa-truck', tags: ['delivery','logistics'], category: 'logistics' },
+        { style: 'fa-solid', name: 'fa-industry', tags: ['manufacturing'], category: 'logistics' },
+
+        /* --- HR --- */
+        { style: 'fa-solid', name: 'fa-users', tags: ['team','sf'], category: 'hr' },
+        { style: 'fa-solid', name: 'fa-user', tags: ['profile'], category: 'hr' },
+        { style: 'fa-solid', name: 'fa-user-gear', tags: ['roles','iam'], category: 'hr' },
+        { style: 'fa-solid', name: 'fa-user-tie', tags: ['manager'], category: 'hr' },
+        { style: 'fa-solid', name: 'fa-user-plus', tags: ['hire'], category: 'hr' },
+
+        /* --- COMMUNICATION --- */
+        { style: 'fa-solid', name: 'fa-comments', tags: ['chat'], category: 'comm' },
+        { style: 'fa-solid', name: 'fa-comment-dots', tags: ['message'], category: 'comm' },
+        { style: 'fa-solid', name: 'fa-envelope', tags: ['mail'], category: 'comm' },
+        { style: 'fa-regular', name: 'fa-envelope', tags: ['mail'], category: 'comm' },
+        { style: 'fa-solid', name: 'fa-phone', tags: ['call'], category: 'comm' },
+        { style: 'fa-solid', name: 'fa-video', tags: ['meeting'], category: 'comm' },
+        { style: 'fa-solid', name: 'fa-paper-plane', tags: ['send'], category: 'comm' },
+
+        /* --- TIME / AGENDA --- */
+        { style: 'fa-solid', name: 'fa-calendar-days', tags: ['date','planning'], category: 'time' },
+        { style: 'fa-regular', name: 'fa-calendar', tags: ['date'], category: 'time' },
+        { style: 'fa-solid', name: 'fa-clock', tags: ['time'], category: 'time' },
+        { style: 'fa-regular', name: 'fa-clock', tags: ['time'], category: 'time' },
+        { style: 'fa-solid', name: 'fa-hourglass-half', tags: ['progress'], category: 'time' },
+
+        /* --- LEGAL --- */
+        { style: 'fa-solid', name: 'fa-scale-balanced', tags: ['legal','compliance'], category: 'legal' },
+        { style: 'fa-solid', name: 'fa-file-contract', tags: ['contract'], category: 'legal' },
+        { style: 'fa-solid', name: 'fa-stamp', tags: ['approval'], category: 'legal' },
+
+        /* --- HEALTH --- */
+        { style: 'fa-solid', name: 'fa-heart-pulse', tags: ['health','monitoring'], category: 'health' },
+        { style: 'fa-solid', name: 'fa-kit-medical', tags: ['first-aid'], category: 'health' },
+
+        /* --- MEDIA --- */
+        { style: 'fa-solid', name: 'fa-photo-film', tags: ['media','gallery'], category: 'media' },
+        { style: 'fa-solid', name: 'fa-camera', tags: ['capture'], category: 'media' },
+        { style: 'fa-solid', name: 'fa-video', tags: ['video'], category: 'media' },
+        { style: 'fa-solid', name: 'fa-music', tags: ['audio'], category: 'media' },
+
+        /* --- LOCATION --- */
+        { style: 'fa-solid', name: 'fa-location-dot', tags: ['map','geo'], category: 'location' },
+        { style: 'fa-solid', name: 'fa-map', tags: ['map'], category: 'location' },
+        { style: 'fa-solid', name: 'fa-location-crosshairs', tags: ['gps'], category: 'location' },
+
+        /* --- EDUCATION --- */
+        { style: 'fa-solid', name: 'fa-graduation-cap', tags: ['academy'], category: 'education' },
+        { style: 'fa-solid', name: 'fa-book', tags: ['docs','guide'], category: 'education' },
+        { style: 'fa-solid', name: 'fa-clipboard', tags: ['notes'], category: 'education' },
+
+        /* --- UI/UX --- */
+        { style: 'fa-solid', name: 'fa-laptop', tags: ['device','ui'], category: 'ui' },
+        { style: 'fa-solid', name: 'fa-mobile-screen', tags: ['mobile'], category: 'ui' },
+        { style: 'fa-solid', name: 'fa-window-maximize', tags: ['app','window'], category: 'ui' },
+        { style: 'fa-solid', name: 'fa-bars', tags: ['menu'], category: 'ui' },
+        { style: 'fa-solid', name: 'fa-ellipsis', tags: ['more'], category: 'ui' },
+        { style: 'fa-solid', name: 'fa-grip', tags: ['drag','grid'], category: 'ui' },
+        { style: 'fa-solid', name: 'fa-eye-slash', tags: ['hide'], category: 'ui' },
+        { style: 'fa-solid', name: 'fa-toggle-on', tags: ['switch'], category: 'ui' },
+        { style: 'fa-solid', name: 'fa-toggle-off', tags: ['switch'], category: 'ui' },
+
+        /* --- BRANDS (CLOUD/DEV/TOOLS) --- */
+        { style: 'fa-brands', name: 'fa-aws', tags: ['aws','cloud'], category: 'cloud' },
+        { style: 'fa-brands', name: 'fa-microsoft', tags: ['azure','microsoft'], category: 'cloud' },
+        { style: 'fa-brands', name: 'fa-google', tags: ['gcp','google'], category: 'cloud' },
+        { style: 'fa-brands', name: 'fa-apple', tags: ['apple'], category: 'ui' },
+        { style: 'fa-brands', name: 'fa-android', tags: ['android'], category: 'ui' },
+        { style: 'fa-brands', name: 'fa-docker', tags: ['containers'], category: 'devops' },
+        { style: 'fa-brands', name: 'fa-kubernetes', tags: ['k8s'], category: 'devops' },
+        { style: 'fa-brands', name: 'fa-github', tags: ['git','repo'], category: 'devops' },
+        { style: 'fa-brands', name: 'fa-gitlab', tags: ['gitlab','ci'], category: 'devops' },
+        { style: 'fa-brands', name: 'fa-bitbucket', tags: ['bitbucket'], category: 'devops' },
+        { style: 'fa-brands', name: 'fa-npm', tags: ['js','node'], category: 'devops' },
+        { style: 'fa-brands', name: 'fa-node-js', tags: ['node'], category: 'tech' },
+        { style: 'fa-brands', name: 'fa-python', tags: ['python'], category: 'tech' },
+        { style: 'fa-brands', name: 'fa-java', tags: ['java'], category: 'tech' },
+        { style: 'fa-brands', name: 'fa-php', tags: ['php'], category: 'tech' },
+        { style: 'fa-brands', name: 'fa-laravel', tags: ['laravel'], category: 'tech' },
+        { style: 'fa-brands', name: 'fa-symfony', tags: ['symfony'], category: 'tech' },
+        { style: 'fa-brands', name: 'fa-react', tags: ['react'], category: 'ui' },
+        { style: 'fa-brands', name: 'fa-vuejs', tags: ['vue'], category: 'ui' },
+        { style: 'fa-brands', name: 'fa-angular', tags: ['angular'], category: 'ui' },
+        { style: 'fa-brands', name: 'fa-bootstrap', tags: ['bootstrap'], category: 'ui' },
+        { style: 'fa-brands', name: 'fa-sass', tags: ['scss'], category: 'ui' },
+        { style: 'fa-brands', name: 'fa-figma', tags: ['design','ui'], category: 'ui' },
+        { style: 'fa-brands', name: 'fa-jira', tags: ['jira','agile'], category: 'devops' },
+        { style: 'fa-brands', name: 'fa-confluence', tags: ['wiki'], category: 'devops' },
+        { style: 'fa-brands', name: 'fa-slack', tags: ['chat'], category: 'comm' },
+        { style: 'fa-brands', name: 'fa-discord', tags: ['chat'], category: 'comm' },
+        { style: 'fa-brands', name: 'fa-telegram', tags: ['message'], category: 'comm' },
+        { style: 'fa-brands', name: 'fa-linkedin', tags: ['social'], category: 'business' },
+        { style: 'fa-brands', name: 'fa-youtube', tags: ['video'], category: 'media' },
+        { style: 'fa-brands', name: 'fa-dropbox', tags: ['storage'], category: 'cloud' },
+        { style: 'fa-brands', name: 'fa-atlassian', tags: ['atlassian'], category: 'devops' },
+        { style: 'fa-brands', name: 'fa-linux', tags: ['linux'], category: 'tech' },
+        { style: 'fa-brands', name: 'fa-ubuntu', tags: ['ubuntu'], category: 'tech' },
+        { style: 'fa-brands', name: 'fa-redhat', tags: ['redhat'], category: 'tech' },
+
+        /* --- EXTRA UTILS --- */
+        { style: 'fa-solid', name: 'fa-file', tags: ['doc'], category: 'general' },
+        { style: 'fa-regular', name: 'fa-file', tags: ['doc'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-file-lines', tags: ['doc'], category: 'general' },
+        { style: 'fa-regular', name: 'fa-file-lines', tags: ['doc'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-clipboard', tags: ['copy','notes'], category: 'general' },
+        { style: 'fa-regular', name: 'fa-clipboard', tags: ['copy','notes'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-folder', tags: ['dir'], category: 'general' },
+        { style: 'fa-regular', name: 'fa-folder', tags: ['dir'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-folder-open', tags: ['dir'], category: 'general' },
+        { style: 'fa-regular', name: 'fa-folder-open', tags: ['dir'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-tags', tags: ['labels'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-link', tags: ['link'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-unlink', tags: ['break'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-arrow-right', tags: ['next'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-arrow-left', tags: ['prev'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-arrows-rotate', tags: ['refresh'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-spinner', tags: ['loading'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-question-circle', tags: ['help'], category: 'general' },
+        { style: 'fa-regular', name: 'fa-circle-question', tags: ['help'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-info-circle', tags: ['info'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-lightbulb', tags: ['idea'], category: 'general' },
+        { style: 'fa-regular', name: 'fa-lightbulb', tags: ['idea'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-wand-magic-sparkles', tags: ['ai','assist'], category: 'tech' },
+        { style: 'fa-solid', name: 'fa-clipboard-check', tags: ['done'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-clipboard-list', tags: ['tasks'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-list-check', tags: ['todo'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-check-double', tags: ['confirm'], category: 'general' },
+        { style: 'fa-solid', name: 'fa-layer-group', tags: ['layers'], category: 'ui' },
+        { style: 'fa-solid', name: 'fa-object-group', tags: ['group'], category: 'ui' },
+        { style: 'fa-solid', name: 'fa-align-left', tags: ['text'], category: 'ui' },
+        { style: 'fa-solid', name: 'fa-code-compare', tags: ['diff'], category: 'devops' },
+        { style: 'fa-solid', name: 'fa-shuffle', tags: ['random'], category: 'ui' },
+        { style: 'fa-solid', name: 'fa-floppy-disk', tags: ['save'], category: 'general' },
       ],
     }
   },
   computed: {
     filtered() {
-      const q = this.query.toLowerCase()
-      const useSolid = this.activeSets.solid
-      const useBrands = this.activeSets.brands
+      const q = (this.query || '').toLowerCase()
       const setOk = (st) =>
-        (st === 'fa-solid' && useSolid) ||
-        (st === 'fa-brands' && useBrands)
+        (st === 'fa-solid' && this.activeSets.solid) ||
+        (st === 'fa-regular' && this.activeSets.regular) ||
+        (st === 'fa-brands' && this.activeSets.brands)
 
-      if (!q) return this.icons.filter(i => setOk(i.style))
       return this.icons.filter(i => {
         if (!setOk(i.style)) return false
-        const name = i.name.replace(/^fa-/, '').replace(/-/g, ' ')
-        const hay = [name, ...(i.tags || [])].join(' ')
+        if (this.activeCategory !== 'all' && i.category !== this.activeCategory) return false
+        if (!q) return true
+        const hay = [i.name.replace(/^fa-/, '').replace(/-/g, ' '), ...(i.tags || [])].join(' ')
         return hay.toLowerCase().includes(q)
       })
     },
     anySetOff() {
-      return !(this.activeSets.solid && this.activeSets.brands)
+      return !(this.activeSets.solid && this.activeSets.regular && this.activeSets.brands)
     },
     gridCols() {
-      // estimation simple: dépend de la largeur viewport
       if (typeof window === 'undefined') return 5
       const w = window.innerWidth
       if (w >= 1280) return 6
@@ -277,20 +480,22 @@ export default {
     window.removeEventListener('keydown', this.onGlobalKey)
   },
   methods: {
+    tabClass(active) {
+      return [
+        'inline-flex items-center h-8 px-3 rounded-full text-sm font-medium transition',
+        active ? 'bg-ink-900 text-white ring-1 ring-ink-900/10' : 'bg-ink-100 text-ink-700 hover:bg-ink-200',
+      ].join(' ')
+    },
     chipClass(active) {
       return [
-        'inline-flex items-center h-9 px-3 rounded-full text-sm font-medium transition',
-        active
-          ? 'bg-ink-900 text-white ring-1 ring-ink-900/10 hover:brightness-110'
-          : 'bg-ink-100 text-ink-700 hover:bg-ink-200',
+        'inline-flex items-center h-8 px-3 rounded-full text-sm font-medium transition',
+        active ? 'bg-indigo-600 text-white ring-1 ring-indigo-600/20' : 'bg-ink-100 text-ink-700 hover:bg-ink-200',
       ].join(' ')
     },
     labelOf(ico) {
       return ico.name.replace(/^fa-/, '').replace(/-/g, ' ')
     },
-    close() {
-      this.$emit('close')
-    },
+    close() { this.$emit('close') },
     pick(ico) {
       const token = `icon:${ico.style} ${ico.name}`
       this.$emit('picked', token)
@@ -302,18 +507,14 @@ export default {
       this.pick(ico)
     },
     toggleSet(key) {
-      // bascule simple ; si on coupe tout, on réactive l'autre automatiquement
-      if (key === 'solid') {
-        this.activeSets.solid = !this.activeSets.solid
-        if (!this.activeSets.solid && !this.activeSets.brands) this.activeSets.brands = true
-      } else {
-        this.activeSets.brands = !this.activeSets.brands
-        if (!this.activeSets.solid && !this.activeSets.brands) this.activeSets.solid = true
+      this.activeSets[key] = !this.activeSets[key]
+      if (!this.activeSets.solid && !this.activeSets.regular && !this.activeSets.brands) {
+        this.activeSets.solid = true
       }
       this.focusedIndex = 0
     },
     resetSets() {
-      this.activeSets = { solid: true, brands: true }
+      this.activeSets = { solid: true, regular: true, brands: true }
       this.focusedIndex = 0
     },
     moveFocus(delta) {
@@ -330,28 +531,20 @@ export default {
     },
     onGlobalKey(e) {
       if (!this.show) return
-      // éviter conflits si focus hors panel
       const within = this.$refs.panel?.contains(document.activeElement)
       if (!within) return
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        this.close()
-      }
+      if (e.key === 'Escape') { e.preventDefault(); this.close() }
     },
     lockScroll(state) {
       const cls = 'overflow-hidden'
       const body = document?.body
       if (!body) return
-      if (state) {
-        body.classList.add(cls)
-      } else {
-        body.classList.remove(cls)
-      }
+      state ? body.classList.add(cls) : body.classList.remove(cls)
     },
   },
 }
 </script>
 
 <style scoped>
-/* utilitaires côté Tailwind ; rien de spécifique ici */
+/* Tailwind utility-only */
 </style>

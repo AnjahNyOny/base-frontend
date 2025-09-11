@@ -173,6 +173,7 @@
             <!-- Row details -->
             <div v-show="isExpanded(idx)" class="px-5 pb-5 pt-1">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Titre -->
                 <div class="sm:col-span-2">
                   <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Titre</label>
                   <input
@@ -191,6 +192,7 @@
                   </p>
                 </div>
 
+                <!-- Description -->
                 <div class="sm:col-span-2">
                   <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Description</label>
                   <textarea
@@ -216,30 +218,24 @@
                   </div>
                 </div>
 
-                <!-- ImagePicker + bibliothèque -->
+                <!-- Image -->
                 <div>
                   <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
                     Image (drag & drop / bibliothèque)
                   </label>
-
                   <ImagePicker
                     v-model="service.image_url"
                     :use-library="true"
                     @open-library="() => { library.activeIdx = idx; library.show = true; }"
                   />
-
-                  <p
-                    v-if="servicesTouched[idx]?.image_url && servicesErrors[idx]?.image_url"
-                    class="mt-1 text-xs text-red-600"
-                  >
+                  <p v-if="servicesTouched[idx]?.image_url && servicesErrors[idx]?.image_url" class="mt-1 text-xs text-red-600">
                     {{ servicesErrors[idx].image_url }}
                   </p>
                 </div>
 
+                <!-- Alt image -->
                 <div>
-                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5"
-                    >Texte alternatif (alt)</label
-                  >
+                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">Texte alternatif (alt)</label>
                   <input
                     type="text"
                     v-model="service.alt"
@@ -253,6 +249,20 @@
                   />
                   <p v-if="servicesTouched[idx]?.alt && servicesErrors[idx]?.alt" class="mt-1 text-xs text-red-600">
                     {{ servicesErrors[idx].alt }}
+                  </p>
+                </div>
+
+                <!-- Icône (icon_alt) -->
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
+                    Icône (optionnel)
+                  </label>
+                  <IconPicker
+                    v-model="service.icon_alt"
+                    :help="'Ex: icon:fa-solid fa-microchip • L’icône s’affiche dans le cartouche, l’image reste le visuel principal.'"
+                  />
+                  <p v-if="servicesTouched[idx]?.icon_alt && servicesErrors[idx]?.icon_alt" class="mt-1 text-xs text-red-600">
+                    {{ servicesErrors[idx].icon_alt }}
                   </p>
                 </div>
               </div>
@@ -326,18 +336,19 @@ import http from "@/api/http";
 
 import ImagePicker from "@/components/Admin_Component/Shared/ui/ImagePicker.vue";
 import FileLibraryModal from "@/components/Admin_Component/Shared/ui/FileLibraryModal.vue";
+import IconPicker from "@/components/Admin_Component/Shared/ui/IconPicker.vue";
 
 const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
 export default {
   name: "ServicesEditModal",
-  components: { ConfirmationModal, ImagePicker, FileLibraryModal },
+  components: { ConfirmationModal, ImagePicker, FileLibraryModal, IconPicker },
   emits: ["close", "saved", "content-deleted"],
   props: {
     data: { type: Object, required: true },
     langue: { type: String, default: null },
     pageId: { type: [Number, String], default: null },
-    pageCode: { type: String, default: "home" }, // Services appartient à la page Home
+    pageCode: { type: String, default: "home" },
   },
   data() {
     return {
@@ -393,33 +404,47 @@ export default {
         description: desc.length > 300 ? `Max 300 caractères (${desc.length}/300).` : null,
       };
     },
+
     servicesErrors() {
       return this.editableServices.map((s) => {
-        const errors = { titre: null, image_url: null, description: null, alt: null };
+        const errors = { titre: null, image_url: null, description: null, alt: null, icon_alt: null };
         const title = (s?.titre || "").replace(/\s+/g, " ").trim();
         const desc = s?.description || "";
-        const url = (s?.image_url || "").trim();
-        const alt = (s?.alt || "").replace(/\s+/g, " ").trim();
+        const url  = (s?.image_url || "").trim();
+        const alt  = (s?.alt || "").replace(/\s+/g, " ").trim();
+        const icon = (s?.icon_alt || "").trim();
 
         if (!title) errors.titre = "Le titre est obligatoire.";
         if (desc.length > 300) errors.description = `Max 300 caractères (${desc.length}/300).`;
-        // ✅ accepte http(s) OU path local /uploads/…
-        if (url && !/^https?:\/\//i.test(url) && !url.startsWith("/uploads/")) {
-          errors.image_url = "URL invalide (http/https) ou path /uploads/…";
+
+        // Image: si url fourni → alt requis + URL valide
+        if (url) {
+          if (!/^https?:\/\//i.test(url) && !url.startsWith("/uploads/")) {
+            errors.image_url = "URL invalide (http/https) ou path /uploads/…";
+          }
+          if (!alt) errors.alt = "Requis si une image est fournie.";
         }
-        if (url && !alt) errors.alt = "Requis si une image est fournie.";
+
+        // Icône: optionnelle, mais si présente doit commencer par icon:
+        if (icon && !/^icon:/i.test(icon)) {
+          errors.icon_alt = "Format attendu: icon:fa-solid fa-…";
+        }
+
         return errors;
       });
     },
+
     hasErrors() {
       if (this.sectionErrors.titre) return true;
-      return this.servicesErrors.some((e) => e.titre || e.image_url || e.description || e.alt);
+      return this.servicesErrors.some((e) => e.titre || e.image_url || e.description || e.alt || e.icon_alt);
     },
+
     allExpanded() {
       const total = this.editableServices.length;
       if (total === 0) return false;
       return this.expanded.length === total && this.expanded.every(Boolean);
     },
+
     hasUnsavedChanges() {
       try {
         const cur = JSON.stringify({ t: this.editableServiceTitle, s: this.editableServices });
@@ -444,6 +469,7 @@ export default {
           description: false,
           image_url: false,
           alt: false,
+          icon_alt: false,
         }));
         this.$nextTick(() => {
           try {
@@ -464,15 +490,10 @@ export default {
       this.library.activeIdx = null;
     },
 
-    deepClone(obj) {
-      return JSON.parse(JSON.stringify(obj ?? null));
-    },
+    deepClone(obj) { return JSON.parse(JSON.stringify(obj ?? null)); },
 
     // ---- keys
-    _nextLocalKey() {
-      this._localIds += 1;
-      return `local_${this._localIds}`;
-    },
+    _nextLocalKey() { this._localIds += 1; return `local_${this._localIds}`; },
     ensureLocalKeys() {
       this.editableServices = this.editableServices.map((s) => {
         if (!s?.id && !s?.__key) return { ...s, __key: this._nextLocalKey() };
@@ -481,18 +502,10 @@ export default {
     },
 
     // ---- refs / focus
-    setTitleRef(i, el) {
-      if (el) this.titleRefs[i] = el;
-    },
-    setDescRef(i, el) {
-      if (el) this.descRefs[i] = el;
-    },
-    setUrlRef(i, el) {
-      if (el) this.urlRefs[i] = el;
-    },
-    setAltRef(i, el) {
-      if (el) this.altRefs[i] = el;
-    },
+    setTitleRef(i, el) { if (el) this.titleRefs[i] = el; },
+    setDescRef(i, el) { if (el) this.descRefs[i] = el; },
+    setUrlRef(i, el)  { if (el) this.urlRefs[i] = el; },
+    setAltRef(i, el)  { if (el) this.altRefs[i] = el; },
     focusFirstField(i) {
       const el = this.titleRefs[i] || this.descRefs[i] || this.urlRefs[i] || this.altRefs[i];
       if (el?.focus) el.focus();
@@ -500,41 +513,21 @@ export default {
     focusFirstErrorField() {
       if (this.sectionErrors.titre) {
         const headerInput = this.$el.querySelector("#section-title");
-        if (headerInput) {
-          headerInput.focus();
-          return;
-        }
+        if (headerInput) { headerInput.focus(); return; }
       }
       for (let i = 0; i < this.servicesErrors.length; i++) {
         const e = this.servicesErrors[i] || {};
-        if (e.titre && this.titleRefs[i]) {
-          this.titleRefs[i].focus();
-          return;
-        }
-        if (e.description && this.descRefs[i]) {
-          this.descRefs[i].focus();
-          return;
-        }
-        if (e.image_url && this.urlRefs[i]) {
-          this.urlRefs[i].focus();
-          return;
-        }
-        if (e.alt && this.altRefs[i]) {
-          this.altRefs[i].focus();
-          return;
-        }
+        if (e.titre && this.titleRefs[i]) { this.titleRefs[i].focus(); return; }
+        if (e.description && this.descRefs[i]) { this.descRefs[i].focus(); return; }
+        if (e.image_url && this.urlRefs[i]) { this.urlRefs[i].focus(); return; }
+        if (e.alt && this.altRefs[i]) { this.altRefs[i].focus(); return; }
       }
     },
 
     // ---- row actions
     duplicateService(idx) {
       const src = this.editableServices[idx] || {};
-      const copy = {
-        ...src,
-        id: null,
-        __key: this._nextLocalKey(),
-        titre: `${src?.titre || "Service"} (copie)`,
-      };
+      const copy = { ...src, id: null, __key: this._nextLocalKey(), titre: `${src?.titre || "Service"} (copie)` };
       this.editableServices.splice(idx + 1, 0, copy);
       this.expanded = this.editableServices.map((_, i) => (i === idx + 1 ? true : this.expanded[i] || false));
       this.servicesTouched.splice(idx + 1, 0, {
@@ -542,6 +535,7 @@ export default {
         description: !!copy.description,
         image_url: !!copy.image_url,
         alt: !!copy.alt,
+        icon_alt: !!copy.icon_alt,
       });
       this.$nextTick(() => this.focusFirstField(idx + 1));
     },
@@ -556,17 +550,13 @@ export default {
     },
 
     // ---- touch/validate helpers
-    markSectionTouched(f) {
-      this.sectionTouched[f] = true;
-    },
+    markSectionTouched(f) { this.sectionTouched[f] = true; },
     markServiceTouched(i, f) {
       if (!this.servicesTouched[i])
-        this.servicesTouched[i] = { titre: false, description: false, image_url: false, alt: false };
+        this.servicesTouched[i] = { titre: false, description: false, image_url: false, alt: false, icon_alt: false };
       this.servicesTouched[i][f] = true;
     },
-    descCount(s) {
-      return (s?.description || "").length;
-    },
+    descCount(s) { return (s?.description || "").length; },
 
     // ---- delete
     confirmDeletion(index, id) {
@@ -651,15 +641,14 @@ export default {
             if (newId) {
               s.id = newId;
               createdIds.push(newId);
-              // image optionnelle à la création
-              if ((s.image_url && s.image_url.trim()) || (s.alt && s.alt.trim())) {
-                await http
-                  .post("images", {
-                    contenu_id: newId,
-                    image_url: s.image_url?.trim() || null,
-                    alt: s.alt?.trim() || "",
-                  })
-                  .catch(() => {});
+              // créer/associer média (image et/ou icône) si fournis
+              if ((s.image_url && s.image_url.trim()) || (s.alt && s.alt.trim()) || (s.icon_alt && s.icon_alt.trim())) {
+                await http.post("images", {
+                  contenu_id: newId,
+                  image_url: s.image_url?.trim() || "",
+                  alt: (s.alt || "").trim() || null,      // alt image uniquement
+                  icon_alt: (s.icon_alt || "").trim() || null, // token icône
+                }).catch(() => {});
               }
             }
           }
@@ -692,21 +681,24 @@ export default {
           page_id: pageIdNum,
         });
 
-        // 3) Upsert images (si endpoint présent)
+        // 3) Upsert images (image_url/alt/icon_alt)
         try {
           const upserts = this.editableServices
             .filter((s) => this.resolveServiceId(s))
-            .filter((s) => (s.image_url && s.image_url.trim()) || (s.alt && s.alt.trim()))
+            .filter((s) =>
+              (s.image_url && s.image_url.trim()) ||
+              (s.alt && s.alt.trim()) ||
+              (s.icon_alt && s.icon_alt.trim())
+            )
             .map((s) =>
               http.put(`images/by-contenu/${this.resolveServiceId(s)}`, {
                 image_url: s.image_url?.trim() || "",
                 alt: (s.alt || "").trim(),
+                icon_alt: (s.icon_alt || "").trim(),
               })
             );
           await Promise.all(upserts);
-        } catch {
-          /* silencieux si endpoint indisponible */
-        }
+        } catch { /* silencieux */ }
 
         const createdMsg = createdIds.length ? `${createdIds.length} créé(s)` : "";
         this.toast.success(`Services sauvegardés. ${createdMsg}`.trim());
@@ -722,7 +714,6 @@ export default {
           } catch {}
         });
       } catch (error) {
-        // rollback local si échec
         if (this._snapshot) {
           this.editableServiceTitle = JSON.parse(JSON.stringify(this._snapshot.title));
           this.editableServices = JSON.parse(JSON.stringify(this._snapshot.services));
@@ -735,9 +726,7 @@ export default {
     },
 
     // ---- UI state
-    isExpanded(i) {
-      return !!this.expanded[i];
-    },
+    isExpanded(i) { return !!this.expanded[i]; },
     toggle(i) {
       const arr = [...this.expanded];
       arr[i] = !arr[i];
@@ -751,10 +740,10 @@ export default {
       this.expanded = this.editableServices.map(() => shouldOpen);
     },
     addService() {
-      const blank = { __key: this._nextLocalKey(), titre: "", description: "", image_url: "", alt: "" };
+      const blank = { __key: this._nextLocalKey(), titre: "", description: "", image_url: "", alt: "", icon_alt: "" };
       this.editableServices.push(blank);
       this.expanded = this.editableServices.map((_, i) => i === this.editableServices.length - 1);
-      this.servicesTouched.push({ titre: false, description: false, image_url: false, alt: false });
+      this.servicesTouched.push({ titre: false, description: false, image_url: false, alt: false, icon_alt: false });
       this.$nextTick(() => this.focusFirstField(this.editableServices.length - 1));
     },
 
@@ -768,19 +757,14 @@ export default {
     this.ensureLocalKeys();
     this.expanded = this.editableServices.map(() => false);
     this.servicesTouched = this.editableServices.map(() => ({
-      titre: false,
-      description: false,
-      image_url: false,
-      alt: false,
+      titre: false, description: false, image_url: false, alt: false, icon_alt: false,
     }));
     if (this.servicesTouched.length !== this.editableServices.length) {
       this.servicesTouched = this.editableServices.map(
-        (_, i) => this.servicesTouched[i] || { titre: false, description: false, image_url: false, alt: false }
+        (_, i) => this.servicesTouched[i] || { titre: false, description: false, image_url: false, alt: false, icon_alt: false }
       );
     }
-    try {
-      this._initialHash = JSON.stringify({ t: this.editableServiceTitle, s: this.editableServices });
-    } catch {}
+    try { this._initialHash = JSON.stringify({ t: this.editableServiceTitle, s: this.editableServices }); } catch {}
 
     // Ctrl/Cmd + S
     this._onKeydown = (e) => {
@@ -800,16 +784,8 @@ export default {
 
 <style scoped>
 @keyframes modalIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(6px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
-.rotate-180 {
-  transform: rotate(180deg);
-}
+.rotate-180 { transform: rotate(180deg); }
 </style>
