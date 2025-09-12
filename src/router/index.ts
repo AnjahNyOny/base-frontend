@@ -1,197 +1,257 @@
-import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
-import HomeView from '../views/Visitor/HomeView.vue';
-import Page404 from '../views/Page404.vue';
-import LangueWrapper from '../components/Visitor_Component/Shared/LangueWrapper.vue';
+// src/router/index.ts
+import { createRouter, createWebHistory, RouteRecordRaw } from "vue-router";
 
+// ⚠️ Gardons HomeView + LangueWrapper en import statique
+// pour un TTI rapide côté public (page d’accueil).
+import HomeView from "../views/Visitor/HomeView.vue";
+import LangueWrapper from "../components/Visitor_Component/Shared/LangueWrapper.vue";
+// 404 peut rester statique (faible coût, utile partout)
+import Page404 from "../views/Page404.vue";
 
-// const isAuthenticated = () => !!localStorage.getItem('auth_token'); // Vérifie si un token existe
+// ------------------------------------------------------
+// Auth helpers
+// ------------------------------------------------------
+const TOKEN_KEY = "auth_token";
 
-// --- Auth helpers (robuste) ---
-const TOKEN_KEY = 'auth_token';
 function getToken() {
-  return localStorage.getItem(TOKEN_KEY) || '';
+  return localStorage.getItem(TOKEN_KEY) || "";
 }
 function parseJwt(token: string): any | null {
   try {
-    const base = token.split('.')[1];
-    return JSON.parse(decodeURIComponent(atob(base).split('').map(c => {
-      return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-    }).join('')));
-  } catch { return null; }
+    const base = token.split(".")[1];
+    return JSON.parse(
+      decodeURIComponent(
+        atob(base)
+          .split("")
+          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+          .join("")
+      )
+    );
+  } catch {
+    return null;
+  }
 }
 function isJwtExpired(token: string) {
   const payload = parseJwt(token);
-  if (!payload?.exp) return true;               // pas d’exp → on considère expiré
-  return Date.now() >= payload.exp * 1000;      // exp en secondes
+  if (!payload?.exp) return true;
+  return Date.now() >= payload.exp * 1000;
 }
 function isAuthenticated() {
   const tok = getToken();
   if (!tok) return false;
   if (isJwtExpired(tok)) {
-    localStorage.removeItem(TOKEN_KEY);         // auto-clean si expiré
+    localStorage.removeItem(TOKEN_KEY);
     return false;
   }
   return true;
 }
 
+// ------------------------------------------------------
+// Lazy imports (code-splitting) — Admin & autres vues
+// ------------------------------------------------------
+const AdminLayout = () =>
+  import(/* webpackChunkName: "admin-layout" */ "../components/Admin_Component/AdminLayout.vue");
+
+const AdminTestimonials = () =>
+  import(/* webpackChunkName: "admin-testimonials" */ "../views/Admin/TestimonialsView.vue");
+
+const AdminManageContent = () =>
+  import(/* webpackChunkName: "admin-manage" */ "../views/Admin/ManageContentView.vue");
+
+const AdminContactInbox = () =>
+  import(/* webpackChunkName: "admin-inbox" */ "../views/Admin/AdminContactInbox.vue");
+
+// Les vues “Visitor” utilisées *dans* l’admin (onglets d’édition) restent lazy
+const VisitorAbout = () =>
+  import(/* webpackChunkName: "visitor-about" */ "../views/Visitor/AboutView.vue");
+const VisitorPortfolio = () =>
+  import(/* webpackChunkName: "visitor-portfolio" */ "../views/Visitor/PortfolioView.vue");
+const VisitorContact = () =>
+  import(/* webpackChunkName: "visitor-contact" */ "../views/Visitor/ContactView.vue");
+
+// Auth
+const LoginView = () =>
+  import(/* webpackChunkName: "auth" */ "../views/Login.vue");
+
+// ------------------------------------------------------
+// Routes
+// ------------------------------------------------------
 const routes: Array<RouteRecordRaw> = [
-  // Routes pour l'administration
+  // Admin
   {
-    path: '/admin',
-    component: () => import('../components/Admin_Component/AdminLayout.vue'),
-    beforeEnter: (to, from, next) => {
-      if (!isAuthenticated()) return next('/login');
-      next();
-    },
+    path: "/admin",
+    component: AdminLayout,
+    meta: { requiresAuth: true, title: "Admin" },
     children: [
       {
-        path: 'testimonials',
-        name: 'testimonials',
-        component: () => import('../views/Admin/TestimonialsView.vue'),
-        meta: { title: 'Testimonials' },
+        path: "testimonials",
+        name: "testimonials",
+        component: AdminTestimonials,
+        meta: { title: "Testimonials", requiresAuth: true },
       },
       {
-        path: '',
-        name: 'manage-content',
-        component: () => import('../views/Admin/ManageContentView.vue'),
-        meta: { title: 'Manage Content' },
+        path: "",
+        name: "manage-content",
+        component: AdminManageContent,
+        meta: { title: "Manage Content", requiresAuth: true },
         children: [
           {
-            path: 'home',
-            name: 'admin-home',
-            component: () => import('../views/Visitor/HomeView.vue'),
-            meta: { title: 'Manage Home' },
+            path: "home",
+            name: "admin-home",
+            // On réutilise la vue publique pour l’édition
+            component: () =>
+              import(/* webpackChunkName: "visitor-home" */ "../views/Visitor/HomeView.vue"),
+            meta: { title: "Manage Home", requiresAuth: true },
           },
           {
-            path: 'about',
-            name: 'admin-about',
-            component: () => import('../views/Visitor/AboutView.vue'),
-            meta: { title: 'Manage About' },
+            path: "about",
+            name: "admin-about",
+            component: VisitorAbout,
+            meta: { title: "Manage About", requiresAuth: true },
           },
           {
-            path: 'portfolio',
-            name: 'admin-portfolio',
-            component: () => import('../views/Visitor/PortfolioView.vue'),
-            meta: { title: 'Manage Portfolio' },
+            path: "portfolio",
+            name: "admin-portfolio",
+            component: VisitorPortfolio,
+            meta: { title: "Manage Portfolio", requiresAuth: true },
           },
           {
-            path: 'contact',
-            name: 'admin-contact',
-            component: () => import('../views/Visitor/ContactView.vue'),
-            meta: { title: 'Manage Contact' },
+            path: "contact",
+            name: "admin-contact",
+            component: VisitorContact,
+            meta: { title: "Manage Contact", requiresAuth: true },
           },
         ],
       },
       {
-        path: 'AdminContactInbox',
-        name: 'AdminContactInbox',
-        component: () => import('../views/Admin/AdminContactInbox.vue'),
-        meta: { title: 'AdminContactInbox' },
+        path: "AdminContactInbox",
+        name: "AdminContactInbox",
+        component: AdminContactInbox,
+        meta: { title: "AdminContactInbox", requiresAuth: true },
       },
     ],
   },
 
+  // Auth
   {
-    path: '/login',
-    name: 'login',
-    component: () => import('../views/Login.vue'),
+    path: "/login",
+    name: "login",
+    component: LoginView,
+    meta: { title: "Login" },
   },
 
-  // Routes pour le site public
+  // Public
+  { path: "/", redirect: "/en" },
+  { path: "/fr/accueil", redirect: "/fr" },
+  { path: "/en/home", redirect: "/en" },
+
   {
-    path: '/',
-    redirect: '/en', // Rediriger vers la langue par défaut
-  },
-  {
-    path: '/fr/accueil',
-    redirect: '/fr', // Redirection explicite pour /fr/accueil
-  },
-  {
-    path: '/en/home',
-    redirect: '/en', // Redirection explicite pour /en/home
-  },
-  {
-    path: '/:langue',
+    path: "/:langue",
     component: LangueWrapper,
+    // petite validation de langue ici
+    beforeEnter: (to, _from, next) => {
+      const lang = String(to.params.langue);
+      if (!["en", "fr"].includes(lang)) {
+        return next("/en");
+      }
+      next();
+    },
     children: [
       {
-        path: '',
-        name: 'home',
+        path: "",
+        name: "home",
         component: HomeView,
-        beforeEnter: (to, from, next) => {
+        beforeEnter: (to, _from, next) => {
           const lang = to.params.langue;
-          if (lang === 'en') {
-            to.meta.title = 'Home';
-          } else if (lang === 'fr') {
-            to.meta.title = 'Accueil';
-          }
+          if (lang === "en") to.meta.title = "Home";
+          else if (lang === "fr") to.meta.title = "Accueil";
           next();
         },
       },
       {
-        path: 'a-propos',
-        name: 'about-fr',
-        component: () => import('../views/Visitor/AboutView.vue'),
-        meta: { title: 'À Propos', langue: 'fr' },
+        path: "a-propos",
+        name: "about-fr",
+        component: VisitorAbout,
+        meta: { title: "À Propos", langue: "fr" },
       },
       {
-        path: 'about',
-        name: 'about-en',
-        component: () => import('../views/Visitor/AboutView.vue'),
-        meta: { title: 'About', langue: 'en' },
+        path: "about",
+        name: "about-en",
+        component: VisitorAbout,
+        meta: { title: "About", langue: "en" },
       },
       {
-        path: 'portfolio',
-        name: 'portfolio',
-        component: () => import('../views/Visitor/PortfolioView.vue'),
-        meta: { title: 'Portfolio' },
+        path: "portfolio",
+        name: "portfolio",
+        component: VisitorPortfolio,
+        meta: { title: "Portfolio" },
       },
       {
-        path: 'contact',
-        name: 'contact',
-        component: () => import('../views/Visitor/ContactView.vue'),
-        meta: { title: 'Contact' },
+        path: "contact",
+        name: "contact",
+        component: VisitorContact,
+        meta: { title: "Contact" },
       },
       {
-        path: ':pathMatch(.*)*',
-        name: 'NotFound',
+        path: ":pathMatch(.*)*",
+        name: "NotFound",
         component: Page404,
-        meta: { title: 'Page Introuvable' },
+        meta: { title: "Page Introuvable" },
       },
     ],
   },
 ];
 
-
-
-
+// ------------------------------------------------------
+// Router instance
+// ------------------------------------------------------
 const router = createRouter({
-  history: createWebHistory(process.env.BASE_URL), // ✅ Webpack/Vue CLI
+  history: createWebHistory(process.env.BASE_URL), // Vue CLI
   routes,
-  scrollBehavior(to, from, savedPosition) {
-    // Si on revient via le bouton "précédent/suivant", garder la position
+  scrollBehavior(to, _from, savedPosition) {
     if (savedPosition) return savedPosition;
-
-    // Si on navigue vers une ancre (#id), scroller vers l’élément
     if (to.hash) {
-      return {
-        el: to.hash,
-        top: 0,          // ajuste si tu as un header sticky (ex: top: 80)
-        behavior: 'smooth'
-      };
+      return { el: to.hash, top: 0, behavior: "smooth" };
     }
-
-    // Par défaut : en haut de la page
     return { left: 0, top: 0 };
-  }
+  },
 });
 
+// ------------------------------------------------------
+// Guards globaux
+// ------------------------------------------------------
 
-// Met à jour dynamiquement le titre des pages
-router.beforeEach((to, from, next) => {
-  const baseTitle = 'H&S Conseil';
-  document.title = to.meta.title ? `${to.meta.title} - ${baseTitle}` : baseTitle;
+// Auth guard (centralisé)
+router.beforeEach((to, _from, next) => {
+  if (to.meta?.requiresAuth && !isAuthenticated()) {
+    return next("/login");
+  }
   next();
+});
+
+// Title
+router.beforeEach((to, _from, next) => {
+  const baseTitle = "H&S Conseil";
+  document.title = to.meta?.title ? `${to.meta.title} - ${baseTitle}` : baseTitle;
+  next();
+});
+
+// Résilience : si un chunk lazy échoue à se charger, on force 1 reload
+let hasReloadedForChunkError = false;
+router.onError((err: any) => {
+  const chunkFailed =
+    err?.message?.includes("Loading chunk") ||
+    err?.message?.includes("ChunkLoadError") ||
+    /Failed to fetch dynamically imported module/.test(String(err?.message || ""));
+
+  if (chunkFailed && !hasReloadedForChunkError) {
+    hasReloadedForChunkError = true;
+    // Recharge la page pour récupérer les nouveaux chunks post-déploiement
+    window.location.reload();
+  } else {
+    // Sinon, log soft
+    console.warn("[router] onError:", err);
+  }
 });
 
 export default router;

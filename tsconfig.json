@@ -32,6 +32,7 @@
     "src/**/**/*.ts",
     "src/**/**/*.tsx",
     "src/**/**/**/*.vue",
+    "src/**/*.d.ts",
     "tests/**/*.ts",
     "tests/**/*.tsx",
     "src/i18n.ts", "src/composables/useAccordion.js", "src/utils/pageUtils.ts"  ],

@@ -1,6 +1,6 @@
 <template>
   <footer class="relative overflow-hidden">
-    <!-- Arrière-plan plein écran, discret -->
+    <!-- BG discret -->
     <div aria-hidden="true" class="pointer-events-none absolute inset-0">
       <div class="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-blue-50/60 blur-3xl"></div>
       <div class="absolute -bottom-32 -right-20 h-96 w-96 rounded-full bg-indigo-50/60 blur-3xl"></div>
@@ -29,9 +29,6 @@
           <!-- Branding -->
           <section class="lg:col-span-5 rounded-3xl bg-white/80 backdrop-blur-sm ring-1 ring-slate-200 shadow-sm p-7">
             <div class="flex items-start gap-4">
-              <!-- <div class="h-12 w-12 rounded-2xl grid place-items-center bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow">
-                <i class="fa-solid fa-feather"></i>
-              </div> -->
               <div>
                 <h3 class="text-xl font-extrabold tracking-tight text-slate-900">
                   {{ main?.titre || 'H&S Conseil' }}
@@ -54,9 +51,8 @@
                        ring-1 ring-slate-200 bg-white hover:bg-gradient-to-br hover:from-blue-50 hover:to-indigo-50
                        transition shadow-sm hover:shadow"
                 :aria-label="s.label"
-                title=""
               >
-                <FontAwesomeIcon :icon="s.icon" class="h-4 w-4 text-slate-700 group-hover:text-blue-600 transition" />
+                <i :class="s.iconClass" class="text-slate-700 group-hover:text-blue-600 text-[14px] transition"></i>
               </a>
             </div>
           </section>
@@ -94,7 +90,7 @@
             <ul class="mt-4 space-y-3">
               <li v-for="c in contactNormalized" :key="c.id" class="flex items-start gap-3">
                 <span class="mt-1 h-8 w-8 rounded-xl grid place-items-center bg-slate-100 text-slate-600">
-                  <FontAwesomeIcon :icon="c.icon" class="w-[14px] h-[14px]" />
+                  <i :class="c.iconClass" class="text-[14px]"></i>
                 </span>
                 <div class="text-slate-700 leading-relaxed">
                   <template v-if="c.type === 'email'">
@@ -118,14 +114,6 @@
             <p class="text-center sm:text-left">
               {{ note?.description || '© 2025 H&S Conseil. Tous droits réservés.' }}
             </p>
-            <!-- <div class="flex items-center gap-3">
-              <span class="inline-flex h-7 items-center gap-2 rounded-full border border-slate-200 bg-white px-3">
-                <i class="fa-solid fa-shield-halved text-slate-500 text-xs"></i>
-                <span class="text-slate-600">Secure by design</span>
-              </span>
-              <span class="hidden sm:inline h-5 w-px bg-slate-200"></span>
-              <span class="text-slate-500">Made with ♥</span>
-            </div> -->
           </div>
         </div>
       </div>
@@ -135,7 +123,6 @@
 
 <script>
 import http from "@/api/http";
-
 
 export default {
   name: "FooterComponent",
@@ -158,42 +145,32 @@ export default {
       const lang = fromStore || fromRoute || "fr";
       return ["fr", "en"].includes(lang) ? lang : "fr";
     },
-
     linksNormalized() {
-      // description peut être: "/contact", "contact", "/en/contact", "https://…"
       return (this.links || []).map((l) => {
         const raw = (l.description || "").trim();
         const isExternal = /^https?:\/\//i.test(raw);
         const href = isExternal ? raw : this.localizePath(raw);
-        return {
-          id: l.id,
-          label: l.titre || "Lien",
-          href,
-          internal: !isExternal,
-        };
+        return { id: l.id, label: l.titre || "Lien", href, internal: !isExternal };
       });
     },
-
     socialsNormalized() {
       return (this.socials || []).map((s) => {
         const key = (s.titre || "").toLowerCase().trim();
         const href = s.description || "#";
-        const icon = this.mapSocialIcon(key);
-        return { id: s.id, label: key || "social", href, icon };
+        const iconClass = this.mapSocialIcon(key);
+        return { id: s.id, label: key || "social", href, iconClass };
       });
     },
-
     contactNormalized() {
       return (this.contact || []).map((c) => {
         const type = (c.titre || "").toLowerCase().trim();
-        return { id: c.id, type, value: c.description || "", icon: this.mapContactIcon(type) };
+        const iconClass = this.mapContactIcon(type);
+        return { id: c.id, type, value: c.description || "", iconClass };
       });
     },
   },
   watch: {
-    currentLang() {
-      this.fetchFooter();
-    },
+    currentLang() { this.fetchFooter(); },
   },
   mounted() {
     this.fetchFooter();
@@ -203,9 +180,7 @@ export default {
       try {
         this.loading = true;
         this.error = null;
-        const { data } = await http.get("footer-content", {
-          params: { langue: this.currentLang },
-        });
+        const { data } = await http.get("footer-content", { params: { langue: this.currentLang } });
         this.main = data.main || null;
         this.links = data.links || [];
         this.socials = data.socials || [];
@@ -220,45 +195,31 @@ export default {
     },
 
     localizePath(raw) {
-      // normalise en chemin interne et préfixe la langue
       let p = raw.startsWith("/") ? raw : `/${raw}`;
-      if (/^\/(fr|en)\//i.test(p)) {
-        return p.replace(/^\/(fr|en)\//i, `/${this.currentLang}/`);
-      }
+      if (/^\/(fr|en)\//i.test(p)) return p.replace(/^\/(fr|en)\//i, `/${this.currentLang}/`);
       if (p === "/" || p === "") return `/${this.currentLang}`;
       return `/${this.currentLang}${p}`;
     },
 
+    // → renvoie des classes CSS FA (CDN)
     mapSocialIcon(key) {
       switch (key) {
-        case "linkedin":
-          return ["fab", "linkedin"];
+        case "linkedin":  return "fa-brands fa-linkedin";
         case "twitter":
-        case "x":
-          return ["fab", "twitter"];
-        case "facebook":
-          return ["fab", "facebook"];
-        case "instagram":
-          return ["fab", "instagram"];
-        case "github":
-          return ["fab", "github"];
-        case "youtube":
-          return ["fab", "youtube"];
-        default:
-          return ["fas", "globe"];
+        case "x":         return "fa-brands fa-x-twitter";
+        case "facebook":  return "fa-brands fa-facebook";
+        case "instagram": return "fa-brands fa-instagram";
+        case "github":    return "fa-brands fa-github";
+        case "youtube":   return "fa-brands fa-youtube";
+        default:          return "fa-solid fa-globe";
       }
     },
-
     mapContactIcon(type) {
       switch (type) {
-        case "address":
-          return ["fas", "location-dot"];
-        case "email":
-          return ["fas", "envelope"];
-        case "phone":
-          return ["fas", "phone"];
-        default:
-          return ["fas", "info-circle"];
+        case "address": return "fa-solid fa-location-dot";
+        case "email":   return "fa-solid fa-envelope";
+        case "phone":   return "fa-solid fa-phone";
+        default:        return "fa-solid fa-info-circle";
       }
     },
 
@@ -277,7 +238,6 @@ export default {
 </script>
 
 <style scoped>
-/* Utilisé dans d’autres composants, je garde une largeur harmonisée. */
 :deep(.container) { max-width: 1200px; }
 @media (min-width: 1536px){
   footer > div[aria-hidden="true"] .blur-3xl{ filter: blur(72px); }

@@ -87,14 +87,14 @@
             </div>
 
             <!-- Icône du titre (optionnelle) : token icon_alt -->
-            <div>
+            <!-- <div>
               <IconPicker
                 v-model="editableOverviewTitle.icon_alt"
                 label="Icône (titre)"
                 help="Token de type icon:fa-solid fa-microchip"
                 :preview-class="'bg-ink-50 ring-1 ring-ink-100 text-brand-600'"
               />
-            </div>
+            </div> -->
           </div>
         </section>
 
