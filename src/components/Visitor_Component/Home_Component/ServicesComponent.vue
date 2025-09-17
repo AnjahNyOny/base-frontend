@@ -17,13 +17,14 @@
 
     <!-- En-tête -->
     <div class="text-center">
-      <div class="max-w-2xl mx-auto text-center relative mb-2 title-fade-band">
+      <!-- <div class="max-w-2xl mx-auto text-center relative mb-2 title-fade-band"> -->
+      <div class="max-w-2xl mx-auto text-center relative mb-2 ">
         <h2
           class="relative z-10 text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-brand-700 via-indigo-700 to-brand-600 bg-clip-text text-transparent"
         >
           {{ serviceTitle?.titre || (effectiveLang === 'en' ? 'What We Do Best' : 'Ce que nous faisons de mieux') }}
         </h2>
-        <p v-if="serviceTitle?.description" class="mt-4 max-w-3xl mx-auto text-base sm:text-lg text-slate-600">
+        <p v-if="serviceTitle?.description" class="mt-4 max-w-3xl mx-auto text-base sm:text-lg text-slate-600 ">
           {{ serviceTitle.description }}
         </p>
       </div>
