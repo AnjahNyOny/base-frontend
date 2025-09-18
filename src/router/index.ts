@@ -198,13 +198,15 @@ const routes: Array<RouteRecordRaw> = [
         meta: { title: "Contact" },
       },
       {
-        path: "services/:slug",
-        name: "service-detail",
+        path: 'services/:slug',
+        name: 'service-detail',
         component: ServiceDetailView,
         props: route => ({
-          lang: String(route.params.langue || 'fr'),
-          slug: String(route.params.slug || ''),
+          // on forwarde à la vue un prop "lang" cohérent avec le reste du code
+          lang: (route.params.langue as string) || 'fr',
+          slug: route.params.slug as string,
         }),
+
         meta: { title: "Service" },
       },
 

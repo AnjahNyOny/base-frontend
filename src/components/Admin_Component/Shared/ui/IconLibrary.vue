@@ -203,8 +203,6 @@ export default {
         { style: 'fa-solid', name: 'fa-sliders', tags: ['tuning', 'settings'], category: 'general' },
         { style: 'fa-solid', name: 'fa-circle-check', tags: ['success', 'ok'], category: 'general' },
         { style: 'fa-regular', name: 'fa-circle-check', tags: ['success', 'ok'], category: 'general' },
-        { style: 'fa-solid', name: 'fa-circle-xmark', tags: ['error', 'close'], category: 'general' },
-        { style: 'fa-regular', name: 'fa-circle-xmark', tags: ['error', 'close'], category: 'general' },
         { style: 'fa-solid', name: 'fa-circle-exclamation', tags: ['warning'], category: 'general' },
         { style: 'fa-solid', name: 'fa-plus', tags: ['add', 'create'], category: 'general' },
         { style: 'fa-solid', name: 'fa-minus', tags: ['remove'], category: 'general' },
@@ -330,7 +328,6 @@ export default {
         /* --- EDUCATION --- */
         { style: 'fa-solid', name: 'fa-graduation-cap', tags: ['academy'], category: 'education' },
         { style: 'fa-solid', name: 'fa-book', tags: ['docs', 'guide'], category: 'education' },
-        { style: 'fa-solid', name: 'fa-clipboard', tags: ['notes'], category: 'education' },
 
         /* --- UI/UX --- */
         { style: 'fa-solid', name: 'fa-laptop', tags: ['device', 'ui'], category: 'ui' },
@@ -386,7 +383,6 @@ export default {
         { style: 'fa-solid', name: 'fa-file-lines', tags: ['doc'], category: 'general' },
         { style: 'fa-regular', name: 'fa-file-lines', tags: ['doc'], category: 'general' },
         { style: 'fa-solid', name: 'fa-clipboard', tags: ['copy', 'notes'], category: 'general' },
-        { style: 'fa-regular', name: 'fa-clipboard', tags: ['copy', 'notes'], category: 'general' },
         { style: 'fa-solid', name: 'fa-folder', tags: ['dir'], category: 'general' },
         { style: 'fa-regular', name: 'fa-folder', tags: ['dir'], category: 'general' },
         { style: 'fa-solid', name: 'fa-folder-open', tags: ['dir'], category: 'general' },
@@ -451,7 +447,6 @@ export default {
 
         /* ----- STATUTS / FEEDBACK UI (dédup) ----- */
         { style: 'fa-solid', name: 'fa-circle', tags: ['status', 'idle'], category: 'status' },
-        { style: 'fa-solid', name: 'fa-circle-check', tags: ['ok', 'success'], category: 'status' },
         { style: 'fa-solid', name: 'fa-triangle-exclamation', tags: ['warn'], category: 'status' },
         { style: 'fa-solid', name: 'fa-circle-xmark', tags: ['error', 'fail'], category: 'status' },
 

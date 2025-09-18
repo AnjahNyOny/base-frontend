@@ -303,16 +303,13 @@ export default {
       return path.startsWith("/") ? `/${lang}${path}` : `/${lang}/${path}`;
     },
     makeServiceLink(srv) {
-      if (srv && typeof srv === "object") {
-        if (srv.slug && String(srv.slug).trim()) {
-          return { name: "service-detail", params: { langue: this.effectiveLang, slug: srv.slug } };
-        }
-        if (srv.action && String(srv.action).trim()) {
-          return this.ensureLocalePrefix(srv.action);
-        }
-      }
-      return this.primaryCta || "#";
-    },
+  if (srv?.slug) {
+    return { name: 'service-detail', params: { langue: this.effectiveLang, slug: srv.slug } }
+  }
+  if (srv?.action) return this.localized(srv.action)
+  return this.primaryCta || '#'
+},
+
 
     /* ---------- UI ---------- */
     editServices() {

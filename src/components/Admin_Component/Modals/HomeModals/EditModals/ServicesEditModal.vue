@@ -1,3 +1,4 @@
+<!-- src/components/Admin_Component/Modals/HomeModals/EditModals/ServicesEditModal.vue -->
 <template>
   <!-- Backdrop -->
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
@@ -87,6 +88,22 @@
                 <i class="fas fa-plus"></i>
                 Ajouter un service
               </button>
+              <!-- bouton Dupliquer tout vers autre langue -->
+              <button type="button" @click="requestDuplicateAll"
+                :disabled="isDuplicating || dupAll.loading || editableServices.length === 0"
+                class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-ink-700 bg-ink-100 hover:bg-ink-200 disabled:opacity-60">
+                <i class="fas fa-language"></i>
+                <span>{{ langue === 'fr' ? 'Tout → EN' : 'All → FR' }}</span>
+              </button>
+
+
+              <label class="ml-1 inline-flex items-center gap-2 text-xs text-ink-600 select-none">
+                <input type="checkbox" v-model="dupSkipAsk" @change="persistDupSkipAsk"
+                  class="rounded border-ink-300" />
+                {{ langue === 'fr' ? 'Ne plus demander' : 'Don’t ask again' }}
+              </label>
+
+
             </div>
           </div>
 
@@ -107,6 +124,31 @@
                 class="ml-2 inline-flex items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 px-2 py-0.5 text-[11px] font-medium">
                 Nouveau
               </span>
+              <!-- Indicateur de liaison i18n -->
+              <span v-if="linkStatusLoading"
+                class="ml-2 inline-flex items-center rounded-full bg-ink-100 text-ink-600 ring-1 ring-ink-200 px-2 py-0.5 text-[11px]"
+                title="Vérification…">
+                <i class="fa-solid fa-spinner fa-spin mr-1"></i> …
+              </span>
+
+              <span v-else-if="serviceKeyStatus(service) === 'linked'"
+                class="ml-2 inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 px-2 py-0.5 text-[11px] font-medium"
+                :title="`Lié avec la version ${otherLang().toUpperCase()}`">
+                <i class="fa-solid fa-link mr-1"></i> Lié {{ otherLang().toUpperCase() }}
+              </span>
+
+              <span v-else-if="serviceKeyStatus(service) === 'unlinked'"
+                class="ml-2 inline-flex items-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200 px-2 py-0.5 text-[11px] font-medium"
+                :title="`Aucune version ${otherLang().toUpperCase()} liée`">
+                <i class="fa-solid fa-unlink mr-1"></i> Non lié
+              </span>
+
+              <span v-else
+                class="ml-2 inline-flex items-center rounded-full bg-ink-100 text-ink-600 ring-1 ring-ink-200 px-2 py-0.5 text-[11px]"
+                title="Clé manquante (service_key)">
+                —
+              </span>
+
               <div class="hidden sm:flex items-center gap-2 mr-2">
                 <button type="button" @click.stop="duplicateService(idx)"
                   class="inline-flex items-center justify-center h-8 w-8 rounded-md text-ink-500 hover:bg-ink-50"
@@ -122,8 +164,16 @@
                   class="inline-flex items-center justify-center h-8 px-2.5 rounded-md text-ink-600 hover:bg-ink-50"
                   aria-label="Détails" title="Détails du service">
                   <i class="fas fa-pen-ruler"></i>
-                  <span class="ml-1 hidden sm:inline">Détails</span>
                 </button>
+                <button type="button" @click.stop="requestDuplicateOne(idx)"
+                  class="inline-flex items-center justify-center h-8 px-2.5 rounded-md text-ink-600 hover:bg-ink-50"
+                  :title="langue === 'fr' ? 'Dupliquer vers EN' : 'Duplicate to FR'">
+                  <i class="fas fa-language mr-1"></i>
+                  <span class="hidden md:inline">{{ langue === 'fr' ? '→ EN' : '→ FR' }}</span>
+                </button>
+
+
+
               </div>
               <i class="fas fa-chevron-down text-ink-400 transition-transform duration-200"
                 :class="{ 'rotate-180': isExpanded(idx) }"></i>
@@ -142,6 +192,12 @@
                     ]" placeholder="Ex: Intégration SAP" />
                   <p v-if="servicesTouched[idx]?.titre && servicesErrors[idx]?.titre" class="mt-1 text-xs text-red-600">
                     {{ servicesErrors[idx].titre }}
+                  </p>
+
+                  <!-- Debug: service_key en lecture seule -->
+                  <p class="mt-2 text-[11px] text-ink-500">
+                    <span class="font-mono">service_key:</span>
+                    <code>{{ service.service_key || '—' }}</code>
                   </p>
                 </div>
 
@@ -234,9 +290,38 @@
       </div>
 
       <!-- Modal de confirmation -->
-      <ConfirmationModal v-if="showConfirm"
-        :message="`Voulez-vous vraiment supprimer « ${serviceToDeleteTitle || 'ce service'} » ?`"
-        @confirm="deleteService" @cancel="showConfirm = false" />
+
+      <!-- Modal de confirmation (SUPPRESSION) -->
+      <ConfirmationModal v-if="showConfirm" variant="danger"
+        :title="langue === 'fr' ? 'Supprimer le service ?' : 'Delete this service?'"
+        :subtitle="serviceToDeleteTitle || ''" :message="langue === 'fr'
+          ? 'Cette action est irréversible. Le service et ses médias associés seront supprimés.'
+          : 'This action cannot be undone. The service and linked media will be removed.'" confirmLabel="Supprimer"
+        confirmIcon="fa-solid fa-trash-can" :loading="isDeleting" autofocus="cancel" :closeOnBackdrop="false"
+        @cancel="showConfirm = false" @confirm="deleteService" />
+
+
+      <!-- Confirmer la duplication d’un service -->
+      <ConfirmationModal v-if="dupOne.show" variant="brand"
+        :title="langue === 'fr' ? 'Dupliquer ce service ?' : 'Duplicate this service?'"
+        :subtitle="langue === 'fr' ? 'Vers ' + otherLang().toUpperCase() : 'To ' + otherLang().toUpperCase()" :message="dupOne.title || (langue === 'fr'
+          ? 'Le service sera copié sur la page cible. Les services déjà liés seront ignorés.'
+          : 'The service will be copied to the target page. Already linked services will be skipped.')"
+        confirmLabel="Dupliquer" confirmIcon="fa-solid fa-language" :loading="dupOne.loading" autofocus="confirm"
+        @cancel="dupOne.show = false" @confirm="confirmDuplicateOne" />
+
+
+      <!-- Confirmer la duplication de TOUS les services -->
+      <ConfirmationModal v-if="dupAll.show" variant="brand"
+        :title="langue === 'fr' ? 'Tout dupliquer ?' : 'Duplicate all?'"
+        :subtitle="(langue === 'fr' ? 'Vers ' : 'To ') + otherLang().toUpperCase()" :message="langue === 'fr'
+          ? `${dupAll.count} service(s) seront dupliqués. Les services déjà présents côté cible seront ignorés.`
+          : `${dupAll.count} service(s) will be duplicated. Services already present on target will be skipped.`"
+        :confirmIcon="'fa-solid fa-language'" :confirmLabel="langue === 'fr' ? 'Tout dupliquer' : 'Duplicate all'"
+        :loading="dupAll.loading" autofocus="confirm" @cancel="dupAll.show = false" @confirm="confirmDuplicateAll" />
+
+
+
     </div>
 
     <!-- 📚 Bibliothèque d’images -->
@@ -296,6 +381,22 @@ export default {
 
       // Bibliothèque
       library: { show: false, activeIdx: null },
+
+      // Dupliquer tous les services vers l'autre page
+      isDuplicating: false,
+
+      // Liaison i18n
+      linkedKeys: new Set(),      // clés déjà présentes côté langue cible
+      targetPageId: null,         // page_id de la langue cible
+      linkStatusLoading: false,   // indicateur de chargement
+
+      // confirmations UX (nouveau flow)
+      dupOne: { show: false, index: null, title: '', loading: false },
+      dupAll: { show: false, count: 0, loading: false },
+
+      isDeleting: false,
+
+      dupSkipAsk: JSON.parse(localStorage.getItem("svc_dup_skip") || "false"),
     };
   },
   created() {
@@ -395,6 +496,10 @@ export default {
         });
       },
     },
+    // 🔥 si la langue change pendant l’édition, on recalcule la map de liens
+    langue(newVal, oldVal) {
+      if (newVal !== oldVal) this.refreshLinkMap();
+    },
   },
   methods: {
     // --- Bibliothèque: callback
@@ -484,27 +589,28 @@ export default {
       this.showConfirm = true;
     },
     async deleteService() {
+      this.isDeleting = true;
       try {
+        // non persisté → suppression locale seulement
         if (!this.serviceToDeleteId) {
           this.editableServices.splice(this.serviceToDeleteIndex, 1);
           this.servicesTouched.splice(this.serviceToDeleteIndex, 1);
           this.$emit("content-deleted");
-          this.showConfirm = false;
           this.toast.success("Service retiré.");
           return;
         }
-        const idx = this.serviceToDeleteIndex;
-        const removed = this.editableServices.splice(idx, 1)[0];
-        const removedTouched = this.servicesTouched.splice(idx, 1)[0];
-        this.$emit("content-deleted");
-        this.showConfirm = false;
-
+        // persisté → API puis mise à jour locale
         await http.delete(`services/${this.serviceToDeleteId}`);
-
+        const idx = this.serviceToDeleteIndex;
+        this.editableServices.splice(idx, 1);
+        this.servicesTouched.splice(idx, 1);
+        this.$emit("content-deleted");
         this.toast.success("Service supprimé avec succès !");
       } catch (error) {
-        this.showConfirm = false;
         this.toast.error(error?.message || "Erreur lors de la suppression.");
+      } finally {
+        this.isDeleting = false;
+        this.showConfirm = false;
       }
     },
 
@@ -557,6 +663,9 @@ export default {
             const newId = data?.id ?? data?.service?.id ?? data?.insertId ?? null;
             if (newId) {
               s.id = newId;
+              // 🔥 récupère la clé logique de liaison immédiatement (si renvoyée par l’API)
+              if (data?.service_key) s.service_key = data.service_key;
+
               createdIds.push(newId);
               // créer/associer média (image et/ou icône) si fournis
               if ((s.image_url && s.image_url.trim()) || (s.alt && s.alt.trim()) || (s.icon_alt && s.icon_alt.trim())) {
@@ -620,10 +729,13 @@ export default {
         const createdMsg = createdIds.length ? `${createdIds.length} créé(s)` : "";
         this.toast.success(`Services sauvegardés. ${createdMsg}`.trim());
 
-        // reset + notifier parent
+        // notifier parent + rafraîchir la map de liens i18n
+        this.$emit("saved");
+        await this.refreshLinkMap();
+
+        // reset snapshot
         this.isSaving = false;
         this._snapshot = null;
-        this.$emit("saved");
 
         this.$nextTick(() => {
           try {
@@ -676,6 +788,10 @@ export default {
         this.toast?.error("Enregistrez d’abord le service pour ouvrir les détails.");
         return;
       }
+      if (!s.slug) {
+        this.toast?.error("Ce service n’a pas encore de slug.");
+        return;
+      }
       // on récupère un page_id fiable (même logique que saveChanges)
       let pageIdNum = Number(this.pageId);
       if (!Number.isFinite(pageIdNum) || pageIdNum <= 0) {
@@ -693,6 +809,270 @@ export default {
         langue: this.langue || this.$store.getters.getLangue || "fr",
       });
     },
+
+    async duplicateToOtherLang(idx, { noConfirm = false } = {}) {
+      try {
+        const svc = this.editableServices[idx];
+        const sourceId = this.resolveServiceId(svc);
+        if (!sourceId) {
+          this.toast?.info(this.langue === 'fr'
+            ? "Enregistre d’abord ce service (il doit avoir un ID)."
+            : "Please save this service first (it needs an ID).");
+          return;
+        }
+
+        // const fromLang = (this.langue || 'fr').trim();
+        const toLang = this.otherLang();
+
+        // pageCode te vient déjà des props (par défaut 'home')
+        const code = this.pageCode || 'home';
+        const out = await fetchPageIdByCode(code, toLang);
+        const targetPid = Number(
+          typeof out === 'number' ? out : (out?.page_id ?? out?.id ?? NaN)
+        );
+        if (!Number.isFinite(targetPid)) {
+          this.toast?.error(this.langue === 'fr'
+            ? "Impossible de trouver la page cible."
+            : "Target page not found.");
+          return;
+        }
+
+        // si on n’a pas encore demandé la confirmation, on ouvre le modal et on sort
+        if (!noConfirm) {
+          this.dupOne = { show: true, index: idx, title: svc?.titre || 'Service', loading: false };
+          return;
+        }
+
+
+        // Laisse le back gérer le slug et l’unicité.
+        const payload = { target_page_id: targetPid };
+
+        const { data } = await http.post(`services/${sourceId}/duplicate`, payload);
+
+        this.toast?.success(this.langue === 'fr'
+          ? `Dupliqué vers ${toLang.toUpperCase()} (slug: ${data?.slug || '—'}).`
+          : `Duplicated to ${toLang.toUpperCase()} (slug: ${data?.slug || '—'}).`);
+
+        // Rafraîchir la map de liens (badges)
+        await this.refreshLinkMap();
+      } catch (e) {
+        this.toast?.error(e?.response?.data?.message || e?.message || (this.langue === 'fr'
+          ? "Erreur lors de la duplication."
+          : "Duplication failed."));
+      }
+    },
+
+    // Résout le page_id pour une langue donnée (utilise le prop pageId si c’est la langue courante)
+    async ensurePageIdForLang(lang) {
+      const currentLang = (this.langue || 'fr').trim();
+      const code = this.pageCode || 'home';
+
+      // si on demande la même langue que la modale et qu’on a déjà pageId → retourne-le
+      if (lang === currentLang) {
+        const pid = Number(this.pageId);
+        if (Number.isFinite(pid) && pid > 0) return pid;
+      }
+      // sinon on fetch via le code page
+      const out = await fetchPageIdByCode(code, lang);
+      const pid = Number(typeof out === 'number' ? out : (out?.page_id ?? out?.id ?? NaN));
+      if (!Number.isFinite(pid) || pid <= 0) {
+        throw new Error(`page_id introuvable pour { code:${code}, langue:${lang} }`);
+      }
+      return pid;
+    },
+
+    // Langue opposée
+    otherLang() {
+      const from = (this.langue || 'fr').trim();
+      return from === 'fr' ? 'en' : 'fr';
+    },
+
+    // ✅ Dupliquer TOUT vers l’autre langue (skippe ceux déjà présents côté cible)
+    async duplicateAllToOtherLang({ noConfirm = false } = {}) {
+      try {
+        if (this.isDuplicating) return;
+        this.isDuplicating = true;
+
+        const fromLang = (this.langue || 'fr').trim();
+        const toLang = this.otherLang();
+
+        // Résoudre page_id source/cible
+        const sourcePid = await this.ensurePageIdForLang(fromLang);
+        const targetPid = await this.ensurePageIdForLang(toLang);
+
+        // Filtrer les services qui ont un ID (donc déjà créés)
+        const items = (this.editableServices || []).map((s, i) => ({ s, i }))
+          .filter(({ s }) => this.resolveServiceId(s));
+
+        if (items.length === 0) {
+          this.toast?.info(fromLang === 'fr'
+            ? "Aucun service sauvegardé. Enregistre au moins un service avant de dupliquer."
+            : "No saved services found. Please save at least one service first.");
+          this.isDuplicating = false;
+          return;
+        }
+
+        // si pas encore confirmé, ouvrir le modal et sortir
+        if (!noConfirm) {
+          this.dupAll = { show: true, count: items.length, loading: false };
+          this.isDuplicating = false;
+          return;
+        }
+
+        let skipped = 0, created = 0, failed = 0;
+
+        // Traitement séquentiel (simple et sûr)
+        for (const { s } of items) {
+          const id = this.resolveServiceId(s);
+          const slug = String(s?.slug || '').trim();
+          if (!id || !slug) { skipped++; continue; }
+
+          // 1) Vérifier si une paire existe déjà côté cible, pour éviter les doublons
+          try {
+            const { data: res } = await http.get('service-detail/resolve-slug', {
+              params: {
+                source_page_id: sourcePid,
+                target_page_id: targetPid,
+                slug,
+              }
+            });
+            if (res?.found) {
+              // déjà présent côté cible → on skip
+              skipped++;
+              continue;
+            }
+          } catch {
+            // si l’endpoint n’est pas dispo, on ignore et on tente la duplication
+          }
+
+          // 2) Dupliquer côté cible
+          try {
+            await http.post(`services/${id}/duplicate`, { target_page_id: targetPid });
+            created++;
+          } catch (_e) {
+            failed++;
+          }
+        }
+
+        // Résumé
+        const msg = fromLang === 'fr'
+          ? `Duplication terminée : ${created} créé(s), ${skipped} ignoré(s), ${failed} échec(s).`
+          : `Done: ${created} created, ${skipped} skipped, ${failed} failed.`;
+
+        if (failed > 0) this.toast?.error(msg); else this.toast?.success(msg);
+
+        // Rafraîchir badges
+        await this.refreshLinkMap();
+
+        // (Optionnel) demander au parent de rafraîchir
+        this.$emit('saved');
+      } catch (e) {
+        this.toast?.error(e?.response?.data?.message || e?.message || 'Erreur duplication.');
+      } finally {
+        this.isDuplicating = false;
+      }
+    },
+
+    // Renvoie 'linked' | 'unlinked' | 'missing'
+    serviceKeyStatus(s) {
+      const key = s?.service_key;
+      if (!key) return 'missing';
+      return this.linkedKeys.has(key) ? 'linked' : 'unlinked';
+    },
+
+    // Va chercher la liste des services de la langue cible et construit l’ensemble des service_key
+    async refreshLinkMap() {
+      try {
+        this.linkStatusLoading = true;
+        const toLang = this.otherLang();
+        const targetPid = await this.ensurePageIdForLang(toLang);
+        this.targetPageId = targetPid;
+
+        const { data } = await http.get('services', { params: { page_id: targetPid } });
+        const targetServices = Array.isArray(data?.services) ? data.services : [];
+
+        const set = new Set();
+        for (const s of targetServices) {
+          if (s?.service_key) set.add(s.service_key);
+        }
+        this.linkedKeys = set;
+      } catch (e) {
+        // En cas d'erreur, on vide le set pour éviter des faux positifs
+        this.linkedKeys = new Set();
+      } finally {
+        this.linkStatusLoading = false;
+      }
+    },
+
+
+
+
+
+    // --- Bulk duplicate (UX)
+    persistDupSkipAsk() {
+      localStorage.setItem("svc_dup_skip", JSON.stringify(this.dupSkipAsk));
+    },
+
+
+    requestDuplicateOne(idx) {
+      const svc = this.editableServices[idx];
+      const sid = this.resolveServiceId(svc);
+      if (!sid) {
+        this.toast?.info(this.langue === 'fr'
+          ? "Enregistre d’abord ce service (il doit avoir un ID)."
+          : "Please save this service first (it needs an ID).");
+        return;
+      }
+      // Bypass si "Ne plus demander"
+      if (this.dupSkipAsk) {
+        this.duplicateToOtherLang(idx, { noConfirm: true });
+        return;
+      }
+      this.dupOne = { show: true, index: idx, title: svc?.titre || 'Service', loading: false };
+
+    },
+
+
+
+    async confirmDuplicateOne() {
+      const idx = this.dupOne.index;
+      this.dupOne.loading = true;
+      try {
+        await this.duplicateToOtherLang(idx, { noConfirm: true });
+      } finally {
+        this.dupOne.loading = false;
+        this.dupOne.show = false;
+      }
+    },
+
+    requestDuplicateAll() {
+      const count = this.editableServices.filter(s => this.resolveServiceId(s)).length;
+      if (!count) {
+        this.toast?.info(this.langue === 'fr'
+          ? "Aucun service enregistré à dupliquer."
+          : "No saved services to duplicate.");
+        return;
+      }
+      // Bypass si "Ne plus demander"
+      if (this.dupSkipAsk) {
+        this.duplicateAllToOtherLang({ noConfirm: true });
+        return;
+      }
+      this.dupAll = { show: true, count, loading: false };
+    },
+
+    async confirmDuplicateAll() {
+      this.dupAll.loading = true;
+      try {
+        this.dupAll.show = false;
+        await this.duplicateAllToOtherLang({ noConfirm: true });
+      } finally {
+        this.dupAll.loading = false;
+      }
+    },
+
+
+
   },
   mounted() {
     this.ensureLocalKeys();
@@ -716,6 +1096,9 @@ export default {
       }
     };
     window.addEventListener("keydown", this._onKeydown);
+
+    // 🔥 charger la map de liens i18n au montage
+    this.refreshLinkMap();
   },
   beforeUnmount() {
     if (this._onKeydown) window.removeEventListener("keydown", this._onKeydown);

@@ -163,6 +163,7 @@
 <script>
 import { mapGetters } from "vuex";
 import http, { apiUrl } from "@/api/http";
+import { fetchPageIdByCode } from "@/utils/pageUtils";
 
 export default {
   name: "HighHeader",
@@ -172,6 +173,7 @@ export default {
       isMobileMenuOpen: false,
       isLangDropdownOpen: false,
       scrolled: false,
+      _unwatch: null,
     };
   },
   computed: {
@@ -182,25 +184,24 @@ export default {
     },
   },
   methods: {
-async fetchPages(lang) {
-  const l = String(lang || this.langue || "fr").trim(); // utiliser toujours l
-  if (!l) return;
-
-  try {
-    const url = `${apiUrl("GlobalContent")}?type=navHeader&langue=${encodeURIComponent(l)}`;
-    const { data } = await http.get(url); // bien destructurer data
-    this.navLinks = Array.isArray(data?.boutons) ? data.boutons : [];
-  } catch (e) {
-    console.error("Erreur chargement nav:", e);
-  }
-},
+    async fetchPages(lang) {
+      const l = String(lang || this.langue || "fr").trim();
+      if (!l) return;
+      try {
+        const url = `${apiUrl("GlobalContent")}?type=navHeader&langue=${encodeURIComponent(l)}`;
+        const { data } = await http.get(url);
+        this.navLinks = Array.isArray(data?.boutons) ? data.boutons : [];
+      } catch (e) {
+        console.error("Erreur chargement nav:", e);
+      }
+    },
 
     isExternal(path) {
       return /^https?:\/\//i.test(String(path || ""));
     },
     ensureLocalePrefix(path, lang) {
       if (!path) return `/${lang}`;
-      if (this.isExternal(path)) return path; // lien externe
+      if (this.isExternal(path)) return path;
       if (/^\/(fr|en)\b/.test(path)) return path.replace(/^\/(fr|en)/, `/${lang}`);
       return path.startsWith("/") ? `/${lang}${path}` : `/${lang}/${path}`;
     },
@@ -211,19 +212,66 @@ async fetchPages(lang) {
       this.$store.commit("setLangue", lang);
       localStorage.setItem("locale", lang);
     },
-    changeLanguage(lang) {
+
+    // === Patch multi-lang pour les pages détail service =====================
+
+    // Extrait { lang, slug } si on est sur "/:lang/services/:slug"
+    parseServiceDetailPath(path) {
+      const m = /^\/(fr|en)\/services\/([^\/?#]+)/i.exec(String(path || ""));
+      if (!m) return null;
+      return { lang: m[1], slug: decodeURIComponent(m[2]) };
+    },
+
+    // Résout le slug cible via l’API /service-detail/resolve-slug
+    async resolveDetailSlugForLang(targetLang) {
+      const info = this.parseServiceDetailPath(this.$route.path);
+      if (!info) return null; // pas une page détail
+      try {
+        // La section Services vit sur la page "home" (adapte si nécessaire)
+        const src = await fetchPageIdByCode("home", info.lang);
+        const dst = await fetchPageIdByCode("home", targetLang);
+        const source_page_id = Number(typeof src === "number" ? src : (src?.page_id ?? src?.id));
+        const target_page_id = Number(typeof dst === "number" ? dst : (dst?.page_id ?? dst?.id));
+        if (!Number.isFinite(source_page_id) || !Number.isFinite(target_page_id)) return null;
+
+        const { data } = await http.get("service-detail/resolve-slug", {
+          params: { source_page_id, target_page_id, slug: info.slug },
+        });
+        return data?.found && data?.slug ? String(data.slug) : null;
+      } catch {
+        return null;
+      }
+    },
+
+    async changeLanguage(lang) {
       this.isLangDropdownOpen = false;
       this.setLanguage(lang);
+
       const current = this.$route.path || "/";
-      const next = current.replace(/^\/(fr|en)/, `/${lang}`);
+      const isDetail = this.parseServiceDetailPath(current);
+
+      if (isDetail) {
+        // On est sur une page détail → tente de résoudre le slug dans la langue cible
+        const resolved = await this.resolveDetailSlugForLang(lang);
+        const targetSlug = resolved || isDetail.slug; // fallback: même slug si non trouvé
+        const next = `/${lang}/services/${encodeURIComponent(targetSlug)}`;
+        if (next !== current) this.$router.push(next);
+        this.fetchPages(lang);
+        return;
+      }
+
+      // Chemin “normal”
+      const next = /^\/(fr|en)\b/.test(current)
+        ? current.replace(/^\/(fr|en)/, `/${lang}`)
+        : `/${lang}`;
       if (next !== current) this.$router.push(next);
       this.fetchPages(lang);
     },
+
     toggleLangDropdown() {
       this.isLangDropdownOpen = !this.isLangDropdownOpen;
     },
     handleClickOutside(e) {
-      // ferme le dropdown langue si clic ailleurs
       const wrap = this.$el;
       if (wrap && !wrap.contains(e.target)) this.isLangDropdownOpen = false;
     },
@@ -238,7 +286,6 @@ async fetchPages(lang) {
       this.scrolled = window.scrollY > 4;
     },
     hoverUnderlineClass() {
-      // pour compat template (on garde le hook si tu l’utilisais)
       return "opacity-100";
     },
   },
@@ -246,9 +293,8 @@ async fetchPages(lang) {
     const lang = localStorage.getItem("locale") || "fr";
     this.setLanguage(lang);
     this.fetchPages(lang);
-    document.addEventListener("click", this.handleClickOutside);
 
-    // Ombre dynamique au scroll
+    document.addEventListener("click", this.handleClickOutside);
     this.onScroll();
     window.addEventListener("scroll", this.onScroll, { passive: true });
 
@@ -265,6 +311,7 @@ async fetchPages(lang) {
   },
 };
 </script>
+
 
 <style scoped>
 /* Transition du menu mobile */
