@@ -72,7 +72,8 @@
     <teleport to="body">
       <component v-if="isModalOpen && currentModal" :is="currentModalComponent" :key="'edit-' + currentModal"
         :data="editableData" :langue="currentLang" :page-id="resolvedPageId" :page-code="currentPageCode"
-        @close="closeModal" @save="handleChildSave" @saved="handleSavedFromChild" @content-deleted="handleDelete" />
+        @close="closeModal" @save="handleChildSave" @saved="handleSavedFromChild" @content-deleted="handleDelete"
+        @open-detail="openServiceDetailModal" />
     </teleport>
   </div>
 </template>
@@ -401,6 +402,14 @@ export default {
       body.style.paddingRight = this._prevPaddingRight || '';
       this._scrollLocked = false;
     },
+    openServiceDetailModal(payload) {
+      // payload attendu: { contenu_id, slug, titre, hero_fallback?:{image_url,alt}, page_id, langue }
+      this.closeModal();                               // on ferme le modal courant (Services)
+      this.currentModal = "ServiceDetail";    // on ouvre le modal de détails
+      this.editableData = payload;                     // on passe le contexte au modal
+      this.isModalOpen = true;
+    }
+
   },
 };
 </script>

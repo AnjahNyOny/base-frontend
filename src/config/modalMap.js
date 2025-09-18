@@ -16,6 +16,9 @@ import ContactEditModal from '@/components/Admin_Component/Modals/ContactModals/
 import FooterEditModal from '@/components/Admin_Component/Modals/GlobalEditModal/FooterEditModal.vue';
 import TemoignageEditModal from '@/components/Admin_Component/Modals/GlobalEditModal/TemoignageEditModal.vue';
 
+import ServiceDetailEditModal from '@/components/Admin_Component/Modals/ServiceDetailEditModal.vue';
+
+
 
 export default {
   HeroComponent: HeroEditModal,
@@ -35,4 +38,6 @@ export default {
   contactEdit: ContactEditModal,
   testimonialsEdit: TemoignageEditModal,
   footerEdit: FooterEditModal,
+
+  ServiceDetail: ServiceDetailEditModal,
 };

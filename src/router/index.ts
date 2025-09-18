@@ -69,6 +69,11 @@ const VisitorPortfolio = () =>
 const VisitorContact = () =>
   import(/* webpackChunkName: "visitor-contact" */ "../views/Visitor/ContactView.vue");
 
+// Vue détail Service (visitor)
+const ServiceDetailView = () =>
+  import(/* webpackChunkName: "visitor-service-detail" */ "../views/Visitor/ServiceDetailView.vue");
+
+
 // Auth
 const LoginView = () =>
   import(/* webpackChunkName: "auth" */ "../views/Login.vue");
@@ -192,6 +197,17 @@ const routes: Array<RouteRecordRaw> = [
         component: VisitorContact,
         meta: { title: "Contact" },
       },
+      {
+        path: "services/:slug",
+        name: "service-detail",
+        component: ServiceDetailView,
+        props: route => ({
+          lang: String(route.params.langue || 'fr'),
+          slug: String(route.params.slug || ''),
+        }),
+        meta: { title: "Service" },
+      },
+
       {
         path: ":pathMatch(.*)*",
         name: "NotFound",

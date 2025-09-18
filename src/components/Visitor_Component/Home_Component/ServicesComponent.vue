@@ -17,14 +17,13 @@
 
     <!-- En-tête -->
     <div class="text-center">
-      <!-- <div class="max-w-2xl mx-auto text-center relative mb-2 title-fade-band"> -->
-      <div class="max-w-2xl mx-auto text-center relative mb-2 ">
+      <div class="max-w-2xl mx-auto text-center relative mb-2 title-fade-band">
         <h2
           class="relative z-10 text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-brand-700 via-indigo-700 to-brand-600 bg-clip-text text-transparent"
         >
           {{ serviceTitle?.titre || (effectiveLang === 'en' ? 'What We Do Best' : 'Ce que nous faisons de mieux') }}
         </h2>
-        <p v-if="serviceTitle?.description" class="mt-4 max-w-3xl mx-auto text-base sm:text-lg text-slate-600 ">
+        <p v-if="serviceTitle?.description" class="mt-4 max-w-3xl mx-auto text-base sm:text-lg text-slate-600">
           {{ serviceTitle.description }}
         </p>
       </div>
@@ -64,8 +63,8 @@
       <!-- Cartes -->
       <article
         v-else
-        v-for="srv in services"
-        :key="srv.id || srv.titre || srv.image_url"
+        v-for="(srv, index) in services"
+        :key="srv?.id || srv?.slug || srv?.titre || srv?.image_url || index"
         class="group relative rounded-3xl overflow-hidden bg-white ring-1 ring-slate-200
                shadow-[0_24px_60px_-30px_rgba(29,78,216,.18)]
                hover:shadow-[0_36px_80px_-30px_rgba(29,78,216,.28)]
@@ -114,7 +113,7 @@
 
           <div class="mt-auto pt-4 flex justify-end">
             <router-link
-              :to="srv.action || primaryCta || '#'"
+              :to="makeServiceLink(srv)"
               class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-semibold
                      text-white bg-blue-600 hover:bg-blue-700 active:scale-[.98]
                      shadow-[0_10px_30px_-12px_rgba(29,78,216,.55)] transition"
@@ -219,12 +218,11 @@ export default {
     },
   },
   methods: {
-    /* ---------- ICONES: helpers basés sur token icon_alt ---------- */
+    /* ---------- ICONES: helpers ---------- */
     isIconToken(v) {
       return typeof v === "string" && v.trim().toLowerCase().startsWith("icon:");
     },
     iconClassFromToken(token) {
-      // "icon:fa-solid fa-microchip" -> "fa-solid fa-microchip"
       const fallback = "fa-solid fa-briefcase";
       if (!this.isIconToken(token)) return fallback;
       const raw = token.slice(5).trim();
@@ -238,7 +236,6 @@ export default {
       return fallback;
     },
     iconClassFromService(srv = {}) {
-      // Priorité : srv.icon_alt ; fallback tolérant srv.alt s'il contient un token (pour legacy)
       const tok = srv.icon_alt || (this.isIconToken(srv.alt) ? srv.alt : null);
       return this.iconClassFromToken(tok);
     },
@@ -246,11 +243,11 @@ export default {
       return srv.titre || "Service";
     },
     imageAlt(srv = {}) {
-      // Si alt est un token icône (legacy), on ne l'utilise pas comme alt d'image
       if (this.isIconToken(srv.alt)) return srv.titre || "Service";
       return srv.alt || srv.titre || "Service";
     },
 
+    /* ---------- Data fetching ---------- */
     async autoResolveAndFetch() {
       try {
         if (this.pageId) {
@@ -281,7 +278,6 @@ export default {
       try {
         const { data } = await http.get("services", { params: { page_id: pid } });
         this.serviceTitle = data?.serviceTitle || {};
-        // Backend renvoie pour chaque service : image_url, alt (image), icon_alt (token icône)
         const raw = Array.isArray(data?.services) ? data.services : [];
         this.services = raw.map((s) => ({ ...s }));
         this.serviceButtons = Array.isArray(data?.boutons) ? data.boutons : [];
@@ -294,11 +290,33 @@ export default {
         this.loading = false;
       }
     },
+
+    /* ---------- Links ---------- */
+    isExternal(href) {
+      return /^https?:\/\//i.test(String(href || ""));
+    },
+    ensureLocalePrefix(path) {
+      if (!path) return this.primaryCta || "#";
+      if (this.isExternal(path)) return path;
+      const lang = this.effectiveLang === "en" ? "en" : "fr";
+      if (/^\/(fr|en)\b/.test(path)) return path.replace(/^\/(fr|en)/, `/${lang}`);
+      return path.startsWith("/") ? `/${lang}${path}` : `/${lang}/${path}`;
+    },
+    makeServiceLink(srv) {
+      if (srv && typeof srv === "object") {
+        if (srv.slug && String(srv.slug).trim()) {
+          return { name: "service-detail", params: { langue: this.effectiveLang, slug: srv.slug } };
+        }
+        if (srv.action && String(srv.action).trim()) {
+          return this.ensureLocalePrefix(srv.action);
+        }
+      }
+      return this.primaryCta || "#";
+    },
+
+    /* ---------- UI ---------- */
     editServices() {
-      this.$emit("edit", {
-        serviceTitle: this.serviceTitle,
-        services: this.services,
-      });
+      this.$emit("edit", { serviceTitle: this.serviceTitle, services: this.services });
     },
     addServices() {
       this.$emit("add");
