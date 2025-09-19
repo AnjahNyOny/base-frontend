@@ -216,6 +216,12 @@ export default {
     effectivePageCode() {
       if (!this.pageId) this.autoResolveAndFetch();
     },
+    // 🔁 Quand on toggle le mode édition, on re-charge pour inclure/retirer les drafts
+    isEditMode() {
+      if (Number.isFinite(this._resolvedPageId)) {
+        this.fetchByPageId(this._resolvedPageId);
+      }
+    },
   },
   methods: {
     /* ---------- ICONES: helpers ---------- */
@@ -276,10 +282,22 @@ export default {
     async fetchByPageId(pid) {
       this.loading = true;
       try {
-        const { data } = await http.get("services", { params: { page_id: pid } });
+        // 👇 Inclut les brouillons en mode édition
+        const params = { page_id: pid, ...(this.isEditMode ? { includeDraft: 1 } : {}) };
+        const { data } = await http.get("services", { params });
+
         this.serviceTitle = data?.serviceTitle || {};
+
         const raw = Array.isArray(data?.services) ? data.services : [];
-        this.services = raw.map((s) => ({ ...s }));
+        // 👇 Ajoute un badge visuel si brouillon (uniquement en édition)
+        this.services = raw.map((s) => ({
+          ...s,
+          badge:
+            this.isEditMode && s.status === "draft"
+              ? (this.effectiveLang === "en" ? "Draft" : "Brouillon")
+              : s.badge,
+        }));
+
         this.serviceButtons = Array.isArray(data?.boutons) ? data.boutons : [];
       } catch (error) {
         console.error("Erreur Services (page_id):", error);
@@ -303,13 +321,12 @@ export default {
       return path.startsWith("/") ? `/${lang}${path}` : `/${lang}/${path}`;
     },
     makeServiceLink(srv) {
-  if (srv?.slug) {
-    return { name: 'service-detail', params: { langue: this.effectiveLang, slug: srv.slug } }
-  }
-  if (srv?.action) return this.localized(srv.action)
-  return this.primaryCta || '#'
-},
-
+      if (srv?.slug) {
+        return { name: 'service-detail', params: { langue: this.effectiveLang, slug: srv.slug } };
+      }
+      if (srv?.action) return this.ensureLocalePrefix(srv.action); // ✅ fix ici
+      return this.primaryCta || '#';
+    },
 
     /* ---------- UI ---------- */
     editServices() {

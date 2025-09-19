@@ -73,6 +73,8 @@ const VisitorContact = () =>
 const ServiceDetailView = () =>
   import(/* webpackChunkName: "visitor-service-detail" */ "../views/Visitor/ServiceDetailView.vue");
 
+const ServiceByTagView = () =>
+  import(/* webpackChunkName: "visitor-service-by-tag" */ "../views/Visitor/ServiceByTagView.vue");
 
 // Auth
 const LoginView = () =>
@@ -201,13 +203,31 @@ const routes: Array<RouteRecordRaw> = [
         path: 'services/:slug',
         name: 'service-detail',
         component: ServiceDetailView,
-        props: route => ({
-          // on forwarde à la vue un prop "lang" cohérent avec le reste du code
-          lang: (route.params.langue as string) || 'fr',
-          slug: route.params.slug as string,
-        }),
+        // props: route => ({
+        //   // on forwarde à la vue un prop "lang" cohérent avec le reste du code
+        //   lang: (route.params.langue as string) || 'fr',
+        //   slug: route.params.slug as string,
+        // }),
 
         meta: { title: "Service" },
+      },
+      {
+        path: 'services/tag/:tag',
+        name: 'services-by-tag',
+        component: ServiceByTagView,
+        // ⚠️ le guard global `beforeEach` (title) s'exécute avant les `beforeEnter` de route.
+        // Du coup on pose le titre directement ici pour être certain qu'il soit correct.
+        beforeEnter: (to, _from, next) => {
+          const tag = decodeURIComponent(String(to.params.tag || ''));
+          const lang = String(to.params.langue || 'en');
+          const baseTitle = 'H&S Conseil';
+          const pageTitle = lang === 'fr'
+            ? `#${tag} — Services`
+            : `#${tag} — Services`;
+          document.title = `${pageTitle} - ${baseTitle}`;
+          next();
+        },
+        meta: { title: 'Services' },
       },
 
       {
