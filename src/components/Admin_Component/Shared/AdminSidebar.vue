@@ -58,6 +58,18 @@
             </a>
           </RouterLink>
         </li>
+        <!-- Services -->
+        <li>
+          <RouterLink to="/admin/services" custom v-slot="{ href, navigate, isExactActive }">
+            <a :href="href" @click="navigate" :class="linkClass(isExactActive, collapsed)" title="Services">
+              <span class="active-accent" aria-hidden="true"></span>
+              <i class="fa-solid fa-comment-dots nav-ico"></i>
+              <span v-if="!collapsed" class="nav-label">Services</span>
+              <span v-else class="sr-only">Services</span>
+              <span v-if="collapsed" class="tooltip">Services</span>
+            </a>
+          </RouterLink>
+        </li>
       </ul>
     </nav>
 
