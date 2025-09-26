@@ -2,14 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Utilitaires globaux pour l’admin */
-/* .admin-sticky { position: sticky; top: var(--hh); z-index: 30; }
-.admin-affix  { position: fixed;  top: var(--hh); left: var(--sbw); right: 0; z-index: 45; } */
-
 /* Fond global clair + couleur de texte par défaut */
 @layer base {
+  html {
+    /* Roboto par défaut partout */
+    font-family: theme('fontFamily.sans');
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   body {
     @apply bg-ink-50 text-ink-800;
+  }
+
+  /* Montserrat pour les titres */
+  h1, h2, h3, h4 {
+    font-family: theme('fontFamily.heading');
+    letter-spacing: -0.01em;
   }
 }
 
@@ -18,4 +27,8 @@
   .app-card {
     @apply bg-white rounded-2xl shadow-card border border-gray-100;
   }
+
+  /* Utilitaire pour utiliser Ubuntu ponctuellement */
+  .font-alt { font-family: theme('fontFamily.alt'); }
+  /* (et Tailwind te génère aussi .font-heading automatiquement) */
 }

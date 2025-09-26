@@ -4,7 +4,7 @@
     <div class="absolute top-4 right-4 z-30" v-if="isEditMode">
       <button
         @click="editHero"
-        class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-ink-800 bg-white/90 border border-ink-200 rounded-xl shadow-sm hover:bg-ink-50 hover:text-brand-600 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+        class="flex font-alt items-center gap-2 px-4 py-2 text-sm font-semibold text-ink-800 bg-white/90 border border-ink-200 rounded-xl shadow-sm hover:bg-ink-50 hover:text-brand-600 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
       >
         <i class="fa-solid fa-pen-to-square text-brand-600"></i>
         <span>Éditer</span>

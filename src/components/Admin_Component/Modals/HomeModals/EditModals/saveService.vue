@@ -1,577 +1,797 @@
 <template>
-  <!-- Backdrop -->
-  <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
-    @keydown.esc="$emit('close')"
-    tabindex="-1"
-  >
-    <!-- Modal card -->
-    <div
-      class="relative w-11/12 md:w-4/5 lg:w-[1000px] max-h-[90vh] overflow-hidden rounded-2xl bg-white/95 backdrop-blur border border-gray-100 shadow-2xl animate-[modalIn_.2s_ease-out]"
-      role="dialog"
-      aria-modal="true"
-    >
-      <!-- Header -->
-      <div class="relative px-6 sm:px-8 pt-6 pb-4 border-b border-gray-100">
-        <div class="flex items-start gap-3">
-          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
-            <i class="fa-solid fa-pen-ruler"></i>
-          </span>
-          <div class="min-w-0">
-            <h2 class="text-xl sm:text-2xl font-bold text-ink-900 leading-tight flex items-center gap-2">
-              {{ headerTitle }}
-              <span
-                v-if="form.status === 'draft'"
-                class="inline-flex items-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200 px-2 py-0.5 text-[11px] font-semibold"
-              >
-                <i class="fa-solid fa-triangle-exclamation mr-1"></i>
-                {{ isEn ? 'Draft' : 'Brouillon' }}
-              </span>
-            </h2>
-            <p class="text-ink-500 text-sm truncate">
-              <span class="font-mono text-[12px]">/{{ lang }}/services/{{ context.slug }}</span>
-            </p>
+  <div class="min-h-screen bg-slate-50">
+    <!-- Topbar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-3">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+          <i class="fa-solid fa-layer-group"></i>
+        </span>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-semibold text-slate-900 truncate">Service Studio</h1>
+          <p class="text-[12px] text-slate-500">
+            Section Services + Détails (markdown, SEO, tags, assets, i18n, statut & duplication)
+          </p>
+        </div>
+
+        <!-- Langue / Page / Prévisualisation brouillons -->
+        <div class="ml-auto flex items-center gap-2">
+          <div class="hidden md:flex items-center gap-2 mr-2">
+            <select v-model="state.lang" class="rounded-full border px-3 py-1.5 text-sm">
+              <option value="fr">FR</option>
+              <option value="en">EN</option>
+            </select>
+            <label class="ml-2 inline-flex items-center gap-2 text-[12px] text-slate-700">
+              <input type="checkbox" v-model="ui.includeDraft" class="rounded" />
+              {{ isEN ? 'Preview drafts' : 'Prévisualiser les brouillons' }}
+            </label>
           </div>
 
-          <div class="ml-auto flex items-center gap-2">
-            <a
-              v-if="publicHref"
-              :href="publicHref"
-              target="_blank"
-              rel="noopener"
-              class="inline-flex items-center gap-2 h-9 px-3 rounded-full text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200"
-              :title="isEn ? 'Open public page' : 'Ouvrir la page publique'"
-            >
-              <i class="fa-regular fa-eye"></i>
-              {{ isEn ? 'Preview' : 'Aperçu' }}
-            </a>
+          <!-- Actions globales -->
+          <button class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium bg-white border hover:bg-slate-50">
+            <i class="fa-regular fa-eye"></i> {{ isEN ? 'Preview' : 'Prévisualiser' }}
+          </button>
+          <button class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700">
+            <i class="fa-solid fa-cloud-arrow-up"></i> {{ isEN ? 'Publish' : 'Publier' }}
+          </button>
+          <button class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700">
+            <i class="fa-solid fa-floppy-disk"></i> {{ isEN ? 'Save' : 'Enregistrer' }}
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main grid -->
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 grid grid-cols-12 gap-6">
+      <!-- Sidebar: Liste services + bulk tools -->
+      <aside class="col-span-12 lg:col-span-3">
+        <div class="rounded-2xl border bg-white shadow-sm">
+          <div class="p-4 border-b">
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input v-model="ui.search" :placeholder="isEN ? 'Search…' : 'Rechercher…'"
+                       class="w-full rounded-full border pl-9 pr-3 py-2 text-sm" />
+              </div>
+              <button class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium bg-ink-100 hover:bg-ink-200">
+                <i class="fa-solid fa-plus"></i>
+                {{ isEN ? 'New' : 'Nouveau' }}
+              </button>
+            </div>
+
+            <div class="mt-3 flex items-center gap-2 text-[12px] text-slate-600">
+              <label class="inline-flex items-center gap-1">
+                <input type="checkbox" v-model="ui.onlyDraft" class="rounded" />
+                Drafts
+              </label>
+              <label class="inline-flex items-center gap-1">
+                <input type="checkbox" v-model="ui.onlyPublished" class="rounded" />
+                Published
+              </label>
+              <span class="ml-auto text-slate-400">{{ isEN ? 'Drag to reorder' : 'Glisser pour ordonner' }}</span>
+            </div>
+
+            <!-- Bulk duplication -->
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <button @click="openConfirm('dupAll')"
+                      class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium bg-white border hover:bg-slate-50">
+                <i class="fa-solid fa-language"></i>
+                {{ isEN ? 'Duplicate all → ' + otherLang.toUpperCase() : 'Tout → ' + otherLang.toUpperCase() }}
+              </button>
+              <label class="inline-flex items-center gap-2 text-[11px] text-ink-600 select-none">
+                <input type="checkbox" v-model="prefs.skipConfirmDup" class="rounded border-ink-300" />
+                {{ isEN ? 'Don’t ask again' : 'Ne plus demander' }}
+              </label>
+            </div>
+          </div>
+
+<!-- Liste -->
+<nav class="p-2 max-h-[calc(100vh-300px)] overflow-auto">
+  <div
+    v-for="s in filteredServices"
+    :key="s.id"
+    class="group rounded-xl border mb-2 transition"
+    :class="selected?.id===s.id
+      ? 'border-brand-200 ring-2 ring-brand-100 bg-brand-50/40'
+      : 'border-slate-200 bg-white hover:bg-slate-50'">
+
+    <div class="flex items-start gap-2 px-3 py-3">
+      <span class="mt-1 text-slate-300 cursor-grab">
+        <i class="fa-solid fa-grip-vertical"></i>
+      </span>
+
+      <button @click="selectService(s)" class="text-left min-w-0 flex-1">
+        <!-- Titre seul -->
+        <div class="font-medium text-slate-900 truncate">
+          {{ s.titre }}
+        </div>
+
+        <!-- Badges sous le titre -->
+        <div class="mt-1 flex flex-wrap items-center gap-1.5">
+          <!-- Statut -->
+          <span
+            class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ring-1"
+            :class="s.status==='draft'
+              ? 'bg-amber-50 text-amber-700 ring-amber-200'
+              : 'bg-emerald-50 text-emerald-700 ring-emerald-200'">
+            <i :class="s.status==='draft' ? 'fa-regular fa-file-lines' : 'fa-solid fa-check'"></i>
+            {{ s.status }}
+          </span>
+
+          <!-- Badge i18n (liés / non liés / manquant) -->
+          <span
+            class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ring-1"
+            :class="s.i18n==='linked'
+              ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+              : s.i18n==='unlinked'
+                ? 'bg-amber-50 text-amber-700 ring-amber-200'
+                : 'bg-ink-100 text-ink-700 ring-ink-200'">
+            <i :class="s.i18n==='linked'
+                ? 'fa-solid fa-link'
+                : s.i18n==='unlinked'
+                  ? 'fa-solid fa-unlink'
+                  : 'fa-regular fa-circle-question'"></i>
+            {{ s.i18n }}
+          </span>
+        </div>
+
+        <!-- Slug (toujours en dessous) -->
+        <p class="mt-1 text-[12px] text-slate-500 truncate">
+          {{ s.slug }}
+        </p>
+      </button>
+    </div>
+  </div>
+</nav>
+
+        </div>
+      </aside>
+
+
+<!-- Éditeur -->
+<section class="col-span-12 lg:col-span-6">
+  <div class="rounded-2xl border bg-white shadow-sm">
+    <!-- Tabs -->
+    <div class="px-4 sm:px-5 py-4 border-b">
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- on cache l’onglet SEO s’il est encore dans tabs -->
+        <button
+          v-for="t in tabs.filter(tt => tt.key !== 'seo')"
+          :key="t.key"
+          @click="ui.tab = t.key"
+          class="px-3 py-2 text-sm rounded-full transition"
+          :class="ui.tab===t.key
+            ? 'bg-slate-900 text-white shadow-sm'
+            : 'bg-slate-100 hover:bg-slate-200 text-slate-700'">
+          <i :class="t.icon" class="mr-1"></i>{{ t.label }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Panels -->
+    <div class="p-4 sm:p-5 space-y-6">
+      <!-- Carte -->
+      <div v-if="ui.tab==='card'" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <!-- Titre -->
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-medium text-slate-500 mb-1">{{ isEN ? 'Title' : 'Titre' }}</label>
+          <input
+            class="w-full rounded-lg border px-3 py-2 focus:ring-2 focus:ring-brand-300 focus:border-brand-400"
+            :value="selected?.titre"
+            placeholder="Integrations & APIs"
+          />
+        </div>
+
+        <!-- Description -->
+        <div class="sm:col-span-2">
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-medium text-slate-500">Description (≤ 300)</label>
+            <span class="text-[11px] text-slate-400">
+              {{ (selected?.description || '').length }}/300
+            </span>
+          </div>
+          <textarea
+            rows="4"
+            class="w-full rounded-lg border px-3 py-2 focus:ring-2 focus:ring-brand-300 focus:border-brand-400"
+            :value="selected?.description"
+            placeholder="Bref descriptif…"
+          ></textarea>
+        </div>
+
+        <!-- Image + Alt -->
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Image URL</label>
+          <div class="flex gap-2">
+            <input
+              class="flex-1 rounded-lg border px-3 py-2 focus:ring-2 focus:ring-brand-300 focus:border-brand-400"
+              :value="selected?.image_url"
+              placeholder="/uploads/…"
+            />
             <button
-              @click="$emit('close')"
-              class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-ink-400 hover:text-ink-700 hover:bg-ink-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-              aria-label="Fermer"
+              class="rounded-lg px-3 py-2 border bg-white hover:bg-slate-50"
+              title="Ouvrir la bibliothèque"
             >
-              <i class="fas fa-xmark"></i>
+              <i class="fa-regular fa-images"></i>
+            </button>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-400">
+            {{ isEN ? 'Alt is required if an image is set' : 'Alt requis si une image est fournie' }}
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Alt</label>
+          <input
+            class="w-full rounded-lg border px-3 py-2 focus:ring-2 focus:ring-brand-300 focus:border-brand-400"
+            :value="selected?.alt"
+            placeholder="Texte alternatif"
+          />
+        </div>
+
+        <!-- Icône -->
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-medium text-slate-500 mb-1">Icône (token)</label>
+          <div class="flex gap-2">
+            <input
+              class="flex-1 rounded-lg border px-3 py-2 focus:ring-2 focus:ring-brand-300 focus:border-brand-400"
+              :value="selected?.icon_alt"
+              placeholder="icon:fa-solid fa-cloud"
+            />
+            <button
+              class="rounded-lg px-3 py-2 border bg-white hover:bg-slate-50"
+              title="Parcourir les icônes"
+            >
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </button>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-400">
+            {{ isEN ? 'Displays a small icon badge on the card' : 'Affiche une puce d’icône sur la carte' }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Détails -->
+      <div v-else-if="ui.tab==='details'" class="space-y-4">
+        <!-- Excerpt -->
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Excerpt</label>
+          <input
+            class="w-full rounded-lg border px-3 py-2 focus:ring-2 focus:ring-brand-300 focus:border-brand-400"
+            placeholder="Résumé court…"
+            :value="detail.excerpt"
+          />
+        </div>
+
+        <!-- Markdown -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-medium text-slate-500">Body (Markdown)</label>
+            <div class="inline-flex rounded-full bg-slate-100 p-1">
+              <button
+                @click="ui.md='edit'"
+                class="px-3 py-1.5 text-sm rounded-full"
+                :class="ui.md==='edit' ? 'bg-white shadow' : ''"
+              >{{ isEN ? 'Edit' : 'Édition' }}</button>
+              <button
+                @click="ui.md='preview'"
+                class="px-3 py-1.5 text-sm rounded-full"
+                :class="ui.md==='preview' ? 'bg-white shadow' : ''"
+              >{{ isEN ? 'Preview' : 'Aperçu' }}</button>
+              <button
+                @click="ui.md='split'"
+                class="px-3 py-1.5 text-sm rounded-full"
+                :class="ui.md==='split' ? 'bg-white shadow' : ''"
+              >Split</button>
+            </div>
+          </div>
+
+          <!-- Édition -->
+          <div v-if="ui.md==='edit'">
+            <textarea
+              rows="12"
+              class="w-full rounded-lg border px-3 py-2 font-mono text-[13px] focus:ring-2 focus:ring-brand-300 focus:border-brand-400"
+              placeholder="# Titre\n\nDu contenu en **Markdown**…"
+            ></textarea>
+          </div>
+
+          <!-- Aperçu -->
+          <div v-else-if="ui.md==='preview'" class="prose prose-slate max-w-none border rounded-lg p-4">
+            <h2>Titre</h2>
+            <p>Prévisualisation *statique* pour la maquette.</p>
+          </div>
+
+          <!-- Split -->
+          <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <textarea
+              rows="14"
+              class="w-full rounded-lg border px-3 py-2 font-mono text-[13px] focus:ring-2 focus:ring-brand-300 focus:border-brand-400"
+            ></textarea>
+            <div class="prose prose-slate max-w-none border rounded-lg p-4">
+              <h2>Titre</h2>
+              <p>Aperçu statique de démonstration.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assets -->
+      <div v-else-if="ui.tab==='assets'" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <!-- Hero -->
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-medium text-slate-500 mb-1">Hero image URL</label>
+          <div class="flex gap-2">
+            <input
+              class="flex-1 rounded-lg border px-3 py-2 focus:ring-2 focus:ring-brand-300 focus:border-brand-400"
+              placeholder="/uploads/…"
+              :value="detail.hero_image_url"
+            />
+            <button class="rounded-lg px-3 py-2 border bg-white hover:bg-slate-50" title="Ouvrir la bibliothèque">
+              <i class="fa-regular fa-images"></i>
+            </button>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-400">
+            {{ isEN ? 'If empty, the card image will be used' : "Si vide, l’image de carte sera utilisée" }}
+          </p>
+        </div>
+
+        <!-- Galerie -->
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-medium text-slate-500 mb-2">Galerie</label>
+          <div class="grid grid-cols-3 gap-3">
+            <div
+              v-for="n in 4"
+              :key="'gal-'+n"
+              class="aspect-[16/10] rounded-xl bg-slate-100 grid place-items-center text-slate-400"
+            >
+              <i class="fa-regular fa-image"></i>
+            </div>
+          </div>
+          <div class="mt-3">
+            <button class="rounded-full px-3 py-2 text-sm bg-ink-100 hover:bg-ink-200">
+              <i class="fa-solid fa-plus"></i> {{ isEN ? 'Add' : 'Ajouter' }}
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Scrollable content -->
-      <div class="overflow-y-auto max-h-[calc(90vh-64px-72px)] px-6 sm:px-8 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Col 1–2: contenu -->
-        <div class="lg:col-span-2 space-y-6">
-          <!-- Visibilité -->
-          <section class="rounded-xl border border-gray-100 bg-white shadow-soft p-4 sm:p-5">
-            <h3 class="text-ink-900 font-semibold mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-eye"></i>
-              {{ isEn ? 'Visibility' : 'Visibilité' }}
-            </h3>
-            <div class="flex items-center gap-4">
-              <label class="inline-flex items-center gap-2 text-sm font-medium">
-                <input
-                  type="radio"
-                  class="rounded border-ink-300 text-emerald-600 focus:ring-emerald-400"
-                  value="published"
-                  v-model="form.status"
-                />
-                {{ isEn ? 'Published' : 'Publié' }}
-              </label>
-              <label class="inline-flex items-center gap-2 text-sm font-medium">
-                <input
-                  type="radio"
-                  class="rounded border-ink-300 text-amber-600 focus:ring-amber-400"
-                  value="draft"
-                  v-model="form.status"
-                />
-                {{ isEn ? 'Draft' : 'Brouillon' }}
-              </label>
-            </div>
-            <p class="mt-2 text-xs text-ink-500">
-              {{ isEn
-                ? 'Drafts are hidden on the public site (visible in admin or with ?preview=1).'
-                : 'Les brouillons sont invisibles sur le site public (visibles en admin ou avec ?preview=1).' }}
-            </p>
-          </section>
-
-          <!-- Excerpt -->
-          <section class="rounded-xl border border-gray-100 bg-white shadow-soft p-4 sm:p-5">
-            <h3 class="text-ink-900 font-semibold mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-align-left"></i>
-              {{ isEn ? 'Excerpt' : 'Accroche (excerpt)' }}
-            </h3>
-            <textarea
-              v-model="form.excerpt"
-              rows="3"
-              maxlength="300"
-              class="w-full rounded-lg border bg-white px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300"
-              :placeholder="isEn ? 'Short intro displayed near the title…' : 'Courte intro affichée près du titre…'"
-            ></textarea>
-            <div class="mt-1 text-[11px] text-ink-400 text-right">
-              {{ (form.excerpt || '').length }}/300
-            </div>
-          </section>
-
-          <!-- Corps Markdown -->
-          <section class="rounded-xl border border-gray-100 bg-white shadow-soft p-4 sm:p-5">
-            <h3 class="text-ink-900 font-semibold mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-paragraph"></i>
-              {{ isEn ? 'Body (Markdown)' : 'Corps (Markdown)' }}
-            </h3>
-            <textarea
-              v-model="form.body_md"
-              rows="10"
-              class="w-full rounded-lg border bg-white px-4 py-2.5 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300 font-mono text-[13px]"
-              :placeholder="isEn ? '# Title\n\nWrite content in Markdown…' : '# Titre\n\nRédigez en Markdown…'"
-            ></textarea>
-          </section>
-
-          <!-- Features -->
-          <section class="rounded-xl border border-gray-100 bg-white shadow-soft p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-ink-900 font-semibold flex items-center gap-2">
-                <i class="fa-solid fa-list-check"></i>
-                {{ isEn ? 'Key benefits' : 'Bénéfices clés' }}
-              </h3>
-              <button
-                type="button"
-                class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700"
-                @click="addFeature"
-              >
-                <i class="fa-solid fa-plus"></i>
-                {{ isEn ? 'Add' : 'Ajouter' }}
-              </button>
-            </div>
-            <div v-if="!form.features.length" class="text-sm text-ink-500">
-              {{ isEn ? 'No benefit yet.' : 'Aucun bénéfice pour l’instant.' }}
-            </div>
-            <div v-for="(f, i) in form.features" :key="'f-' + i" class="flex items-center gap-2 mb-2">
-              <input
-                type="text"
-                v-model="form.features[i]"
-                class="flex-1 rounded-lg border px-3 py-2 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300"
-                :placeholder="isEn ? 'Benefit…' : 'Bénéfice…'"
-              />
-              <button
-                type="button"
-                class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-ink-500 hover:bg-ink-50"
-                @click="removeFeature(i)"
-                :title="isEn ? 'Remove' : 'Supprimer'"
-              >
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            </div>
-          </section>
-
-          <!-- FAQ -->
-          <section class="rounded-xl border border-gray-100 bg-white shadow-soft p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-ink-900 font-semibold flex items-center gap-2">
-                <i class="fa-regular fa-circle-question"></i>
-                FAQ
-              </h3>
-              <button
-                type="button"
-                class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700"
-                @click="addFaq"
-              >
-                <i class="fa-solid fa-plus"></i>
-                {{ isEn ? 'Add' : 'Ajouter' }}
-              </button>
-            </div>
-            <div v-if="!form.faq.length" class="text-sm text-ink-500">
-              {{ isEn ? 'No Q&A yet.' : 'Aucune question/réponse pour l’instant.' }}
-            </div>
-            <div
-              v-for="(qa, i) in form.faq"
-              :key="'qa-' + i"
-              class="rounded-lg border border-ink-200 p-3 mb-2"
-            >
-              <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
-                {{ isEn ? 'Question' : 'Question' }}
-              </label>
-              <input
-                type="text"
-                v-model="qa.q"
-                class="w-full rounded-lg border px-3 py-2 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300 mb-2"
-                :placeholder="isEn ? 'Your question…' : 'Votre question…'"
-              />
-              <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
-                {{ isEn ? 'Answer' : 'Réponse' }}
-              </label>
-              <textarea
-                v-model="qa.a"
-                rows="3"
-                class="w-full rounded-lg border px-3 py-2 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300"
-                :placeholder="isEn ? 'Your answer…' : 'Votre réponse…'"
-              ></textarea>
-
-              <div class="mt-2 flex justify-end">
-                <button
-                  type="button"
-                  class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200"
-                  @click="removeFaq(i)"
-                >
-                  <i class="fa-solid fa-trash-can"></i>
-                  {{ isEn ? 'Remove' : 'Supprimer' }}
-                </button>
-              </div>
-            </div>
-          </section>
-
-          <!-- Tags -->
-          <section class="rounded-xl border border-gray-100 bg-white shadow-soft p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-ink-900 font-semibold flex items-center gap-2">
-                <i class="fa-solid fa-tags"></i>
-                {{ isEn ? 'Tags' : 'Étiquettes' }}
-              </h3>
-              <div class="flex items-center gap-2">
-                <input
-                  v-model="newTag"
-                  type="text"
-                  @keydown.enter.prevent="addTag"
-                  class="rounded-full border px-3 py-1.5 text-sm shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300"
-                  :placeholder="isEn ? 'Add a tag and press Enter' : 'Ajoutez un tag puis Entrée'"
-                />
-                <button
-                  type="button"
-                  class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700"
-                  @click="addTag"
-                >
-                  <i class="fa-solid fa-plus"></i>
-                  {{ isEn ? 'Add' : 'Ajouter' }}
-                </button>
-              </div>
-            </div>
-            <div v-if="!form.tags.length" class="text-sm text-ink-500">
-              {{ isEn ? 'No tag yet.' : 'Aucun tag pour l’instant.' }}
-            </div>
-            <div class="flex flex-wrap gap-2">
+      <!-- Structuré -->
+      <div v-else-if="ui.tab==='structured'" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Benefits -->
+        <div>
+          <h4 class="font-semibold text-slate-900 mb-2">{{ isEN ? 'Key benefits' : 'Bénéfices clés' }}</h4>
+          <div class="space-y-2">
+            <div v-for="i in 3" :key="'f-'+i" class="flex items-center gap-2">
               <span
-                v-for="(t, i) in form.tags"
-                :key="'tag-' + i"
-                class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium bg-ink-100 text-ink-700"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100"
               >
-                <i class="fa-solid fa-tag text-ink-500 text-xs"></i>
-                {{ t }}
-                <button
-                  type="button"
-                  class="ml-1 inline-flex items-center justify-center h-6 w-6 rounded-full hover:bg-ink-200"
-                  @click="removeTag(i)"
-                  :title="isEn ? 'Remove' : 'Supprimer'"
-                >
-                  <i class="fa-solid fa-xmark text-[11px]"></i>
-                </button>
+                <i class="fa-solid fa-check"></i>
               </span>
+              <input
+                class="flex-1 rounded-lg border px-3 py-2 focus:ring-2 focus:ring-brand-300 focus:border-brand-400"
+                :placeholder="isEN ? 'e.g., Faster time-to-market' : 'Ex : Réduction du time-to-market'"
+              />
+              <button class="h-9 w-9 grid place-items-center rounded-lg border hover:bg-slate-50" title="Retirer">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
             </div>
-          </section>
+            <button class="rounded-full px-3 py-2 text-sm bg-ink-100 hover:bg-ink-200">
+              <i class="fa-solid fa-plus"></i> {{ isEN ? 'Add benefit' : 'Ajouter un bénéfice' }}
+            </button>
+          </div>
         </div>
 
-        <!-- Col 3: média + SEO -->
-        <div class="space-y-6">
-          <!-- Hero -->
-          <section class="rounded-xl border border-gray-100 bg-white shadow-soft p-4 sm:p-5">
-            <h3 class="text-ink-900 font-semibold mb-3 flex items-center gap-2">
-              <i class="fa-regular fa-image"></i>
-              {{ isEn ? 'Hero image' : 'Image héro' }}
-            </h3>
-
-            <div class="aspect-[16/9] w-full bg-ink-100 rounded-xl overflow-hidden mb-3 relative">
-              <img
-                v-if="previewHero"
-                :src="previewHero"
-                :alt="form.hero_image_alt || context.hero_fallback?.alt || context.titre || 'Hero'"
-                class="absolute inset-0 h-full w-full object-cover"
+        <!-- FAQ -->
+        <div>
+          <h4 class="font-semibold text-slate-900 mb-2">FAQ</h4>
+          <div class="space-y-2">
+            <div v-for="i in 2" :key="'q-'+i" class="rounded-lg border p-3">
+              <input
+                class="w-full rounded-lg border px-3 py-2 mb-2 focus:ring-2 focus:ring-brand-300 focus:border-brand-400"
+                :placeholder="isEN ? 'Question…' : 'Question…'"
               />
-              <div v-else class="absolute inset-0 grid place-items-center text-ink-400">
-                <i class="fa-regular fa-image text-3xl"></i>
-              </div>
+              <textarea
+                rows="2"
+                class="w-full rounded-lg border px-3 py-2 focus:ring-2 focus:ring-brand-300 focus:border-brand-400"
+                :placeholder="isEN ? 'Answer…' : 'Réponse…'"
+              ></textarea>
             </div>
-
-            <ImagePicker v-model="form.hero_image_url" :use-library="true" />
-
-            <p class="mt-2 text-xs text-ink-500">
-              {{ isEn
-                ? 'If empty, the card image will be used as a fallback.'
-                : "Si vide, on utilisera l’image de la carte comme secours." }}
-            </p>
-          </section>
-
-          <!-- SEO -->
-          <section class="rounded-xl border border-gray-100 bg-white shadow-soft p-4 sm:p-5">
-            <h3 class="text-ink-900 font-semibold mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-chart-simple"></i>
-              SEO
-            </h3>
-            <div class="space-y-3">
-              <div>
-                <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
-                  {{ isEn ? 'Meta title' : 'Meta titre' }}
-                </label>
-                <input
-                  type="text"
-                  v-model="form.meta_title"
-                  class="w-full rounded-lg border px-3 py-2 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300"
-                  :placeholder="isEn ? 'Custom page title' : 'Titre personnalisé de la page'"
-                />
-              </div>
-              <div>
-                <label class="block text-xs font-medium uppercase tracking-wide text-ink-500 mb-1.5">
-                  {{ isEn ? 'Meta description' : 'Meta description' }}
-                </label>
-                <textarea
-                  v-model="form.meta_description"
-                  rows="3"
-                  maxlength="300"
-                  class="w-full rounded-lg border px-3 py-2 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-300"
-                  :placeholder="isEn ? 'Description shown in search results…' : 'Description affichée dans les résultats…'"
-                ></textarea>
-                <div class="mt-1 text-[11px] text-ink-400 text-right">
-                  {{ (form.meta_description || '').length }}/300
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- Meta infos -->
-          <section class="rounded-xl border border-gray-100 bg-white shadow-soft p-4 sm:p-5 text-sm text-ink-500">
-            <div class="flex items-center gap-2">
-              <span class="w-28">{{ isEn ? 'Created' : 'Créé' }}</span>
-              <span>{{ dt(form.created_at) || '—' }}</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="w-28">{{ isEn ? 'Updated' : 'MAJ' }}</span>
-              <span>{{ dt(form.updated_at) || '—' }}</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="w-28">Slug</span>
-              <code class="text-ink-700 break-all">{{ context.slug }}</code>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="w-28">ID</span>
-              <code class="text-ink-700">{{ context.contenu_id }}</code>
-            </div>
-          </section>
+            <button class="rounded-full px-3 py-2 text-sm bg-ink-100 hover:bg-ink-200">
+              <i class="fa-solid fa-plus"></i> {{ isEN ? 'Add QA' : 'Ajouter une QA' }}
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Sticky footer actions -->
-      <div class="sticky bottom-0 w-full bg-white/90 backdrop-blur border-t border-gray-100 px-6 sm:px-8 py-4 flex items-center justify-end gap-3">
-        <button
-          @click="$emit('close')"
-          type="button"
-          class="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-ink-700 bg-ink-100 hover:bg-ink-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-        >
-          {{ isEn ? 'Cancel' : 'Annuler' }}
-        </button>
-        <button
-          @click="save"
-          type="button"
-          :disabled="saving"
-          class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white
-                 bg-brand-600 hover:bg-brand-700 shadow-soft hover:shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300
-                 disabled:opacity-60 disabled:cursor-not-allowed"
-        >
-          <i :class="saving ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-floppy-disk'"></i>
-          {{ saving ? (isEn ? 'Saving…' : 'Enregistrement…') : (isEn ? 'Save' : 'Enregistrer') }}
-        </button>
+      <!-- Tags & Relations -->
+      <div v-else-if="ui.tab==='tags'" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Tags</label>
+          <div class="flex flex-wrap gap-2 mt-2">
+            <span
+              v-for="t in ['sap','abap','integration']"
+              :key="t"
+              class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] bg-slate-100"
+            >
+              #{{ t }}
+              <i class="fa-solid fa-xmark cursor-pointer opacity-60"></i>
+            </span>
+            <button class="rounded-full px-3 py-1.5 text-sm bg-ink-100 hover:bg-ink-200">
+              <i class="fa-solid fa-plus"></i> {{ isEN ? 'Add tag' : 'Ajouter un tag' }}
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-500">{{ isEN ? 'Similar services' : 'Services similaires' }}</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+            <div v-for="n in 3" :key="'rel-'+n" class="rounded-xl border p-3 hover:bg-slate-50">
+              <div class="font-medium text-slate-900 truncate">Service {{ n }}</div>
+              <div class="text-[12px] text-slate-500">Match: 2 tags</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit -->
+      <div v-else-if="ui.tab==='audit'" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <div class="rounded-xl border p-3">
+          <div class="text-slate-500">{{ isEN ? 'Created' : 'Créé le' }}</div>
+          <div class="font-medium">2025-09-18 23:44</div>
+        </div>
+        <div class="rounded-xl border p-3">
+          <div class="text-slate-500">{{ isEN ? 'Updated' : 'Mis à jour' }}</div>
+          <div class="font-medium">2025-09-19 10:12</div>
+        </div>
+        <div class="rounded-xl border p-3 sm:col-span-2">
+          <div class="text-slate-500">{{ isEN ? 'History' : 'Historique' }}</div>
+          <ul class="mt-1 list-disc pl-5">
+            <li>{{ isEN ? 'Status changed → published' : 'Changement de statut → published' }}</li>
+            <li>Meta description</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command bar -->
+  <div class="sticky bottom-4 mt-6 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+    <div class="text-[12px] text-slate-500">
+      <span class="mr-2">slug:</span>
+      <code class="bg-slate-100 px-2 py-0.5 rounded">{{ selected?.slug || '—' }}</code>
+      <span class="mx-2">•</span>
+      <span class="mr-1">URL:</span>
+      <code class="bg-slate-100 px-2 py-0.5 rounded">/{{ state.lang }}/services/{{ selected?.slug || '' }}</code>
+    </div>
+
+    <div class="rounded-full bg-white/90 backdrop-blur border shadow-lg px-2 py-2 flex gap-2">
+      <button class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm bg-white border hover:bg-slate-50">
+        <i class="fa-regular fa-rectangle-list"></i> {{ isEN ? 'Validate' : 'Valider' }}
+      </button>
+      <button class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm bg-emerald-600 text-white hover:bg-emerald-700">
+        <i class="fa-solid fa-floppy-disk"></i> {{ isEN ? 'Save' : 'Sauvegarder' }}
+      </button>
+    </div>
+  </div>
+</section>
+
+
+      <!-- Inspector (droite) -->
+      <aside class="col-span-12 lg:col-span-3">
+        <div class="space-y-6">
+          <!-- Visibilité / statut -->
+          <div class="rounded-2xl border bg-white shadow-sm p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-semibold text-slate-900">{{ isEN ? 'Visibility' : 'Visibilité' }}</h3>
+              <span
+                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ring-1"
+                :class="detail.status==='draft' ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-emerald-50 text-emerald-700 ring-emerald-200'">
+                <i :class="detail.status==='draft' ? 'fa-regular fa-file-lines' : 'fa-solid fa-check'"></i>
+                {{ detail.status }}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button class="flex-1 rounded-lg border px-3 py-2 hover:bg-slate-50">{{ isEN ? 'Draft' : 'Brouillon' }}</button>
+              <button class="flex-1 rounded-lg border px-3 py-2 hover:bg-slate-50">{{ isEN ? 'Published' : 'Publié' }}</button>
+            </div>
+
+            <div class="mt-3">
+              <label class="text-xs font-medium text-slate-500">Slug</label>
+              <input class="w-full rounded-lg border px-3 py-2" :value="selected?.slug" />
+              <p class="mt-1 text-[11px] text-slate-500">{{ isEN ? 'Auto from title (editable).' : 'Auto depuis le titre (modifiable).' }}</p>
+            </div>
+
+            <div class="mt-3">
+              <label class="text-xs font-medium text-slate-500">{{ isEN ? 'Public URL' : 'URL publique' }}</label>
+              <div class="flex gap-2">
+                <input class="flex-1 rounded-lg border px-3 py-2" :value="`/${state.lang}/services/${selected?.slug || ''}`" readonly />
+                <button class="rounded-lg border px-3 py-2 hover:bg-slate-50"><i class="fa-regular fa-copy"></i></button>
+                <button class="rounded-lg border px-3 py-2 hover:bg-slate-50"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Liaison i18n & duplication -->
+          <div class="rounded-2xl border bg-white shadow-sm p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-semibold text-slate-900">i18n</h3>
+              <span class="text-[11px] text-slate-500">service_key: <code>{{ selected?.service_key || '—' }}</code></span>
+            </div>
+
+            <div class="space-y-3 text-sm">
+              <div class="flex items-center justify-between">
+                <span>{{ isEN ? 'FR version' : 'Version FR' }}</span>
+                <span class="text-emerald-600"><i class="fa-solid fa-link mr-1"></i> {{ isEN ? 'Linked' : 'Lié' }}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span>{{ isEN ? 'EN version' : 'Version EN' }}</span>
+                <button @click="openConfirm('dupOne')"
+                        class="text-brand-700 hover:text-brand-800">
+                  <i class="fa-solid fa-language mr-1"></i> {{ isEN ? ('Duplicate to ' + otherLang.toUpperCase()) : ('Dupliquer vers ' + otherLang.toUpperCase()) }}
+                </button>
+              </div>
+
+              <div class="pt-2 border-t">
+                <button @click="openConfirm('dupAll')" class="w-full rounded-lg border px-3 py-2 hover:bg-slate-50">
+                  <i class="fa-solid fa-language mr-1"></i>
+                  {{ isEN ? ('Duplicate ALL to ' + otherLang.toUpperCase()) : ('Tout dupliquer vers ' + otherLang.toUpperCase()) }}
+                </button>
+                <label class="mt-2 inline-flex items-center gap-2 text-[11px] text-ink-600 select-none">
+                  <input type="checkbox" v-model="prefs.skipConfirmDup" class="rounded border-ink-300" />
+                  {{ isEN ? 'Don’t ask again' : 'Ne plus demander' }}
+                </label>
+              </div>
+            </div>
+          </div>
+
+<!-- Actions rapides (UI améliorée) -->
+<div class="rounded-2xl border bg-white shadow-sm p-4">
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="text-sm font-semibold text-slate-900">
+      {{ isEN ? 'Quick actions' : 'Actions' }}
+    </h3>
+  </div>
+
+  <div class="grid grid-cols-2 gap-3">
+    <!-- Refresh -->
+    <button
+      type="button"
+      class="group relative flex items-center gap-3 rounded-xl border p-3 text-left
+             transition hover:-translate-y-[1px] hover:shadow-md
+             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300
+             border-slate-200 bg-white"
+      title="Refresh"
+    >
+      <span class="grid h-6 w-6 place-items-center rounded-lg bg-slate-50 text-slate-700 ring-1 ring-slate-200">
+        <i class="fa-solid fa-arrows-rotate"></i>
+      </span>
+      <span class="min-w-0">
+        <span class="block font-medium text-slate-900 ">
+          {{ isEN ? 'Refresh' : 'Actualiser' }}
+        </span>
+      </span>
+    </button>
+
+    <!-- Duplicate (same lang) -->
+    <button
+      type="button"
+      @click="duplicateLocal(selected)"
+      class="group relative flex items-center gap-3 rounded-xl border p-3 pr-5 text-left
+             transition hover:-translate-y-[1px] hover:shadow-md
+             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300
+             border-brand-100 bg-white"
+      :title="isEN ? 'Duplicate (same language)' : 'Dupliquer (même langue)'"
+    >
+      <span class="grid h-6 w-6 place-items-center rounded-lg bg-brand-50 text-brand-700 ring-1 ring-brand-200">
+        <i class="fa-regular fa-clone"></i>
+      </span>
+      <span class="min-w-0">
+        <span class="block font-medium text-slate-900 ">
+          {{ isEN ? 'Duplicate' : 'Dupliquer' }}
+        </span>
+      </span>
+    </button>
+
+    <!-- Delete -->
+    <button
+      type="button"
+      @click="openConfirm('delete')"
+      class="group relative flex items-center gap-3 rounded-xl border p-3 text-left
+             transition hover:-translate-y-[1px] hover:shadow-md
+             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300
+             border-red-100 bg-white"
+      :title="isEN ? 'Delete' : 'Supprimer'"
+    >
+      <span class="grid h-6 w-6 place-items-center rounded-lg bg-red-50 text-red-700 ring-1 ring-red-200">
+        <i class="fa-regular fa-trash-can"></i>
+      </span>
+      <span class="min-w-0">
+        <span class="block font-medium text-slate-900 ">
+          {{ isEN ? 'Delete' : 'Supprimer' }}
+        </span>
+      </span>
+
+    </button>
+
+    <!-- Share -->
+    <button
+      type="button"
+      class="group relative flex items-center gap-3 rounded-xl border p-3 text-center
+             transition hover:-translate-y-[1px] hover:shadow-md
+             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300
+             border-indigo-100 bg-white"
+      title="Share"
+    >
+      <span class="grid h-6 w-6 place-items-center rounded-lg bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">
+        <i class="fa-solid fa-share-nodes"></i>
+      </span>
+      <span class="min-w-0">
+        <span class="block font-medium text-slate-900 ">
+          {{ isEN ? 'Share' : 'Partager' }}
+        </span>
+      </span>
+    </button>
+  </div>
+</div>
+
+
+          <!-- Aide -->
+          <div class="rounded-2xl border bg-white shadow-sm p-4 text-[13px] text-slate-600">
+            <h3 class="font-semibold text-slate-900 mb-2">{{ isEN ? 'Help & conventions' : 'Aide & conventions' }}</h3>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>{{ isEN ? '“draft” is hidden from public.' : 'Le statut “draft” n’apparaît pas côté public.' }}</li>
+              <li>Markdown pour le body.</li>
+              <li>Tags → services similaires.</li>
+              <li>Images acceptent /uploads/…</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Modaux de confirmation (mock) -->
+    <div v-if="confirm.kind" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm grid place-items-center p-4">
+      <div class="w-full max-w-md rounded-2xl bg-white shadow-2xl border">
+        <div class="px-5 pt-5 pb-3 border-b">
+          <h3 class="text-lg font-semibold text-slate-900">
+            {{ confirmTitle }}
+          </h3>
+          <p v-if="confirm.subtitle" class="text-sm text-slate-500 mt-1">{{ confirm.subtitle }}</p>
+        </div>
+        <div class="p-5 text-sm text-slate-700">
+          <p>{{ confirmMessage }}</p>
+
+          <!-- Case: dupAll → checkbox "ne plus demander" -->
+          <label v-if="confirm.kind==='dupAll'" class="mt-3 inline-flex items-center gap-2 text-[12px] text-ink-600 select-none">
+            <input type="checkbox" v-model="prefs.skipConfirmDup" class="rounded border-ink-300" />
+            {{ isEN ? 'Don’t ask again for duplication' : 'Ne plus demander pour la duplication' }}
+          </label>
+        </div>
+        <div class="px-5 pb-5 flex items-center justify-end gap-2">
+          <button @click="closeConfirm" class="rounded-full px-4 py-2 text-sm bg-ink-100 hover:bg-ink-200">{{ isEN ? 'Cancel' : 'Annuler' }}</button>
+          <button @click="confirmProceed" class="rounded-full px-4 py-2 text-sm text-white"
+                  :class="confirm.kind==='delete' ? 'bg-red-600 hover:bg-red-700' : 'bg-brand-600 hover:bg-brand-700'">
+            <i :class="confirm.kind==='delete' ? 'fa-solid fa-trash-can mr-1' : 'fa-solid fa-language mr-1'"></i>
+            {{ confirmActionLabel }}
+          </button>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import { useToast } from "vue-toastification";
-import http from "@/api/http";
-import ImagePicker from "@/components/Admin_Component/Shared/ui/ImagePicker.vue";
-
+/**
+ * Maquette purement UI : aucun appel API. Tous les boutons sont "inertes" sauf l'ouverture/fermeture de confirmations,
+ * la sélection de service et quelques bascules d'état local (langue, includeDraft…).
+ */
 export default {
-  name: "ServiceDetailModal",
-  components: { ImagePicker },
-  emits: ["close", "saved"],
-  props: {
-    // payload venant de ServicesEditModal.openDetail()
-    data: { type: Object, required: true }, // { contenu_id, slug, titre?, hero_fallback?, page_id, langue }
-    langue: { type: String, default: null }, // doublon possible, on privilégie data.langue
-  },
+  name: 'ServiceStudioView',
   data() {
     return {
-      toast: null,
-      loading: true,
-      saving: false,
-      error: null,
-      form: {
-        // API fields
-        excerpt: "",
-        body_md: "",
-        features: [],
-        faq: [],
-        tags: [],
-        hero_image_url: "",
-        meta_title: "",
-        meta_description: "",
-        status: "published",
-        created_at: null,
-        updated_at: null,
+      state: {
+        lang: 'fr',
+        pageCode: 'home',
       },
-      newTag: "",
-    };
+      ui: {
+        search: '',
+        onlyDraft: false,
+        onlyPublished: false,
+        includeDraft: true, // équivalent admin preview ?includeDraft=1
+        tab: 'card',        // 'card' | 'details' | 'assets' | 'structured' | 'seo' | 'tags' | 'audit'
+        md: 'split',        // 'edit' | 'preview' | 'split'
+      },
+      tabs: [
+        { key: 'card', label: 'Carte', icon: 'fa-regular fa-id-card' },
+        { key: 'details', label: 'Détails', icon: 'fa-solid fa-paragraph' },
+        { key: 'assets', label: 'Assets', icon: 'fa-regular fa-image' },
+        { key: 'structured', label: 'Structuré', icon: 'fa-solid fa-table-list' },
+        { key: 'seo', label: 'SEO', icon: 'fa-solid fa-bullhorn' },
+        { key: 'tags', label: 'Tags & Relations', icon: 'fa-solid fa-tags' },
+        { key: 'audit', label: 'Audit', icon: 'fa-regular fa-clock' },
+      ],
+      services: [
+        { id: 330, titre: 'Integrations & APIs', slug: 'integrations-apis', status: 'published', description: 'OData/Gateway, RFC/IDoc…', image_url: '/uploads/img1.webp', alt: 'Integrations', icon_alt: 'icon:fa-solid fa-right-left', service_key: 'a1', i18n: 'linked' },
+        { id: 329, titre: 'SAP BTP Extensions', slug: 'sap-btp-extensions', status: 'draft',     description: 'CAP, events, workflows…', image_url: '/uploads/img2.webp', alt: 'BTP',          icon_alt: 'icon:fa-solid fa-cloud',       service_key: 'b1', i18n: 'unlinked' },
+        { id: 328, titre: 'ABAP Development',   slug: 'abap-development',   status: 'published', description: 'Optimisations ECC & S/4…', image_url: '/uploads/img3.webp', alt: 'ABAP',        icon_alt: 'icon:fa-solid fa-code',        service_key: 'c1', i18n: 'missing' },
+      ],
+      selected: null,
+      detail: { status: 'published', hero_image_url: '', excerpt: '' },
+
+      prefs: {
+        skipConfirmDup: false,
+      },
+
+      // confirmations: 'delete' | 'dupOne' | 'dupAll' | null
+      confirm: { kind: null, payload: null },
+    }
   },
   computed: {
-    context() {
-      return this.data || {};
+    isEN() { return this.state.lang === 'en' },
+    otherLang() { return this.state.lang === 'fr' ? 'en' : 'fr' },
+    filteredServices() {
+      const q = this.ui.search.trim().toLowerCase()
+      return this.services
+        .filter(s => (this.ui.onlyDraft ? s.status === 'draft' : true))
+        .filter(s => (this.ui.onlyPublished ? s.status === 'published' : true))
+        .filter(s => !q || s.titre.toLowerCase().includes(q) || s.slug.includes(q))
     },
-    lang() {
-      return (this.context.langue || this.langue || "fr").toLowerCase();
+    confirmTitle() {
+      if (this.confirm.kind === 'delete') return this.isEN ? 'Delete this service?' : 'Supprimer ce service ?'
+      if (this.confirm.kind === 'dupOne') return this.isEN ? ('Duplicate to ' + this.otherLang.toUpperCase() + '?') : ('Dupliquer vers ' + this.otherLang.toUpperCase() + ' ?')
+      if (this.confirm.kind === 'dupAll') return this.isEN ? ('Duplicate ALL to ' + this.otherLang.toUpperCase() + '?') : ('Tout dupliquer vers ' + this.otherLang.toUpperCase() + ' ?')
+      return ''
     },
-    isEn() {
-      return this.lang === "en";
+    confirmMessage() {
+      if (this.confirm.kind === 'delete')  return this.isEN ? 'This action cannot be undone.' : 'Cette action est irréversible.'
+      if (this.confirm.kind === 'dupOne')  return this.isEN ? 'The service will be copied to the target language page.' : 'Le service sera copié vers la page de la langue cible.'
+      if (this.confirm.kind === 'dupAll')  return this.isEN ? 'Existing pairs on target will be skipped.' : 'Les services déjà présents côté cible seront ignorés.'
+      return ''
     },
-    headerTitle() {
-      return this.context?.titre || (this.isEn ? "Service details" : "Détails du service");
-    },
-    previewHero() {
-      return this.form.hero_image_url?.trim()
-        || this.context?.hero_fallback?.image_url
-        || "";
-    },
-    publicHref() {
-      if (!this.context?.slug) return "";
-      return `/${this.lang}/services/${this.context.slug}${this.form.status === 'draft' ? '?preview=1' : ''}`;
-    },
+    confirmActionLabel() {
+      if (this.confirm.kind === 'delete') return this.isEN ? 'Delete' : 'Supprimer'
+      return this.isEN ? 'Duplicate' : 'Dupliquer'
+    }
+  },
+  mounted() {
+    this.selected = this.services[0]
+    this.detail.status = this.selected.status
+    this.detail.hero_image_url = this.selected.image_url
   },
   methods: {
-    dt(iso) {
-      if (!iso) return "";
-      try {
-        const d = new Date(iso);
-        return new Intl.DateTimeFormat(this.isEn ? "en-CA" : "fr-CA", {
-          year: "numeric",
-          month: "short",
-          day: "2-digit",
-        }).format(d);
-      } catch {
-        return "";
+    selectService(s) {
+      this.selected = s
+      this.detail.status = s.status
+      this.detail.hero_image_url = s.image_url
+    },
+    duplicateLocal(svc) {
+      if (!svc) return
+      // maquette: insertion visuelle d'une "copie"
+      const copy = { ...svc, id: Date.now(), titre: `${svc.titre} (copie)`, slug: `${svc.slug}-copy`, status: 'draft', i18n: 'missing' }
+      this.services.splice(this.services.indexOf(svc) + 1, 0, copy)
+    },
+    openConfirm(kind, payload = null) {
+      if ((kind === 'dupAll' || kind === 'dupOne') && this.prefs.skipConfirmDup) {
+        // Dans la vraie vue, on lancerait direct la duplication
+        return
       }
+      this.confirm = { kind, payload }
     },
-    normArray(v) { return Array.isArray(v) ? v : []; },
-    normFaq(v) {
-      if (!Array.isArray(v)) return [];
-      return v.map(x => ({ q: String(x?.q || ""), a: String(x?.a || "") }));
+    closeConfirm() {
+      this.confirm = { kind: null, payload: null }
     },
-
-    async load() {
-      try {
-        this.loading = true;
-        this.error = null;
-
-        const slug = String(this.context.slug || "").trim();
-        const page_id = Number(this.context.page_id);
-
-        if (!slug || !Number.isFinite(page_id)) {
-          this.error = this.isEn ? "Invalid context (slug/page_id)." : "Contexte invalide (slug/page_id).";
-          return;
-        }
-
-        // 🔥 preview: includeDraft=1
-        const { data } = await http.get("service-detail/by-slug", {
-          params: { slug, page_id, includeDraft: 1 },
-        });
-
-        // Hydrate form
-        this.form.excerpt = data?.excerpt || "";
-        this.form.body_md = data?.body_md || "";
-        this.form.features = this.normArray(data?.features_json);
-        this.form.faq = this.normFaq(data?.faq_json);
-        this.form.tags = this.normArray(data?.tags_json);
-        this.form.hero_image_url = (data?.hero_image_url || "").trim();
-        this.form.meta_title = data?.meta_title || "";
-        this.form.meta_description = data?.meta_description || "";
-        this.form.status = (data?.status === "draft" ? "draft" : "published");
-
-        this.form.created_at = data?.created_at || null;
-        this.form.updated_at = data?.updated_at || null;
-      } catch (e) {
-        console.error("[ServiceDetailModal] load error:", e);
-        this.error = e?.response?.data?.message || e?.message || (this.isEn ? "Load error" : "Erreur de chargement");
-      } finally {
-        this.loading = false;
-      }
+    confirmProceed() {
+      // Ici, on déclencherait l’action réelle (delete / duplicate one / duplicate all).
+      this.closeConfirm()
     },
-
-    addFeature() {
-      this.form.features = [...this.form.features, ""];
-    },
-    removeFeature(i) {
-      this.form.features.splice(i, 1);
-      this.form.features = [...this.form.features];
-    },
-
-    addFaq() {
-      this.form.faq = [...this.form.faq, { q: "", a: "" }];
-    },
-    removeFaq(i) {
-      this.form.faq.splice(i, 1);
-      this.form.faq = [...this.form.faq];
-    },
-
-    addTag() {
-      const t = (this.newTag || "").trim();
-      if (!t) return;
-      if (!this.form.tags.includes(t)) this.form.tags = [...this.form.tags, t];
-      this.newTag = "";
-    },
-    removeTag(i) {
-      this.form.tags.splice(i, 1);
-      this.form.tags = [...this.form.tags];
-    },
-
-    async save() {
-      try {
-        if (this.saving) return;
-        this.saving = true;
-
-        const contenu_id = Number(this.context.contenu_id);
-        if (!Number.isFinite(contenu_id)) {
-          this.toast?.error(this.isEn ? "Missing service ID." : "ID de service manquant.");
-          return;
-        }
-
-        const payload = {
-          excerpt: (this.form.excerpt || "").trim() || null,
-          body_md: this.form.body_md || null,
-          features_json: this.form.features,         // ← arrays JS : le back fera stringify
-          faq_json: this.form.faq,
-          gallery_json: [],                          // pas d’UI ici ; garde vide si non utilisé
-          tags_json: this.form.tags,
-          hero_image_url: (this.form.hero_image_url || "").trim() || null,
-          meta_title: (this.form.meta_title || "").trim() || null,
-          meta_description: (this.form.meta_description || "").trim() || null,
-          status: (this.form.status === "draft" ? "draft" : "published"), // 🔥
-        };
-
-        await http.put(`service-detail/${contenu_id}`, payload);
-
-        this.toast?.success(this.isEn ? "Saved!" : "Enregistré !");
-        this.$emit("saved");
-      } catch (e) {
-        console.error("[ServiceDetailModal] save error:", e);
-        this.toast?.error(e?.response?.data?.message || e?.message || (this.isEn ? "Save error" : "Erreur à l’enregistrement"));
-      } finally {
-        this.saving = false;
-      }
-    },
-  },
-  async mounted() {
-    this.toast = useToast?.();
-    await this.load();
-  },
-};
+  }
+}
 </script>
 
 <style scoped>
-@keyframes modalIn {
-  from { opacity: 0; transform: translateY(6px) scale(.98); }
-  to   { opacity: 1; transform: translateY(0)   scale(1); }
-}
+/* petites touches */
+.bg-brand-50 { background-color: #eef2ff; } /* indigo-50 */
+.text-brand-600 { color: #4f46e5; }         /* indigo-600 */
+.ring-brand-100 { --tw-ring-color: #e0e7ff; }
+.bg-ink-100 { background: #f1f5f9; }        /* slate-100 */
+.bg-ink-200 { background: #e2e8f0; }        /* slate-200 */
 </style>

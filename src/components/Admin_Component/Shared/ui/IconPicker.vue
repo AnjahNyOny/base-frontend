@@ -68,11 +68,11 @@
         </div>
 
         <!-- Helper line -->
-        <p class="mt-1.5 text-[11px] text-ink-400">
+        <!-- <p class="mt-1.5 text-[11px] text-ink-400">
           Choisissez une icône Font Awesome. Un token du type
           <code class="px-1.5 py-0.5 rounded bg-ink-50 border border-ink-200 text-ink-600">icon:fa-solid fa-microchip</code>
           sera enregistré.
-        </p>
+        </p> -->
       </div>
     </div>
 
