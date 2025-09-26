@@ -7,6 +7,26 @@ module.exports = {
   darkMode: 'class',
 theme: {
     extend: {
+      fontFamily: {
+        // Roboto par défaut
+        sans: [
+          'Roboto',
+          'system-ui', '-apple-system', 'Segoe UI', 'Helvetica Neue', 'Arial',
+          'Noto Sans', 'sans-serif', 'Apple Color Emoji', 'Segoe UI Emoji'
+        ],
+        // Montserrat pour les titres
+        heading: [
+          'Montserrat',
+          'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI',
+          'Helvetica Neue', 'Arial', 'Noto Sans', 'sans-serif'
+        ],
+        // Ubuntu en opt-in (accents UI)
+        alt: [
+          'Ubuntu',
+          'system-ui', '-apple-system', 'Segoe UI', 'Roboto',
+          'Helvetica Neue', 'Arial', 'sans-serif'
+        ],
+      },
       colors: {
         'brand': {
           50:  '#eef5ff',

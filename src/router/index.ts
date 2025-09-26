@@ -55,6 +55,9 @@ const AdminLayout = () =>
 const AdminTestimonials = () =>
   import(/* webpackChunkName: "admin-testimonials" */ "../views/Admin/TestimonialsView.vue");
 
+const AdminServices = () =>
+  import(/* webpackChunkName: "admin-testimonials" */ "../views/Admin/ServiceManagementView.vue");
+
 const AdminManageContent = () =>
   import(/* webpackChunkName: "admin-manage" */ "../views/Admin/ManageContentView.vue");
 
@@ -75,7 +78,6 @@ const ServiceDetailView = () =>
 
 const ServiceByTagView = () =>
   import(/* webpackChunkName: "visitor-service-by-tag" */ "../views/Visitor/ServiceByTagView.vue");
-
 // Auth
 const LoginView = () =>
   import(/* webpackChunkName: "auth" */ "../views/Login.vue");
@@ -95,6 +97,12 @@ const routes: Array<RouteRecordRaw> = [
         name: "testimonials",
         component: AdminTestimonials,
         meta: { title: "Testimonials", requiresAuth: true },
+      },
+      {
+        path: "services",
+        name: "services",
+        component: AdminServices,
+        meta: { title: "services", requiresAuth: true },
       },
       {
         path: "",
