@@ -31,7 +31,7 @@
     <section id="why-choose-us" aria-labelledby="why-choose-us-title" class="scroll-mt-28" ref="whyEl">
       <Suspense>
         <template #default>
-          <WhyChooseUs v-if="enabled.why_choose_us && whyVis" tone="muted" />
+          <WhyChooseUs v-if="enabled.why && whyVis" tone="muted" />
         </template>
         <template #fallback>
           <div class="text-center text-gray-500 py-16">Chargement des avantages…</div>
@@ -95,7 +95,7 @@ export default {
     const enabled = reactive({
       company_overview: true,
       team: true,
-      why_choose_us: true,
+      why: true,
       quality: true,
     });
 
@@ -150,7 +150,7 @@ export default {
       setTimeout(() => {
         if (!coVis.value   && enabled.company_overview) coVis.value   = true;
         if (!teamVis.value && enabled.team)             teamVis.value = true;
-        if (!whyVis.value  && enabled.why_choose_us)    whyVis.value  = true;
+        if (!whyVis.value  && enabled.why)    whyVis.value  = true;
         if (!qcVis.value   && enabled.quality)          qcVis.value   = true;
       }, 300);
     }

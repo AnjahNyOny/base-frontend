@@ -217,7 +217,7 @@ const VIEW_CODE_MAP = {
   about: [
     { code: "company_overview", labelFR: "Présentation",   labelEN: "Overview" },
     { code: "team",             labelFR: "Équipe",         labelEN: "Team" },
-    { code: "why_choose_us",              labelFR: "Pourquoi nous",  labelEN: "Why us" },
+    { code: "why",              labelFR: "Pourquoi nous",  labelEN: "Why us" },
     { code: "quality",          labelFR: "Qualité",        labelEN: "Quality" },
   ],
   portfolio: [
