@@ -244,61 +244,65 @@ export default {
     },
 
     async saveChanges() {
-      try {
-        if (this.isSaving) return;
+  try {
+    if (this.isSaving) return;
 
-        const titleId = this.editableHeroContent?.id;
-        if (!titleId) {
-          this.toast.error("ID du héros introuvable. Rechargez la page et réessayez.");
-          return;
-        }
+    const titleId = this.editableHeroContent?.id;
+    if (!titleId) {
+      this.toast.error("ID du héros introuvable. Rechargez la page et réessayez.");
+      return;
+    }
 
-        this.isSaving = true;
+    this.isSaving = true;
 
-        // 1) PUT agrégé (titre + boutons)
-        const heroTitlePayload = {
-          id: titleId,
-          titre: (this.editableHeroContent?.titre || "").trim(),
-          description: (this.editableHeroContent?.description || "").trim(),
-        };
+    // 1) PUT agrégé (titre + boutons)
+    const heroTitlePayload = {
+      id: titleId,
+      titre: (this.editableHeroContent?.titre || "").trim(),
+      description: (this.editableHeroContent?.description || "").trim(),
+    };
 
-        const heroButtonsPayload = (this.editableHeroButtons || [])
-          .filter(b => b?.id)
-          .map(b => ({
-            id: b.id,
-            label: (b.label || "").trim(),
-            action: (b.action || "").trim(),
-          }));
+    // ⬅️ ENVOIE TOUT (pas de filter par id)
+    const heroButtonsPayload = (this.editableHeroButtons || []).map(b => ({
+      id: Number(b?.id) || null,
+      label: (b?.label ?? "").trim(),
+      action: (b?.action ?? "").trim(),
+    }));
 
-        await http.put("hero", {
-          heroTitle: heroTitlePayload,
-          heroButtons: heroButtonsPayload,
-        });
+    const { data: resp } = await http.put("hero", {
+      heroTitle: heroTitlePayload,
+      heroButtons: heroButtonsPayload,
+    });
 
-        // 2) Upsert image liée au contenu titre
-        await this.upsertImageForContenu(
-          titleId,
-          this.editableHeroImage?.image_url || "",
-          this.editableHeroImage?.alt || ""
-        );
+    // 2) Upsert image liée au contenu titre
+    await this.upsertImageForContenu(
+      titleId,
+      this.editableHeroImage?.image_url || "",
+      this.editableHeroImage?.alt || ""
+    );
 
-        this.toast.success("Hero mis à jour avec succès !");
-        // remonter les valeurs au parent
-        this.$emit("save", {
-          heroContent: { ...heroTitlePayload },
-          heroButtons: this.editableHeroButtons,
-          heroImage: this.editableHeroImage,
-        });
-        this.$emit("close");
-        this.$emit("saved");
-      } catch (e) {
-        console.error("[HeroEditModal] saveChanges error:", e);
-        const msg = e?.response?.data?.message || e?.message || "Erreur lors de la sauvegarde.";
-        this.toast.error(msg);
-      } finally {
-        this.isSaving = false;
-      }
-    },
+    this.toast.success("Hero mis à jour avec succès !");
+    // Si le back renvoie les boutons mis à jour (avec ids des insert), on les réconcilie
+    if (resp?.buttons && Array.isArray(resp.buttons)) {
+      this.editableHeroButtons = resp.buttons.map(b => ({ ...b, label: b.label ?? "" }));
+    }
+
+    this.$emit("save", {
+      heroContent: { ...heroTitlePayload },
+      heroButtons: this.editableHeroButtons,
+      heroImage: this.editableHeroImage,
+    });
+    this.$emit("close");
+    this.$emit("saved");
+  } catch (e) {
+    console.error("[HeroEditModal] saveChanges error:", e);
+    const msg = e?.response?.data?.message || e?.message || "Erreur lors de la sauvegarde.";
+    this.toast.error(msg);
+  } finally {
+    this.isSaving = false;
+  }
+},
+
   },
   watch: {
     data: {
