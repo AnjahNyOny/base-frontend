@@ -5,7 +5,7 @@ import App from "./App.vue";
 import router from "./router";
 import store from "./store";
 import http from "./api/http"; // si utilisé par d'autres singletons, on garde
-
+import 'flag-icons/css/flag-icons.min.css' 
 // Styles globaux
 import "@/assets/main.css";
 

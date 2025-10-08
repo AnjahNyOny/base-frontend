@@ -7,6 +7,8 @@ import HomeView from "../views/Visitor/HomeView.vue";
 import LangueWrapper from "../components/Visitor_Component/Shared/LangueWrapper.vue";
 // 404 peut rester statique (faible coût, utile partout)
 import Page404 from "../views/Page404.vue";
+import store from "@/store"; // si ce n’est pas déjà importé
+
 
 // ------------------------------------------------------
 // Auth helpers
@@ -266,6 +268,17 @@ const router = createRouter({
 // ------------------------------------------------------
 // Guards globaux
 // ------------------------------------------------------
+
+router.beforeEach((to, _from, next) => {
+  const lang = typeof to.params.langue === "string" ? to.params.langue : "";
+  if (lang && (lang === "fr" || lang === "en")) {
+    if (store.getters.getLangue !== lang) {
+      store.commit("setLangue", lang);
+    }
+  }
+  next();
+});
+
 
 // Auth guard (centralisé)
 router.beforeEach((to, _from, next) => {

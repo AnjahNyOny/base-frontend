@@ -1,17 +1,11 @@
 <template>
-  <header
-    class="sticky top-0 z-50 border-b border-ink-100 bg-white/80 backdrop-blur-xl"
-    :class="scrolled ? 'shadow-[0_8px_30px_-18px_rgba(0,0,0,.28)]' : ''"
-    aria-label="Site header"
-  >
+  <header class="sticky top-0 z-50 border-b border-ink-100 bg-white/80 backdrop-blur-xl"
+    :class="scrolled ? 'shadow-[0_8px_30px_-18px_rgba(0,0,0,.28)]' : ''" aria-label="Site header">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between">
       <!-- Logo -->
-      <router-link :to="`/${langue}`" class="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 rounded-lg">
-        <img
-          src="@/assets/img/logo/H&S Conseil-logos_black.png"
-          alt="H&S Conseil"
-          class="h-16 md:h-20 w-auto"
-        />
+      <router-link :to="`/${langue}`"
+        class="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 rounded-lg">
+        <img src="@/assets/img/logo/H&S Conseil-logos_black.png" alt="H&S Conseil" class="h-16 md:h-20 w-auto" />
         <span class="sr-only">Accueil</span>
       </router-link>
 
@@ -19,120 +13,90 @@
       <nav class="hidden md:flex items-center gap-1 relative" aria-label="Primary">
         <template v-for="(nav, i) in navLinks" :key="i">
           <!-- Liens externes -->
-          <a
-            v-if="isExternal(nav.action)"
-            :href="nav.action"
-            target="_blank"
-            rel="noopener"
-            class="relative px-3 py-2 rounded-lg text-ink-700 hover:text-brand-600 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-          >
+          <a v-if="isExternal(nav.action)" :href="nav.action" target="_blank" rel="noopener"
+            class="relative px-3 py-2 rounded-lg text-ink-700 hover:text-brand-600 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
             <span class="font-medium">{{ nav.label || 'Lien' }}</span>
             <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px] opacity-80"></i>
-            <span class="pointer-events-none absolute left-3 right-3 -bottom-[2px] h-[2px] rounded-full bg-gradient-to-r from-brand-300 to-brand-600 opacity-0 transition-opacity duration-300"
-                  :class="hoverUnderlineClass(false)"></span>
+            <span
+              class="pointer-events-none absolute left-3 right-3 -bottom-[2px] h-[2px] rounded-full bg-gradient-to-r from-brand-300 to-brand-600 opacity-0 transition-opacity duration-300"
+              :class="hoverUnderlineClass(false)"></span>
           </a>
 
           <!-- Liens internes -->
-          <router-link
-            v-else
-            :to="localized(nav.action)"
+          <router-link v-else :to="localized(nav.action)"
             class="relative px-6 py-2 rounded-lg text-ink-700 hover:text-brand-600 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-            :class="isActive(localized(nav.action)) ? 'text-brand-600' : ''"
-          >
+            :class="isActive(localized(nav.action)) ? 'text-brand-600' : ''">
             <span class="font-medium">{{ nav.label || 'Lien' }}</span>
             <span
               class="pointer-events-none absolute left-3 right-3 -bottom-[2px] h-[2px] rounded-full bg-gradient-to-r from-brand-300 to-brand-600 transition-all duration-300 ease-in-out"
-              :class="isActive(localized(nav.action)) ? 'opacity-100' : 'opacity-0'"
-            ></span>
+              :class="isActive(localized(nav.action)) ? 'opacity-100' : 'opacity-0'"></span>
           </router-link>
         </template>
       </nav>
 
       <!-- Langue (desktop) -->
       <div class="relative hidden md:block">
-        <button
-          @click="toggleLangDropdown"
-          @keydown.escape="isLangDropdownOpen = false"
-          class="flex items-center gap-2 px-3 py-2 rounded-full border border-ink-200 bg-white text-ink-800 hover:bg-ink-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-          aria-haspopup="listbox"
-          :aria-expanded="isLangDropdownOpen ? 'true' : 'false'"
-        >
-          <span class="text-sm">{{ langue === 'fr' ? '🇨🇦 FR' : '🇺🇸 EN' }}</span>
+        <button @click="toggleLangDropdown"
+          class="flex items-center gap-2 px-3 py-2 rounded-full border border-ink-200 bg-white text-ink-800 hover:bg-ink-50 transition"
+          aria-haspopup="listbox" :aria-expanded="isLangDropdownOpen ? 'true' : 'false'"
+          :aria-label="langue === 'fr' ? 'Langue : Français' : 'Language: English'">
+          <span :class="`fi ${langue === 'fr' ? 'fi-ca' : 'fi-us'} w-5 h-3 rounded-sm shadow-sm`"></span>
+          <span class="ml-1 text-sm font-medium">{{ langue === 'fr' ? 'FR' : 'EN' }}</span>
           <i class="fas fa-chevron-down text-xs"></i>
         </button>
 
-        <ul
-          v-if="isLangDropdownOpen"
+
+        <ul v-if="isLangDropdownOpen"
           class="absolute right-0 mt-2 w-40 bg-white border border-ink-200 rounded-xl shadow-[0_16px_40px_-20px_rgba(0,0,0,.35)] overflow-hidden"
-          role="listbox"
-        >
+          role="listbox">
           <li>
-            <button
-              class="w-full text-left px-3 py-2 hover:bg-ink-50 transition focus:outline-none focus-visible:bg-ink-50"
-              @click="changeLanguage('fr')"
-            >
-              🇨🇦 Français
+            <button class="w-full text-left px-3 py-2 hover:bg-ink-50 flex items-center gap-2"
+              @click="changeLanguage('fr')">
+              <span class="fi fi-ca w-5 h-3 rounded-sm shadow-sm"></span>
+              <span>Français</span>
             </button>
           </li>
           <li>
-            <button
-              class="w-full text-left px-3 py-2 hover:bg-ink-50 transition focus:outline-none focus-visible:bg-ink-50"
-              @click="changeLanguage('en')"
-            >
-              🇺🇸 English
+            <button class="w-full text-left px-3 py-2 hover:bg-ink-50 flex items-center gap-2"
+              @click="changeLanguage('en')">
+              <span class="fi fi-us w-5 h-3 rounded-sm shadow-sm"></span>
+              <span>English</span>
             </button>
           </li>
+
         </ul>
       </div>
 
       <!-- Burger -->
       <button
         class="md:hidden rounded-lg p-2 hover:bg-ink-100 text-ink-800 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-        @click="isMobileMenuOpen = !isMobileMenuOpen"
-        :aria-expanded="isMobileMenuOpen ? 'true' : 'false'"
-        aria-controls="mobile-menu"
-        aria-label="Menu"
-      >
+        @click="isMobileMenuOpen = !isMobileMenuOpen" :aria-expanded="isMobileMenuOpen ? 'true' : 'false'"
+        aria-controls="mobile-menu" aria-label="Menu">
         <i :class="isMobileMenuOpen ? 'fas fa-xmark' : 'fas fa-bars'"></i>
       </button>
     </div>
 
     <!-- Mobile menu -->
     <transition name="slide">
-      <div
-        v-if="isMobileMenuOpen"
-        id="mobile-menu"
-        class="md:hidden border-t border-ink-100 bg-white"
-        @keydown.escape="isMobileMenuOpen = false"
-      >
+      <div v-if="isMobileMenuOpen" id="mobile-menu" class="md:hidden border-t border-ink-100 bg-white"
+        @keydown.escape="isMobileMenuOpen = false">
         <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col gap-1" aria-label="Mobile">
           <template v-for="(nav, i) in navLinks" :key="'m'+i">
             <!-- externes -->
-            <a
-              v-if="isExternal(nav.action)"
-              :href="nav.action"
-              target="_blank"
-              rel="noopener"
+            <a v-if="isExternal(nav.action)" :href="nav.action" target="_blank" rel="noopener"
               @click="isMobileMenuOpen = false"
-              class="relative block px-3 py-2 rounded-lg text-ink-800 hover:bg-blue-50 hover:text-brand-600 transition-colors duration-200"
-            >
+              class="relative block px-3 py-2 rounded-lg text-ink-800 hover:bg-blue-50 hover:text-brand-600 transition-colors duration-200">
               <span class="font-medium">{{ nav.label || 'Lien' }}</span>
               <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px] opacity-80"></i>
             </a>
 
             <!-- internes -->
-            <router-link
-              v-else
-              :to="localized(nav.action)"
-              @click="isMobileMenuOpen = false"
+            <router-link v-else :to="localized(nav.action)" @click="isMobileMenuOpen = false"
               class="relative block px-3 py-2 rounded-lg text-ink-800 hover:bg-blue-50 hover:text-brand-600 transition-colors duration-200"
-              :class="isActive(localized(nav.action)) ? 'text-brand-600' : ''"
-            >
+              :class="isActive(localized(nav.action)) ? 'text-brand-600' : ''">
               <span class="font-medium">{{ nav.label || 'Lien' }}</span>
-              <span
-                v-if="isActive(localized(nav.action))"
-                class="absolute bottom-0 left-0 w-full h-[2px] rounded-full bg-gradient-to-r from-brand-300 to-brand-600"
-              ></span>
+              <span v-if="isActive(localized(nav.action))"
+                class="absolute bottom-0 left-0 w-full h-[2px] rounded-full bg-gradient-to-r from-brand-300 to-brand-600"></span>
             </router-link>
           </template>
 
@@ -140,20 +104,22 @@
             <label class="block mb-2 text-sm font-semibold text-ink-700">
               {{ langue === 'fr' ? 'Choisir la langue' : 'Choose language' }}
             </label>
-            <div class="relative">
-              <select
-                v-model="langue"
-                @change="changeLanguage(langue)"
-                class="block w-full appearance-none bg-white border border-ink-200 text-ink-800 px-4 py-2 pr-10 rounded-lg shadow-[0_8px_30px_-18px_rgba(0,0,0,.25)] focus:outline-none focus:ring-2 focus:ring-brand-200 focus:border-brand-500"
-              >
-                <option value="fr">🇨🇦 Français</option>
-                <option value="en">🇺🇸 English</option>
-              </select>
-              <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-ink-400">
-                <i class="fas fa-chevron-down text-xs"></i>
-              </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-ink-200 hover:bg-ink-50"
+                @click="changeLanguage('fr')">
+                <span class="fi fi-ca w-5 h-3 rounded-sm shadow-sm"></span>
+                <span>Français</span>
+              </button>
+              <button
+                class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-ink-200 hover:bg-ink-50"
+                @click="changeLanguage('en')">
+                <span class="fi fi-us w-5 h-3 rounded-sm shadow-sm"></span>
+                <span>English</span>
+              </button>
             </div>
           </div>
+
         </nav>
       </div>
     </transition>
@@ -290,20 +256,33 @@ export default {
     },
   },
   mounted() {
-    const lang = localStorage.getItem("locale") || "fr";
-    this.setLanguage(lang);
-    this.fetchPages(lang);
+  // 👉 Prend la langue depuis l’URL si présente, sinon garde celle du store
+  const langFromRoute = String(this.$route.params.langue || this.langue || "fr");
+  if (langFromRoute !== this.langue) this.setLanguage(langFromRoute);
 
-    document.addEventListener("click", this.handleClickOutside);
-    this.onScroll();
-    window.addEventListener("scroll", this.onScroll, { passive: true });
+  this.fetchPages(this.langue);
 
-    // Fermer le menu mobile sur navigation
-    this._unwatch = this.$watch(
-      () => this.$route.fullPath,
-      () => { this.isMobileMenuOpen = false; this.isLangDropdownOpen = false; }
-    );
-  },
+  document.addEventListener("click", this.handleClickOutside);
+  this.onScroll();
+  window.addEventListener("scroll", this.onScroll, { passive: true });
+
+  // Fermer le menu mobile sur navigation
+  this._unwatch = this.$watch(
+    () => this.$route.fullPath,
+    () => { this.isMobileMenuOpen = false; this.isLangDropdownOpen = false; }
+  );
+
+  // 👉 Nouveau : recharger nav quand la langue d’URL change
+  this.$watch(
+    () => this.$route.params.langue,
+    (newLang) => {
+      const lang = String(newLang || this.langue || "fr");
+      if (lang !== this.langue) this.setLanguage(lang);
+      this.fetchPages(lang);
+    }
+  );
+},
+
   beforeUnmount() {
     document.removeEventListener("click", this.handleClickOutside);
     window.removeEventListener("scroll", this.onScroll);
@@ -319,6 +298,7 @@ export default {
 .slide-leave-active {
   transition: transform .18s ease, opacity .18s ease;
 }
+
 .slide-enter-from,
 .slide-leave-to {
   transform: translateY(-6px);

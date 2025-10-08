@@ -11,6 +11,7 @@
     "@heroicons/vue": "^2.2.0",
     "axios": "^1.7.7",
     "core-js": "^3.39.0",
+    "flag-icons": "^7.5.0",
     "flowbite": "^2.5.2",
     "lucide-vue-next": "^0.540.0",
     "marked": "^16.3.0",

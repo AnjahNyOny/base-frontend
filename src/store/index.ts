@@ -1,9 +1,12 @@
 import { createStore } from "vuex";
 // import notifications from "./modules/notifications";
-
+const pathLang = (window.location.pathname.split("/")[1] || "").toLowerCase();
+const urlLang = pathLang === "en" || pathLang === "fr" ? pathLang : "";
+const saved = localStorage.getItem("locale") || "";
+const initialLang = urlLang || saved || "fr";
 const store = createStore({
   state: {
-    langue: localStorage.getItem("locale") || "fr", // Langue par défaut
+    langue: initialLang,
     isEditMode: false,
   },
   mutations: {
