@@ -40,36 +40,73 @@
             </p>
           </div>
 
-          <!-- Tri -->
+          <!-- Tri + Filtre popularité -->
           <div class="ml-auto flex items-center gap-2">
-            <button @click="setSort('recent')" :class="[
-              'inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium',
-              sort === 'recent'
-                ? 'bg-ink-900 text-white'
-                : 'bg-ink-100 text-ink-700 hover:bg-ink-200'
-            ]">
+            <!-- TRI -->
+            <button
+              @click="setSort('recent')"
+              :class="[
+                'inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium',
+                sort === 'recent'
+                  ? 'bg-ink-900 text-white'
+                  : 'bg-ink-100 text-ink-700 hover:bg-ink-200'
+              ]">
               <i class="fa-solid fa-clock"></i>
               {{ i18n('recent') }}
             </button>
-            <button @click="setSort('alpha')" :class="[
-              'inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium',
-              sort === 'alpha'
-                ? 'bg-ink-900 text-white'
-                : 'bg-ink-100 text-ink-700 hover:bg-ink-200'
-            ]">
+            <button
+              @click="setSort('alpha')"
+              :class="[
+                'inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium',
+                sort === 'alpha'
+                  ? 'bg-ink-900 text-white'
+                  : 'bg-ink-100 text-ink-700 hover:bg-ink-200'
+              ]">
               <i class="fa-solid fa-arrow-down-a-z"></i>
               A–Z
             </button>
+
+            <!-- séparateur -->
+            <span class="hidden sm:inline-block h-6 w-px bg-ink-200 mx-1"></span>
+
+            <!-- FILTRE POPULARITÉ (glassy) -->
+            <div class="inline-flex rounded-full bg-white/70 backdrop-blur px-1 py-1 ring-1 ring-ink-200 shadow-sm">
+              <button
+                @click="setPopular(false)"
+                :class="[
+                  'px-3 py-1.5 text-sm rounded-full transition',
+                  !popularOnly ? 'bg-white shadow text-ink-900' : 'text-ink-700 hover:bg-ink-100'
+                ]">
+                {{ i18n('all') }}
+              </button>
+              <button
+                @click="setPopular(true)"
+                :class="[
+                  'px-3 py-1.5 text-sm rounded-full transition inline-flex items-center gap-1.5',
+                  popularOnly ? 'bg-white shadow text-ink-900' : 'text-ink-700 hover:bg-ink-100'
+                ]">
+                <i class="fa-solid fa-star"></i>
+                {{ i18n('popular') }}
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- Résumé résultats -->
-        <div v-if="!loading" class="mt-2 text-sm text-ink-500">
-          <template v-if="paging.total > 0">
-            {{ i18n('showing') }}
-            <strong>{{ offset + 1 }}</strong>–<strong>{{ Math.min(offset + items.length, paging.total) }}</strong>
-            {{ i18n('of') }} <strong>{{ paging.total }}</strong>
-          </template>
+        <!-- Résumé résultats + chip filtre actif -->
+        <div v-if="!loading" class="mt-2 flex items-center gap-3">
+          <div class="text-sm text-ink-500">
+            <template v-if="paging.total > 0">
+              {{ i18n('showing') }}
+              <strong>{{ offset + 1 }}</strong>–<strong>{{ Math.min(offset + items.length, paging.total) }}</strong>
+              {{ i18n('of') }} <strong>{{ paging.total }}</strong>
+            </template>
+          </div>
+          <span
+            v-if="popularOnly"
+            class="inline-flex items-center gap-1.5 rounded-full bg-white/70 backdrop-blur px-2.5 py-1 text-[12px] text-ink-700 ring-1 ring-ink-200 shadow-sm">
+            <i class="fa-solid fa-star"></i>
+            {{ isEn ? 'Popular only' : 'Populaires uniquement' }}
+          </span>
         </div>
       </div>
     </section>
@@ -102,7 +139,8 @@
         <p class="text-ink-500 mt-1">
           {{ i18n('emptyDesc') }}
         </p>
-        <RouterLink :to="servicesHref"
+        <RouterLink
+          :to="servicesHref"
           class="mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700">
           <i class="fa-solid fa-arrow-left"></i>
           {{ i18n('backToServices') }}
@@ -111,15 +149,19 @@
 
       <!-- Grid -->
       <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <article v-for="svc in items" :key="svc.id"
+        <article
+          v-for="svc in items"
+          :key="svc.id"
           class="group rounded-2xl border border-gray-100 bg-white shadow-sm hover:shadow-lg transition-shadow overflow-hidden">
           <div class="relative h-44 bg-ink-100">
-            <img v-if="svc.image_url" :src="resolveMedia(svc.image_url)" :alt="svc.alt || svc.titre"
+            <img
+              v-if="svc.image_url"
+              :src="resolveMedia(svc.image_url)"
+              :alt="svc.alt || svc.titre"
               class="absolute inset-0 h-full w-full object-cover group-hover:scale-[1.02] transition-transform"
               loading="lazy" />
             <div v-else-if="svc.icon_alt" class="absolute inset-0 flex items-center justify-center text-brand-600">
-              <span
-                class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 ring-1 ring-brand-100">
+              <span class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 ring-1 ring-brand-100">
                 <i :class="svc.icon_alt.replace(/^icon:/, '')"></i>
               </span>
             </div>
@@ -132,20 +174,21 @@
           </div>
 
           <div class="p-4">
-            <h3 class="text-ink-900 font-semibold line-clamp-2">{{ svc.titre }}</h3>
-            <span v-if="includeDraft && String(svc.status).toLowerCase() === 'draft'"
-              class="ml-2 inline-flex items-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200 px-2 py-0.5 text-[11px] font-medium"
-              title="Brouillon">
-              <i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ isEn ? 'Draft' : 'Brouillon' }}
-            </span>
+            <div class="flex items-start flex-wrap gap-2">
+              <h3 class="text-ink-900 font-semibold line-clamp-2">{{ svc.titre }}</h3>
+              <span
+                v-if="includeDraft && String(svc.status).toLowerCase() === 'draft'"
+                class="ml-auto inline-flex items-center rounded-full bg-white/70 backdrop-blur px-2 py-0.5 text-[11px] font-medium text-ink-700 ring-1 ring-ink-200">
+                <i class="fa-regular fa-file-lines mr-1"></i> {{ isEn ? 'Draft' : 'Brouillon' }}
+              </span>
+            </div>
 
             <p class="mt-2 text-ink-600 text-sm line-clamp-3">
               {{ svc.excerpt || svc.description }}
             </p>
 
             <div class="mt-4 flex items-center justify-between">
-              <RouterLink :to="detailHref(svc.slug)"
-                class="inline-flex items-center gap-2 text-brand-700 hover:text-brand-800 font-medium">
+              <RouterLink :to="detailHref(svc.slug)" class="inline-flex items-center gap-2 text-brand-700 hover:text-brand-800 font-medium">
                 {{ i18n('learnMore') }}
                 <i class="fa-solid fa-arrow-right-long"></i>
               </RouterLink>
@@ -167,12 +210,16 @@
         </p>
 
         <div class="flex items-center gap-2">
-          <button @click="prevPage" :disabled="offset === 0 || loading"
+          <button
+            @click="prevPage"
+            :disabled="offset === 0 || loading"
             class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium bg-ink-100 text-ink-700 hover:bg-ink-200 disabled:opacity-50">
             <i class="fa-solid fa-chevron-left"></i>
             {{ i18n('prev') }}
           </button>
-          <button @click="nextPage" :disabled="offset + limit >= paging.total || loading"
+          <button
+            @click="nextPage"
+            :disabled="offset + limit >= paging.total || loading"
             class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium bg-ink-900 text-white disabled:opacity-50">
             {{ i18n('next') }}
             <i class="fa-solid fa-chevron-right"></i>
@@ -204,7 +251,7 @@ export default {
   data() {
     return {
       pageId: null,
-      pageCode: "home", // adapte si tes services sont attachés à une autre page
+      pageCode: "home",
       lang: (this.$route.params.langue || "fr").toLowerCase(),
       tag: this.$route.params.tag,
 
@@ -213,6 +260,7 @@ export default {
       limit: 12,
       offset: 0,
       sort: "recent", // "recent" | "alpha"
+      popularOnly: String(this.$route?.query?.popular || '') === '1',
 
       loading: false,
       error: null,
@@ -223,7 +271,6 @@ export default {
       return this.lang === "en";
     },
     decodedTag() {
-      // Vue Router 4 décode déjà les params ; garde decodeURIComponent côté affichage par sécurité
       try { return decodeURIComponent(this.tag || ""); } catch { return this.tag || ""; }
     },
     titleText() {
@@ -240,16 +287,13 @@ export default {
       return { name: "home", params: { langue: this.lang } };
     },
     servicesHref() {
-      // ancre #services sur la home
       return { name: "home", params: { langue: this.lang }, hash: "#services" };
     },
     includeDraft() {
-      // active si ?preview=1 dans l’URL OU si le mode édition global est actif
       const byQuery = String(this.$route?.query?.preview || '') === '1';
       const byEditMode = this.$store?.getters?.isEditMode === true;
       return byQuery || byEditMode;
     },
-
   },
   watch: {
     "$route.params.tag"(val) {
@@ -261,6 +305,9 @@ export default {
       this.lang = (val || "fr").toLowerCase();
       this.resolvePageId().then(this.fetchData);
     },
+    "$route.query.popular"(v) {
+      this.popularOnly = String(v) === '1';
+    },
     sort() {
       this.offset = 0;
       this.fetchData();
@@ -269,12 +316,22 @@ export default {
       this.offset = 0;
       this.fetchData();
     },
+    popularOnly() {
+      this.offset = 0;
+      const q = { ...this.$route.query };
+      if (this.popularOnly) q.popular = '1'; else delete q.popular;
+      this.$router.replace({ query: q }).catch(() => {});
+      this.fetchData();
+    },
   },
   async mounted() {
     await this.resolvePageId();
     await this.fetchData();
   },
   methods: {
+    setPopular(bool) {
+      if (this.popularOnly !== !!bool) this.popularOnly = !!bool;
+    },
     resolveMedia(url) {
       if (!url) return "";
       if (/^\/uploads\//i.test(url)) return `${UPLOADS_ORIGIN}${url}`;
@@ -282,7 +339,6 @@ export default {
       return `${API_BASE}/${String(url).replace(/^\/+/, "")}`;
     },
     async resolvePageId() {
-      // autorise ?pid= pour debug
       const qPid = Number(this.$route.query.pid);
       if (Number.isFinite(qPid) && qPid > 0) {
         this.pageId = qPid;
@@ -305,17 +361,37 @@ export default {
             offset: this.offset,
             sort: this.sort,
             includeDraft: this.includeDraft ? 1 : undefined,
+            popularOnly: this.popularOnly ? 1 : undefined, // support back si dispo
           },
         });
-        const rawItems = Array.isArray(data?.items) ? data.items : [];
-        // normalise image_url (peut déjà être absolue)
+
+        let rawItems = Array.isArray(data?.items) ? data.items : [];
+        let usedFallback = false;
+
+        // Fallback client si le back ne filtre pas encore
+        if (this.popularOnly && rawItems.length && rawItems.some(x => 'is_popular' in x)) {
+          rawItems = rawItems
+            .filter(x => Number(x.is_popular) === 1)
+            .sort((a, b) => {
+              const ra = Number(a.popular_rank || 1e9);
+              const rb = Number(b.popular_rank || 1e9);
+              return ra - rb;
+            });
+          usedFallback = true;
+        }
+
         this.items = rawItems.map(it => ({
           ...it,
           image_url: it.image_url ? this.resolveMedia(it.image_url) : "",
         }));
-        this.paging = data?.paging || { total: rawItems.length, limit: this.limit, offset: this.offset };
 
-        // SEO basique
+        // Ajuster le paging si fallback appliqué
+        if (usedFallback) {
+          this.paging = { total: rawItems.length, limit: this.limit, offset: this.offset };
+        } else {
+          this.paging = data?.paging || { total: rawItems.length, limit: this.limit, offset: this.offset };
+        }
+
         const pageTitle = this.isEn
           ? `Services tagged #${this.decodedTag} • H&S Consulting inc.`
           : `Services avec le tag #${this.decodedTag} • H&S Consulting inc.`;
@@ -359,6 +435,8 @@ export default {
     i18n(key) {
       const fr = {
         recent: "Plus récents",
+        all: "Tous",
+        popular: "Populaires",
         emptyTitle: "Aucun service pour ce tag",
         emptyDesc: "Essayez un autre tag ou parcourez nos services.",
         backToServices: "Retour aux services",
@@ -370,6 +448,8 @@ export default {
       };
       const en = {
         recent: "Most recent",
+        all: "All",
+        popular: "Popular",
         emptyTitle: "No services for this tag",
         emptyDesc: "Try another tag or browse services.",
         backToServices: "Back to services",

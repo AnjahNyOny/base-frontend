@@ -30,6 +30,19 @@
 
       <div class="mx-auto mt-6 h-px w-40 bg-gradient-to-r from-transparent via-blue-300 to-transparent"></div>
 
+      <!-- Ruban “Populaire” -->
+      <!-- <div class="mx-auto mt-2 flex justify-center" v-if="popularOnly">
+  <span
+    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px]
+           text-slate-800 bg-white/60 backdrop-blur-sm ring-1 ring-white/60 shadow-sm
+           dark:text-slate-100 dark:bg-white/10 dark:ring-white/20"
+  >
+    <i class="fa-solid fa-star text-brand-500"></i>
+    {{ effectiveLang === 'en' ? 'Popular selection' : 'Sélection populaire' }}
+  </span>
+</div> -->
+
+
       <div class="flex justify-center gap-3 sm:gap-4 mt-6" v-if="isEditMode">
         <button
           @click="editServices"
@@ -60,10 +73,30 @@
         </div>
       </template>
 
+      <!-- État vide -->
+      <div
+        v-else-if="displayServices.length === 0"
+        class="col-span-full text-center px-6 py-12 rounded-2xl border bg-white shadow-sm"
+      >
+        <div class="inline-grid h-12 w-12 place-items-center rounded-xl bg-slate-100 text-slate-500 mb-3">
+          <i class="fa-regular fa-star"></i>
+        </div>
+        <h3 class="text-lg font-semibold text-slate-900">
+          {{ popularOnly
+              ? (effectiveLang === 'en' ? 'No popular services yet' : 'Aucun service populaire pour le moment')
+              : (effectiveLang === 'en' ? 'No services yet' : 'Aucun service pour le moment') }}
+        </h3>
+        <p class="mt-1 text-sm text-slate-600" v-if="popularOnly">
+          {{ effectiveLang === 'en'
+              ? 'Mark services as “Popular” from the admin to feature them here.'
+              : 'Marquez des services comme “Populaires” dans l’admin pour les afficher ici.' }}
+        </p>
+      </div>
+
       <!-- Cartes -->
       <article
         v-else
-        v-for="(srv, index) in services"
+        v-for="(srv, index) in displayServices"
         :key="srv?.id || srv?.slug || srv?.titre || srv?.image_url || index"
         class="group relative rounded-3xl overflow-hidden bg-white ring-1 ring-slate-200
                shadow-[0_24px_60px_-30px_rgba(29,78,216,.18)]
@@ -87,6 +120,20 @@
           >
             {{ srv.badge }}
           </div>
+
+          <!-- ⭐ Popular badge -->
+          <div
+  v-if="Number(srv.is_popular) === 1"
+  class="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full
+         text-[11px] font-semibold text-slate-900 bg-white/65 backdrop-blur-md ring-1 ring-white/60 shadow-sm
+         dark:text-slate-100 dark:bg-white/10 dark:ring-white/20"
+  :title="effectiveLang === 'en' ? 'Popular service' : 'Service populaire'"
+  aria-label="Popular"
+>
+  <i class="fa-solid fa-star text-amber-500"></i>
+  <span v-if="srv.popular_rank" class="opacity-80">#{{ srv.popular_rank }}</span>
+</div>
+
         </div>
 
         <!-- Contenu -->
@@ -168,6 +215,10 @@ export default {
     pageId: { type: [Number, String], default: null },
     pageCode: { type: String, default: "home" },
     langue: { type: String, default: null },
+
+    // 🔥 nouveaux contrôles d’affichage
+    popularOnly: { type: Boolean, default: false },
+    limit: { type: [Number, String], default: null },
   },
   data() {
     return {
@@ -199,6 +250,25 @@ export default {
       );
       return first?.action || (this.effectiveLang === "en" ? "/en/contact" : "/fr/contact");
     },
+    // ✅ liste affichée (filtrage/tri/limite côté client en fallback)
+    displayServices() {
+      let arr = Array.isArray(this.services) ? [...this.services] : [];
+
+      if (this.popularOnly) {
+        arr = arr.filter(s => Number(s?.is_popular) === 1);
+        arr.sort((a, b) => {
+          const ra = Number(a?.popular_rank ?? 9999);
+          const rb = Number(b?.popular_rank ?? 9999);
+          // rang ASC, puis id DESC en cas d'égalité
+          return ra - rb || (Number(b?.id || 0) - Number(a?.id || 0));
+        });
+      }
+
+      if (this.limit && Number(this.limit) > 0) {
+        arr = arr.slice(0, Number(this.limit));
+      }
+      return arr;
+    },
   },
   watch: {
     pageId(newVal) {
@@ -216,11 +286,17 @@ export default {
     effectivePageCode() {
       if (!this.pageId) this.autoResolveAndFetch();
     },
-    // 🔁 Quand on toggle le mode édition, on re-charge pour inclure/retirer les drafts
     isEditMode() {
       if (Number.isFinite(this._resolvedPageId)) {
         this.fetchByPageId(this._resolvedPageId);
       }
+    },
+    // 🔁 re-fetch si on change le mode populaire/limite (si back-side filtering)
+    popularOnly() {
+      if (Number.isFinite(this._resolvedPageId)) this.fetchByPageId(this._resolvedPageId);
+    },
+    limit() {
+      if (Number.isFinite(this._resolvedPageId)) this.fetchByPageId(this._resolvedPageId);
     },
   },
   methods: {
@@ -282,8 +358,13 @@ export default {
     async fetchByPageId(pid) {
       this.loading = true;
       try {
-        // 👇 Inclut les brouillons en mode édition
-        const params = { page_id: pid, ...(this.isEditMode ? { includeDraft: 1 } : {}) };
+        // 👇 Inclut les brouillons en mode édition + filtres populaires/limite côté API si dispo
+        const params = {
+          page_id: pid,
+          ...(this.isEditMode ? { includeDraft: 1 } : {}),
+          ...(this.popularOnly ? { popularOnly: 1 } : {}),
+          ...(this.limit ? { limit: Number(this.limit) } : {}),
+        };
         const { data } = await http.get("services", { params });
 
         this.serviceTitle = data?.serviceTitle || {};
@@ -324,7 +405,7 @@ export default {
       if (srv?.slug) {
         return { name: 'service-detail', params: { langue: this.effectiveLang, slug: srv.slug } };
       }
-      if (srv?.action) return this.ensureLocalePrefix(srv.action); // ✅ fix ici
+      if (srv?.action) return this.ensureLocalePrefix(srv.action);
       return this.primaryCta || '#';
     },
 

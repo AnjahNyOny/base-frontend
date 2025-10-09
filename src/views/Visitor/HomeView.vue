@@ -14,7 +14,7 @@
     <section id="services" aria-label="Nos services" class="py-12 sm:py-16 lg:py-24">
       <div class="relative w-[100dvw] left-1/2 -translate-x-1/2 overflow-x-clip">
         <div class="max-w-[92rem] mx-auto px-4 sm:px-6 lg:px-8">
-          <ServicesComponent v-if="enabled.services" />
+          <ServicesComponent v-if="enabled.services" :popular-only="true" :limit="8" />
         </div>
       </div>
     </section>
