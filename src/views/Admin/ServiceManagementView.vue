@@ -123,7 +123,16 @@
                           : 'fa-regular fa-circle-question'"></i>
                       {{ serviceKeyStatus(s) }}
                     </span>
+
+                    <!-- ⭐ nouveau chip -->
+                    <span v-if="Number(s.is_popular) === 1" class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ring-1
+               bg-amber-50 text-amber-700 ring-amber-200">
+                      <i class="fa-solid fa-star"></i>
+                      {{ isEN ? 'Popular' : 'Populaire' }}
+                      <span v-if="s.popular_rank != null" class="opacity-70">#{{ s.popular_rank }}</span>
+                    </span>
                   </div>
+
 
                   <!-- <p class="mt-1 text-[12px] text-slate-500 truncate">
                     {{ s.slug }}
@@ -221,9 +230,11 @@
                   <label class="text-xs font-medium text-slate-500">Body (Markdown)</label>
                   <div class="inline-flex rounded-full bg-slate-100 p-1">
                     <button @click="setMd('edit')" class="px-3 py-1.5 text-sm rounded-full"
-                      :class="detailForm.md === 'edit' ? 'bg-white shadow' : ''">{{ isEN ? 'Edit' : 'Édition' }}</button>
+                      :class="detailForm.md === 'edit' ? 'bg-white shadow' : ''">{{ isEN ? 'Edit' : 'Édition'
+                      }}</button>
                     <button @click="setMd('preview')" class="px-3 py-1.5 text-sm rounded-full"
-                      :class="detailForm.md === 'preview' ? 'bg-white shadow' : ''">{{ isEN ? 'Preview' : 'Aperçu' }}</button>
+                      :class="detailForm.md === 'preview' ? 'bg-white shadow' : ''">{{ isEN ? 'Preview' : 'Aperçu'
+                      }}</button>
                     <button @click="setMd('split')" class="px-3 py-1.5 text-sm rounded-full"
                       :class="detailForm.md === 'split' ? 'bg-white shadow' : ''">Split</button>
                   </div>
@@ -406,6 +417,114 @@
               </div>
             </div>
           </div>
+
+          <!-- Popularité -->
+
+<section class="rounded-2xl border bg-white shadow-sm p-4 mt-6">
+  <div class="flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <span class="inline-grid h-8 w-12 place-items-center rounded-xl  bg-amber-50 text-amber-700 ring-1 ring-amber-100">
+        <i class="fa-solid fa-star"></i>
+      </span>
+      <div class="min-w-0">
+        <h3 class="text-base font-semibold text-slate-900">
+          {{ isEN ? 'Popularity' : 'Popularité' }}
+        </h3>
+        <p class="text-[12px] text-slate-500">
+          {{ isEN ? 'Highlight and rank featured services.' : 'Mettre en avant et ordonner les services.' }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Toggle pill -->
+    <button
+      type="button"
+      @click="togglePopular"
+      class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium border transition
+             hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+      :class="Number(selected?.is_popular) === 1
+        ? 'border-amber-200 bg-amber-50 text-amber-700'
+        : 'border-slate-200 bg-white text-slate-700'"
+      :aria-pressed="Number(selected?.is_popular) === 1"
+    >
+      <i :class="Number(selected?.is_popular) === 1 ? 'fa-solid fa-star' : 'fa-regular fa-star'"></i>
+      {{ Number(selected?.is_popular) === 1 ? (isEN ? 'Popular' : 'Populaire') : (isEN ? 'Mark as popular' : 'Marquer populaire') }}
+    </button>
+  </div>
+
+  <div class="mt-4 grid grid-cols-1 gap-3">
+    <!-- Rang + stepper -->
+    <div class="flex items-center gap-3">
+      <label class="block text-xs font-medium text-slate-500">
+        {{ isEN ? 'Rank' : 'Rang' }}
+      </label>
+
+      <div class="inline-flex items-center rounded-xl border bg-white overflow-hidden">
+        <button
+          type="button"
+          class="h-9 w-9 grid place-items-center text-slate-500 hover:bg-slate-50 disabled:opacity-40"
+          @click="adjustPopularRank(-1)"
+          :disabled="!selected?.popular_rank || selected.popular_rank <= 1"
+          aria-label="Decrease rank"
+        >
+          <i class="fa-solid fa-minus"></i>
+        </button>
+
+        <input
+          type="number"
+          min="1"
+          step="1"
+          :placeholder="isEN ? '— (none)' : '— (aucun)'"
+          v-model.number="selected.popular_rank"
+          @change="commitPopularRank"
+          class="w-20 text-center border-x px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400"
+        />
+
+        <button
+          type="button"
+          class="h-9 w-9 grid place-items-center text-slate-500 hover:bg-slate-50"
+          @click="adjustPopularRank(1)"
+          aria-label="Increase rank"
+        >
+          <i class="fa-solid fa-plus"></i>
+        </button>
+      </div>
+
+      <!-- État -->
+      <!-- <div class="ml-auto">
+        <span v-if="Number(selected?.is_popular) === 1"
+              class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] bg-amber-50 text-amber-700 ring-1 ring-amber-200">
+          <i class="fa-solid fa-star"></i>
+          {{ isEN ? 'Shown as popular' : 'Affiché comme populaire' }}
+        </span>
+        <span v-else
+              class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] bg-slate-100 text-slate-700 ring-1 ring-slate-200">
+          <i class="fa-regular fa-star"></i>
+          {{ isEN ? 'Not popular' : 'Non populaire' }}
+        </span>
+      </div> -->
+    </div>
+
+    <!-- Presets / Clear -->
+    <div class="flex items-center gap-2">
+      <button type="button" class="rounded-full px-3 py-1.5 text-[12px] border hover:bg-slate-50"
+              @click="setPopularPreset(1)">#1</button>
+      <button type="button" class="rounded-full px-3 py-1.5 text-[12px] border hover:bg-slate-50"
+              @click="setPopularPreset(2)">#2</button>
+      <button type="button" class="rounded-full px-3 py-1.5 text-[12px] border hover:bg-slate-50"
+              @click="setPopularPreset(3)">#3</button>
+
+      <button type="button" @click="clearPopularRank"
+              class="ml-1 rounded-full px-3 py-1.5 text-[12px] border hover:bg-slate-50">
+        {{ isEN ? 'Clear' : 'Retirer' }}
+      </button>
+
+      
+    </div>
+  </div>
+</section>
+
+
 
           <!-- i18n & duplication -->
           <div class="rounded-2xl border bg-white shadow-sm p-4">
@@ -675,8 +794,14 @@ export default {
       this.sectionTitle = data?.serviceTitle || null;
       this.services = Array.isArray(data?.services) ? data.services.map(s => ({
         ...s,
-        image_url: s.image_url || '', alt: s.alt || '', icon_alt: s.icon_alt || ''
+        image_url: s.image_url || '',
+        alt: s.alt || '',
+        icon_alt: s.icon_alt || '',
+        // ⬇️ nouveaux champs renvoyés par l’API
+        is_popular: Number(s.is_popular || 0),
+        popular_rank: s.popular_rank ?? null,
       })) : [];
+
 
       // sélectionner le premier si rien
       if (!this.selected && this.services.length) {
@@ -869,7 +994,13 @@ export default {
           titre, description: '', page_id: this.state.pageId
         });
         // injecter et sélectionner
-        const row = { ...data, status: 'draft', image_url: '', alt: '', icon_alt: '' };
+        const row = {
+          ...data,
+          status: 'draft',
+          image_url: '', alt: '', icon_alt: '',
+          is_popular: 0, popular_rank: null, // ⬅️
+        };
+
         this.services = [row, ...this.services];
         this.selected = row;
         this.toast?.success(this.isEN ? 'Created' : 'Créé');
@@ -1060,6 +1191,73 @@ export default {
         this.toast?.success(this.isEN ? 'Link copied' : 'Lien copié');
       }
     },
+
+    /* -------- Popularité (PUT /services/:id/popularity) -------- */
+    async setPopularity(payload = {}) {
+      if (!this.selected?.id) return;
+      const body = { page_id: this.state.pageId, ...payload };
+      await http.put(`services/${this.selected.id}/popularity`, body);
+    },
+
+    async togglePopular() {
+      if (!this.selected) return;
+      const next = Number(this.selected.is_popular) === 1 ? 0 : 1;
+      // feedback immédiat
+      this.selected.is_popular = next;
+      try {
+        await this.setPopularity({ is_popular: next });
+        this.toast?.success(this.isEN ? 'Updated' : 'Mis à jour');
+      } catch (e) {
+        // revert
+        this.selected.is_popular = next ? 0 : 1;
+        this.toast?.error(e?.response?.data?.message || e?.message || (this.isEN ? 'Update failed' : 'Échec mise à jour'));
+      }
+    },
+
+    async commitPopularRank() {
+      if (!this.selected) return;
+      let val = this.selected.popular_rank;
+      if (!Number.isFinite(val) || val <= 0) {
+        // interpréter comme NULL (pas de rang)
+        this.selected.popular_rank = null;
+        try {
+          await this.setPopularity({ popular_rank: null });
+          this.toast?.success(this.isEN ? 'Rank cleared' : 'Rang retiré');
+        } catch (e) {
+          this.toast?.error(e?.response?.data?.message || e?.message || (this.isEN ? 'Update failed' : 'Échec mise à jour'));
+        }
+        return;
+      }
+      // clamp de sécurité côté front
+      val = Math.max(1, Math.min(32767, Math.round(val)));
+      this.selected.popular_rank = val;
+      try {
+        await this.setPopularity({ popular_rank: val });
+        this.toast?.success(this.isEN ? 'Rank updated' : 'Rang mis à jour');
+      } catch (e) {
+        this.toast?.error(e?.response?.data?.message || e?.message || (this.isEN ? 'Update failed' : 'Échec mise à jour'));
+      }
+    },
+
+    clearPopularRank() {
+      this.selected.popular_rank = null;
+      this.commitPopularRank();
+    },
+    adjustPopularRank(delta) {
+  if (!this.selected) return;
+  const cur = Number(this.selected.popular_rank) || 1;
+  let next = cur + Number(delta || 0);
+  if (next < 1) next = 1;
+  this.selected.popular_rank = next;
+  this.$nextTick(() => this.commitPopularRank());
+},
+setPopularPreset(n) {
+  if (!this.selected) return;
+  this.selected.popular_rank = Number(n);
+  this.$nextTick(() => this.commitPopularRank());
+},
+
+
   }
 }
 </script>
