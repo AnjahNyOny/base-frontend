@@ -17,7 +17,7 @@
 
     <!-- En-tête -->
     <div class="text-center">
-      <div class="max-w-2xl mx-auto text-center relative mb-2 title-fade-band">
+      <div class="max-w-2xl mx-auto text-center relative mb-2">
         <h2
           class="relative z-10 text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-brand-700 via-indigo-700 to-brand-600 bg-clip-text text-transparent"
         >

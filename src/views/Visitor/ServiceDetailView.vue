@@ -16,7 +16,8 @@
       <template v-else-if="detail">
         <!-- Hero -->
         <div v-if="resolvedHeroUrl" class="relative">
-          <div class="relative w-full aspect-[16/8] md:aspect-[16/6] bg-ink-50 overflow-hidden rounded-none md:rounded-b-[32px]">
+          <div
+            class="relative w-full aspect-[16/10] sm:aspect-[16/8] md:aspect-[16/6] bg-ink-50 overflow-hidden rounded-none md:rounded-b-[32px]">
             <img
               :src="resolvedHeroUrl"
               :alt="detail.hero_image_alt || detail.alt || detail.titre || 'Service'"
@@ -30,16 +31,19 @@
 
         <!-- Header -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav class="text-sm text-ink-500 pt-6">
-            <router-link :to="`/${$route.params.langue || 'fr'}`" class="hover:text-ink-700">
-              {{ isEn ? 'Home' : 'Accueil' }}
-            </router-link>
-            <span class="mx-1.5">/</span>
-            <router-link :to="`/${$route.params.langue || 'fr'}/#services`" class="hover:text-ink-700">
-              {{ isEn ? 'Services' : 'Services' }}
-            </router-link>
-            <span class="mx-1.5">/</span>
-            <span class="text-ink-700">{{ detail.titre }}</span>
+          <!-- Breadcrumb (scrollable on mobile) -->
+          <nav class="text-sm text-ink-500 pt-6" aria-label="Breadcrumb">
+            <div class="-mx-4 px-4 overflow-x-auto whitespace-nowrap sm:mx-0 sm:px-0">
+              <router-link :to="`/${$route.params.langue || 'fr'}`" class="hover:text-ink-700">
+                {{ isEn ? 'Home' : 'Accueil' }}
+              </router-link>
+              <span class="mx-1.5">/</span>
+              <router-link :to="`/${$route.params.langue || 'fr'}/#services`" class="hover:text-ink-700">
+                {{ isEn ? 'Services' : 'Services' }}
+              </router-link>
+              <span class="mx-1.5">/</span>
+              <span class="text-ink-700">{{ detail.titre }}</span>
+            </div>
           </nav>
 
           <header class="py-6 md:py-10">
@@ -49,20 +53,43 @@
             <p v-if="detail.excerpt" class="mt-3 text-ink-600 max-w-3xl">
               {{ detail.excerpt }}
             </p>
-            <div class="mt-3 text-sm text-ink-500 flex items-center gap-3">
+            <div class="mt-3 text-sm text-ink-500 flex flex-wrap items-center gap-3">
               <span class="inline-flex items-center gap-1">
                 <i class="fa-regular fa-clock"></i>
                 ~{{ readingTime }} {{ isEn ? 'read' : 'de lecture' }}
               </span>
-              <span>•</span>
+              <span class="hidden xs:inline">•</span>
               <span>{{ isEn ? 'Updated' : 'Mise à jour' }} : {{ updatedAt }}</span>
             </div>
           </header>
         </div>
 
         <!-- Body + Aside -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 grid grid-cols-1 lg:grid-cols-3 gap-12">
-          <article class="prose prose-slate max-w-none lg:col-span-2">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
+          <!-- Mobile TOC (accordion) -->
+          <div v-if="toc.length" class="lg:hidden mb-2">
+            <details class="rounded-xl border border-ink-200 bg-white/70 backdrop-blur p-4">
+              <summary class="cursor-pointer font-semibold text-ink-900 flex items-center gap-2">
+                <i class="fa-regular fa-list-alt"></i>
+                {{ isEn ? 'Summary' : 'Sommaire' }}
+              </summary>
+              <nav class="text-sm mt-3">
+                <ul class="space-y-1">
+                  <li v-for="(h, i) in toc" :key="i">
+                    <a
+                      :href="`#${h.id}`"
+                      class="block hover:underline"
+                      :class="h.level === 3 ? 'pl-4 text-ink-600' : ''"
+                    >
+                      {{ h.text }}
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+            </details>
+          </div>
+
+          <article class="prose prose-slate prose-sm sm:prose-base max-w-none lg:col-span-2">
             <!-- Markdown -->
             <div v-if="bodyHtml" v-html="bodyHtml"></div>
             <div v-else class="text-ink-700 whitespace-pre-line">{{ detail.body_md }}</div>
@@ -72,9 +99,10 @@
               <h2 class="text-xl font-bold text-ink-900 mb-4">
                 {{ isEn ? 'Key benefits' : 'Bénéfices clés' }}
               </h2>
-              <ul class="grid sm:grid-cols-2 gap-3">
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <li v-for="(f, i) in features" :key="i" class="flex items-start gap-3">
-                  <span class="mt-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                  <span
+                    class="mt-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100">
                     <i class="fa-solid fa-check"></i>
                   </span>
                   <span class="text-ink-700">{{ f }}</span>
@@ -103,12 +131,12 @@
               <h2 class="text-xl font-bold text-ink-900 mb-3">
                 {{ isEn ? 'Tags' : 'Étiquettes' }}
               </h2>
-              <div class="flex flex-wrap gap-2">
+              <div class="-mx-2 px-2 flex flex-wrap sm:flex-nowrap gap-2 overflow-x-auto">
                 <router-link
                   v-for="(t, i) in tags"
                   :key="i"
                   :to="{ name: 'services-by-tag', params: { langue: $route.params.langue, tag: t } }"
-                  class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium bg-ink-100 text-ink-700 hover:bg-ink-200"
+                  class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium bg-ink-100 text-ink-700 hover:bg-ink-200 whitespace-nowrap"
                 >
                   <i class="fa-solid fa-tag text-ink-500 text-xs"></i>
                   {{ t }}
@@ -122,28 +150,6 @@
                 <h2 class="text-xl font-bold text-ink-900">
                   {{ isEn ? 'Similar services' : 'Services similaires' }}
                 </h2>
-
-                <!-- Filtres par tag -->
-                <div v-if="tags.length" class="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    :class="chipClass(related.filter === 'ALL')"
-                    @click="applyRelatedFilter('ALL')"
-                  >
-                    {{ isEn ? 'All' : 'Tous' }}
-                    <span v-if="related.counts.ALL" class="ml-1 opacity-70">({{ related.counts.ALL }})</span>
-                  </button>
-                  <button
-                    v-for="t in tags"
-                    :key="t"
-                    type="button"
-                    :class="chipClass(related.filter === t)"
-                    @click="applyRelatedFilter(t)"
-                  >
-                    #{{ t }}
-                    <span v-if="related.counts[t]" class="ml-1 opacity-70">({{ related.counts[t] }})</span>
-                  </button>
-                </div>
               </div>
 
               <div v-if="related.loading" class="text-ink-500 text-sm flex items-center gap-2">
@@ -151,12 +157,16 @@
                 {{ isEn ? 'Loading similar services…' : 'Chargement des similaires…' }}
               </div>
 
-              <div v-else-if="related.items.length" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <!-- Mobile: horizontal snap; Desktop: grid -->
+              <div
+                v-else-if="related.items.length"
+                class="grid grid-flow-col auto-cols-[80%] sm:auto-cols-[50%] gap-4 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 sm:grid-flow-row sm:grid-cols-2 lg:grid-cols-3 sm:overflow-visible sm:mx-0 sm:px-0"
+              >
                 <router-link
                   v-for="it in related.items"
                   :key="it.id"
                   :to="`/${$route.params.langue || 'fr'}/services/${it.slug}`"
-                  class="group rounded-2xl border border-ink-200 overflow-hidden hover:shadow-card bg-white"
+                  class="group rounded-2xl border border-ink-200 overflow-hidden hover:shadow-card bg-white snap-start"
                 >
                   <div class="aspect-[16/9] bg-ink-50 overflow-hidden">
                     <img
@@ -164,6 +174,8 @@
                       :src="resolveMedia(it.image_url)"
                       :alt="it.alt || it.titre"
                       class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform"
+                      loading="lazy"
+                      decoding="async"
                     />
                   </div>
                   <div class="p-4">
@@ -184,10 +196,9 @@
             </div>
           </article>
 
-          <!-- Aside -->
+          <!-- Aside (sticky only on lg+) -->
           <aside class="lg:col-span-1">
-            <!-- TOC -->
-            <div v-if="toc.length" class="rounded-2xl border border-ink-200 p-5 sticky top-6 mb-6">
+            <div v-if="toc.length" class="hidden lg:block rounded-2xl border border-ink-200 p-5 sticky top-6 mb-6">
               <h3 class="font-semibold text-ink-900 mb-2">{{ isEn ? 'Summary' : 'Sommaire' }}</h3>
               <nav class="text-sm">
                 <ul class="space-y-1">
@@ -225,20 +236,15 @@
                   <dt class="w-28">{{ isEn ? 'Updated' : 'Mise à jour' }}</dt>
                   <dd>{{ updatedAt }}</dd>
                 </div>
-                <div class="flex gap-2">
-                  <dt class="w-28">Slug</dt>
-                  <dd><code class="text-ink-700">{{ routeSlug }}</code></dd>
-                </div>
               </dl>
 
               <!-- Share -->
               <div class="mt-4 pt-4 border-t border-ink-200">
                 <div class="text-sm font-medium text-ink-700 mb-2">{{ isEn ? 'Share' : 'Partager' }}</div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <button
                     @click="copyLink"
-                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-ink-100 hover:bg-ink-200 text-sm"
-                  >
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-ink-100 hover:bg-ink-200 text-sm">
                     <i class="fa-regular fa-copy"></i> {{ isEn ? 'Copy link' : 'Copier le lien' }}
                   </button>
                   <a
@@ -246,8 +252,7 @@
                     target="_blank"
                     rel="noopener"
                     class="inline-flex items-center justify-center h-9 w-9 rounded-full bg-ink-100 hover:bg-ink-200"
-                    title="LinkedIn"
-                  >
+                    title="LinkedIn">
                     <i class="fa-brands fa-linkedin-in"></i>
                   </a>
                   <a
@@ -255,8 +260,7 @@
                     target="_blank"
                     rel="noopener"
                     class="inline-flex items-center justify-center h-9 w-9 rounded-full bg-ink-100 hover:bg-ink-200"
-                    title="X"
-                  >
+                    title="X">
                     <i class="fa-brands fa-x-twitter"></i>
                   </a>
                 </div>
@@ -329,7 +333,7 @@ export default {
       return `${API_BASE}/${raw.replace(/^\/+/, '')}`
     },
 
-    /* ---------- Normalisation JSON : accepte tableau ou string JSON ---------- */
+    /* ---------- Normalisation JSON ---------- */
     tags() {
       return this.normalizeArray(this.detail?.tags_json)
     },
@@ -337,7 +341,6 @@ export default {
       return this.normalizeArray(this.detail?.features_json)
     },
     faq() {
-      // tableau d’objets { q, a } ou []
       const arr = this.normalizeArray(this.detail?.faq_json)
       return Array.isArray(arr) ? arr : []
     },
@@ -365,7 +368,6 @@ export default {
   },
 
   methods: {
-    /* Helpers */
     normalizeArray(value) {
       if (Array.isArray(value)) return value
       if (typeof value === 'string') {
@@ -415,14 +417,6 @@ export default {
       this.bodyHtml = doc.body.innerHTML
     },
 
-    chipClass(active) {
-      return [
-        'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium border',
-        active
-          ? 'bg-brand-600 text-white border-brand-600'
-          : 'bg-ink-100 text-ink-700 border-ink-200 hover:bg-ink-200'
-      ]
-    },
     applyRelatedFilter(tag) {
       this.related.filter = tag
       if (tag === 'ALL') {
@@ -433,7 +427,7 @@ export default {
     },
 
     async fetchSimilarByTags() {
-      const tags = this.tags // ✅ utilise la computed normalisée
+      const tags = this.tags
       if (!tags.length || !this.pageId) {
         this.related = { ...this.related, all: [], items: [], counts: { ALL: 0 } }
         return
@@ -442,7 +436,6 @@ export default {
       this.related.loading = true
       try {
         const bag = new Map()
-
         const calls = tags.map(t =>
           http.get('services/by-tag', { params: { page_id: this.pageId, tag: t, limit: 24, offset: 0, sort: 'recent' } })
             .then(res => ({ tag: t, items: Array.isArray(res?.data?.items) ? res.data.items : [] }))
@@ -452,16 +445,11 @@ export default {
 
         for (const { tag, items } of results) {
           for (const it of items) {
-            if (it.slug === this.routeSlug) continue // exclut le courant
+            if (it.slug === this.routeSlug) continue
             const prev = bag.get(it.id)
             const when = it.date_publication ? new Date(it.date_publication).getTime() : 0
             if (!prev) {
-              bag.set(it.id, {
-                ...it,
-                _score: 1,
-                _tagHits: [tag],
-                _when: when,
-              })
+              bag.set(it.id, { ...it, _score: 1, _tagHits: [tag], _when: when })
             } else {
               prev._score += 1
               if (!prev._tagHits.includes(tag)) prev._tagHits.push(tag)
@@ -540,4 +528,6 @@ export default {
 <style scoped>
 .prose :where(img) { border-radius: 1rem; }
 .prose :where(h2, h3) { scroll-margin-top: 6rem; }
+/* Améliore la glisse horizontale sur mobile */
+:deep(.snap-x) { -webkit-overflow-scrolling: touch; }
 </style>

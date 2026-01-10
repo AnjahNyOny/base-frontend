@@ -26,18 +26,35 @@ import { useInbox } from "./store/inbox";
 // Realtime (admin uniquement)
 import { setupRealtimeForAdmin, isAdminContext } from "@/realtime-admin";
 
+// // ------------------------------------------------------------------
+// // Bases d’URL (Vue CLI => process.env.VUE_APP_*)
+// // .env.development doit contenir, sans /api final:
+// //   VUE_APP_API_BASE=http://10.0.0.47:5001
+// //   VUE_APP_UPLOADS_ORIGIN=http://10.0.0.47:5001
+// // ------------------------------------------------------------------
+// const API_BASE = String(
+//   process.env.VUE_APP_API_BASE || window.location.origin
+// ).replace(/\/+$/, "");
+// const UPLOADS_ORIGIN = String(
+//   process.env.VUE_APP_UPLOADS_ORIGIN || process.env.VUE_APP_API_BASE || API_BASE
+// ).replace(/\/+$/, "");
+
 // ------------------------------------------------------------------
-// Bases d’URL (Vue CLI => process.env.VUE_APP_*)
-// .env.development doit contenir, sans /api final:
-//   VUE_APP_API_BASE=http://10.0.0.47:5001
-//   VUE_APP_UPLOADS_ORIGIN=http://10.0.0.47:5001
+// Bases d’URL (CORRIGÉ pour éviter le doublon )
 // ------------------------------------------------------------------
+// --- Configuration des bases d'URL (Version Sécurisée) ---
 const API_BASE = String(
   process.env.VUE_APP_API_BASE || window.location.origin
-).replace(/\/+$/, "");
+)
+  .replace(/\/+$/, "")      // Supprime les slashs de fin
+  .replace(/\/api$/, "");   // 🛡️ SÉCURITÉ : Supprime /api s'il est déjà présent
+
 const UPLOADS_ORIGIN = String(
   process.env.VUE_APP_UPLOADS_ORIGIN || process.env.VUE_APP_API_BASE || API_BASE
-).replace(/\/+$/, "");
+)
+  .replace(/\/+$/, "")
+  .replace(/\/api$/, "");   // Nettoie aussi l'origine des uploads
+
 
 // Expose pour modules qui lisent window.*
 (window as any).__API_BASE__ = API_BASE;

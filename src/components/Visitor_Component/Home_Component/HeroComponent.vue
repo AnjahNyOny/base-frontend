@@ -259,21 +259,77 @@ export default {
       return Number.isFinite(n) && n > 0 ? n : null;
     },
 
-    async loadData(lang) {
+    // async loadData(lang) {
+    //   this.loading = true;
+    //   try {
+    //     const pageId = await this.resolvePageId(lang);
+    //     if (!pageId) {
+    //       this.heroContent = null;
+    //       this.heroButtons = [];
+    //       this.heroImage = null;
+    //       // pas d'image -> on montre direct le gradient
+    //       this.imageLoaded = true;
+    //       this.loading = false;
+    //       return;
+    //     }
+
+    //     // Utilise le client HTTP centralisé (baseURL = /api ou VUE_APP_API_BASE)
+    //     const { data } = await http.get("hero", { params: { page_id: pageId } });
+
+    //     const title = data?.title || null;
+    //     const buttons = Array.isArray(data?.buttons) ? data.buttons : [];
+    //     const images = Array.isArray(data?.images) ? data.images : [];
+
+    //     this.heroContent = title
+    //       ? { id: title.id, titre: title.titre || "", description: title.description || "" }
+    //       : null;
+
+    //     this.heroButtons = buttons.map((b, idx) => ({
+    //       id: b.id,
+    //       contenu_id: b.contenu_id,
+    //       label: b.label || (this.getLangue === "en" ? "Discover" : "Découvrir"),
+    //       action: b.action || "#",
+    //       style: b.style || (idx === 0 ? "primary" : "secondary"),
+    //     }));
+
+    //     this.heroImage = images.length ? images[0] : null;
+
+    //     // ne touche pas imageLoaded ici : le watcher resolvedImageUrl lancera preloadImage()
+    //     if (!this.hasImage) this.imageLoaded = true; // gradient visible si pas d'image
+    //   } catch (error) {
+    //     console.error("[HeroComponent] loadData error:", error);
+    //     this.heroContent = null;
+    //     this.heroButtons = [];
+    //     this.heroImage = null;
+    //     this.imageLoaded = true; // évite rester en opacity-0
+    //   } finally {
+    //     this.loading = false;
+    //   }
+    // },
+async loadData(lang) {
+      // 🛡️ SÉCURITÉ : On nettoie et on vérifie la langue
+      const l = String(lang || this.getLangue || this.$route.params.langue || "").trim();
+
+      // Si pas de langue, on arrête tout de suite. 
+      // Le "watch: { getLangue }" relancera cette fonction dès que la langue sera disponible.
+      if (!l || l === "undefined" || l === "null") {
+        return;
+      }
+
       this.loading = true;
       try {
-        const pageId = await this.resolvePageId(lang);
+        // On utilise la variable 'l' validée
+        const pageId = await this.resolvePageId(l);
+        
         if (!pageId) {
           this.heroContent = null;
           this.heroButtons = [];
           this.heroImage = null;
-          // pas d'image -> on montre direct le gradient
           this.imageLoaded = true;
           this.loading = false;
           return;
         }
 
-        // Utilise le client HTTP centralisé (baseURL = /api ou VUE_APP_API_BASE)
         const { data } = await http.get("hero", { params: { page_id: pageId } });
 
         const title = data?.title || null;
@@ -287,26 +343,27 @@ export default {
         this.heroButtons = buttons.map((b, idx) => ({
           id: b.id,
           contenu_id: b.contenu_id,
-          label: b.label || (this.getLangue === "en" ? "Discover" : "Découvrir"),
+          label: b.label || (l === "en" ? "Discover" : "Découvrir"), // Utilise 'l' ici aussi
           action: b.action || "#",
           style: b.style || (idx === 0 ? "primary" : "secondary"),
         }));
 
         this.heroImage = images.length ? images[0] : null;
 
-        // ne touche pas imageLoaded ici : le watcher resolvedImageUrl lancera preloadImage()
-        if (!this.hasImage) this.imageLoaded = true; // gradient visible si pas d'image
+        if (!this.hasImage) this.imageLoaded = true;
       } catch (error) {
-        console.error("[HeroComponent] loadData error:", error);
+        // Optionnel : ignorer les erreurs 400 silencieusement
+        if (error.response && error.response.status !== 400) {
+           console.error("[HeroComponent] loadData error:", error);
+        }
         this.heroContent = null;
         this.heroButtons = [];
         this.heroImage = null;
-        this.imageLoaded = true; // évite rester en opacity-0
+        this.imageLoaded = true;
       } finally {
         this.loading = false;
       }
     },
-
     editHero() {
       this.$emit("edit", {
         heroTitle: this.heroContent,

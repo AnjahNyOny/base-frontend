@@ -5,8 +5,9 @@
     <!-- Header / breadcrumb -->
     <section class="border-b border-gray-100 bg-white/80 backdrop-blur">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 py-6">
-        <nav class="text-sm text-ink-500">
-          <ol class="flex items-center gap-2">
+        <!-- Breadcrumb (scrollable on mobile) -->
+        <nav class="text-sm text-ink-500" aria-label="Breadcrumb">
+          <ol class="flex items-center gap-2 overflow-x-auto whitespace-nowrap -mx-4 px-4 sm:mx-0 sm:px-0">
             <li>
               <RouterLink :to="homeHref" class="hover:text-ink-700">
                 {{ isEn ? 'Home' : 'Accueil' }}
@@ -25,12 +26,15 @@
           </ol>
         </nav>
 
-        <div class="mt-3 flex items-start gap-3">
+        <!-- Header row -->
+        <div class="mt-4 sm:mt-5 flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4">
+          <!-- Icon -->
           <span
             class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
             <i class="fa-solid fa-hashtag"></i>
           </span>
 
+          <!-- Title -->
           <div class="min-w-0">
             <h1 class="text-2xl sm:text-3xl font-bold text-ink-900">
               {{ titleText }}
@@ -40,60 +44,112 @@
             </p>
           </div>
 
-          <!-- Tri + Filtre popularité -->
-          <div class="ml-auto flex items-center gap-2">
-            <!-- TRI -->
-            <button
-              @click="setSort('recent')"
-              :class="[
-                'inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium',
-                sort === 'recent'
-                  ? 'bg-ink-900 text-white'
-                  : 'bg-ink-100 text-ink-700 hover:bg-ink-200'
-              ]">
-              <i class="fa-solid fa-clock"></i>
-              {{ i18n('recent') }}
-            </button>
-            <button
-              @click="setSort('alpha')"
-              :class="[
-                'inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium',
-                sort === 'alpha'
-                  ? 'bg-ink-900 text-white'
-                  : 'bg-ink-100 text-ink-700 hover:bg-ink-200'
-              ]">
-              <i class="fa-solid fa-arrow-down-a-z"></i>
-              A–Z
-            </button>
-
-            <!-- séparateur -->
-            <span class="hidden sm:inline-block h-6 w-px bg-ink-200 mx-1"></span>
-
-            <!-- FILTRE POPULARITÉ (glassy) -->
-            <div class="inline-flex rounded-full bg-white/70 backdrop-blur px-1 py-1 ring-1 ring-ink-200 shadow-sm">
+          <!-- Controls (desktop) -->
+          <div class="sm:ml-auto">
+            <div class="hidden md:flex items-center gap-2">
+              <!-- TRI -->
               <button
-                @click="setPopular(false)"
+                @click="setSort('recent')"
                 :class="[
-                  'px-3 py-1.5 text-sm rounded-full transition',
-                  !popularOnly ? 'bg-white shadow text-ink-900' : 'text-ink-700 hover:bg-ink-100'
+                  'inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium',
+                  sort === 'recent'
+                    ? 'bg-ink-900 text-white'
+                    : 'bg-ink-100 text-ink-700 hover:bg-ink-200'
                 ]">
-                {{ i18n('all') }}
+                <i class="fa-solid fa-clock"></i>
+                {{ i18n('recent') }}
               </button>
               <button
-                @click="setPopular(true)"
+                @click="setSort('alpha')"
                 :class="[
-                  'px-3 py-1.5 text-sm rounded-full transition inline-flex items-center gap-1.5',
-                  popularOnly ? 'bg-white shadow text-ink-900' : 'text-ink-700 hover:bg-ink-100'
+                  'inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium',
+                  sort === 'alpha'
+                    ? 'bg-ink-900 text-white'
+                    : 'bg-ink-100 text-ink-700 hover:bg-ink-200'
                 ]">
-                <i class="fa-solid fa-star"></i>
-                {{ i18n('popular') }}
+                <i class="fa-solid fa-arrow-down-a-z"></i>
+                A–Z
               </button>
+
+              <!-- separateur -->
+              <span class="hidden sm:inline-block h-6 w-px bg-ink-200 mx-1"></span>
+
+              <!-- Popular filter (glassy) -->
+              <div class="inline-flex rounded-full bg-white/70 backdrop-blur px-1 py-1 ring-1 ring-ink-200 shadow-sm">
+                <button
+                  @click="setPopular(false)"
+                  :class="[
+                    'px-3 py-1.5 text-sm rounded-full transition',
+                    !popularOnly ? 'bg-white shadow text-ink-900' : 'text-ink-700 hover:bg-ink-100'
+                  ]">
+                  {{ i18n('all') }}
+                </button>
+                <button
+                  @click="setPopular(true)"
+                  :class="[
+                    'px-3 py-1.5 text-sm rounded-full transition inline-flex items-center gap-1.5',
+                    popularOnly ? 'bg-white shadow text-ink-900' : 'text-ink-700 hover:bg-ink-100'
+                  ]">
+                  <i class="fa-solid fa-star"></i>
+                  {{ i18n('popular') }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Controls (mobile: horizontal pills) -->
+            <div class="md:hidden -mx-4 mt-3">
+              <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap px-4 pb-1">
+                <button
+                  @click="setSort('recent')"
+                  :class="[
+                    'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium',
+                    sort === 'recent'
+                      ? 'bg-ink-900 text-white'
+                      : 'bg-ink-100 text-ink-700 hover:bg-ink-200'
+                  ]">
+                  <i class="fa-solid fa-clock"></i>
+                  {{ i18n('recent') }}
+                </button>
+                <button
+                  @click="setSort('alpha')"
+                  :class="[
+                    'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium',
+                    sort === 'alpha'
+                      ? 'bg-ink-900 text-white'
+                      : 'bg-ink-100 text-ink-700 hover:bg-ink-200'
+                  ]">
+                  <i class="fa-solid fa-arrow-down-a-z"></i>
+                  A–Z
+                </button>
+
+                <span aria-hidden="true" class="h-5 w-px bg-ink-200"></span>
+
+                <div class="inline-flex rounded-full bg-white/70 backdrop-blur px-1 py-1 ring-1 ring-ink-200 shadow-sm">
+                  <button
+                    @click="setPopular(false)"
+                    :class="[
+                      'px-3 py-1.5 text-xs rounded-full transition',
+                      !popularOnly ? 'bg-white shadow text-ink-900' : 'text-ink-700 hover:bg-ink-100'
+                    ]">
+                    {{ i18n('all') }}
+                  </button>
+                  <button
+                    @click="setPopular(true)"
+                    :class="[
+                      'px-3 py-1.5 text-xs rounded-full transition inline-flex items-center gap-1.5',
+                      popularOnly ? 'bg-white shadow text-ink-900' : 'text-ink-700 hover:bg-ink-100'
+                    ]">
+                    <i class="fa-solid fa-star text-[10px]"></i>
+                    {{ i18n('popular') }}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- Résumé résultats + chip filtre actif -->
-        <div v-if="!loading" class="mt-2 flex items-center gap-3">
+        <div v-if="!loading" class="mt-3 flex flex-wrap items-center gap-3">
           <div class="text-sm text-ink-500">
             <template v-if="paging.total > 0">
               {{ i18n('showing') }}
@@ -148,7 +204,7 @@
       </div>
 
       <!-- Grid -->
-      <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
         <article
           v-for="svc in items"
           :key="svc.id"
@@ -175,7 +231,9 @@
 
           <div class="p-4">
             <div class="flex items-start flex-wrap gap-2">
-              <h3 class="text-ink-900 font-semibold line-clamp-2">{{ svc.titre }}</h3>
+              <h3 class="text-ink-900 font-semibold leading-snug line-clamp-2">
+                {{ svc.titre }}
+              </h3>
               <span
                 v-if="includeDraft && String(svc.status).toLowerCase() === 'draft'"
                 class="ml-auto inline-flex items-center rounded-full bg-white/70 backdrop-blur px-2 py-0.5 text-[11px] font-medium text-ink-700 ring-1 ring-ink-200">
@@ -183,7 +241,7 @@
               </span>
             </div>
 
-            <p class="mt-2 text-ink-600 text-sm line-clamp-3">
+            <p class="mt-2 text-ink-600 text-sm leading-relaxed line-clamp-3">
               {{ svc.excerpt || svc.description }}
             </p>
 
@@ -202,7 +260,7 @@
       </div>
 
       <!-- Pagination -->
-      <div v-if="paging.total > limit" class="mt-8 flex items-center justify-between">
+      <div v-if="paging.total > limit" class="mt-8 flex flex-col sm:flex-row gap-3 sm:gap-6 sm:items-center sm:justify-between">
         <p class="text-sm text-ink-600">
           {{ i18n('showing') }}
           <strong>{{ offset + 1 }}</strong>–<strong>{{ Math.min(offset + items.length, paging.total) }}</strong>
