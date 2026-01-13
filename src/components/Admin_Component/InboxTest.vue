@@ -63,7 +63,7 @@
               :disabled="!q">
               <i class="fas fa-bookmark mr-1"></i> Enregistrer
             </button>
-            <template v-for="(s, i) in savedSearches" :key="'sv-'+i">
+            <template v-for="(s, i) in savedSearches" :key="'sv-' + i">
               <span
                 class="inline-flex items-center h-7 px-2.5 rounded-full text-[11px] bg-white border border-slate-200 text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
                 <button class="mr-1 underline" @click="applySaved(s)">{{ s }}</button>
@@ -162,7 +162,7 @@
                               </span>
                               <span class="ml-1 text-slate-400">•</span>
                               <span class="text-slate-600 dark:text-slate-300">{{ it.email
-                              }}</span>
+                                }}</span>
                             </div>
                             <div class="shrink-0 text-[11px] text-slate-500 dark:text-slate-400">
                               {{ fmtDate(it.created_at) }}</div>
@@ -286,7 +286,8 @@
         </div>
 
         <!-- Messages -->
-        <div ref="threadScroll" class="relative flex-1 min-h-0 overflow-y-auto px-4 pr-6 py-4 space-y-4 overscroll-contain">
+        <div ref="threadScroll"
+          class="relative flex-1 min-h-0 overflow-y-auto px-4 pr-6 py-4 space-y-4 overscroll-contain">
           <div
             class="pointer-events-none absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-slate-900/5 to-transparent dark:from-black/25">
           </div>
@@ -383,7 +384,8 @@
         </div>
 
         <!-- Composer -->
-        <div class="relative border-t border-transparent px-4 pr-6 py-4 bg-white/80 dark:bg-slate-900/80" v-if="current">
+        <div class="relative border-t border-transparent px-4 pr-6 py-4 bg-white/80 dark:bg-slate-900/80"
+          v-if="current">
           <!-- Fine progress bar -->
           <div v-if="sending" class="absolute left-0 right-0 top-0 h-0.5">
             <div class="h-full bg-gradient-to-r from-brand-400 via-brand-600 to-brand-400"
@@ -473,7 +475,7 @@
                       a.name }}
                     </div>
                     <div class="text-xs text-slate-500 dark:text-slate-400">{{ prettyBytes(a.size)
-                    }}</div>
+                      }}</div>
 
                     <div v-if="a.uploading" class="mt-1">
                       <div class="h-1.5 bg-slate-200 dark:bg-slate-700 rounded overflow-hidden">
@@ -770,10 +772,10 @@ export default defineComponent({
     "reply.template"(k: string) {
       if (k === "ack") {
         this.reply.subject ||= "Accusé de réception";
-        this.reply.message ||= "Bonjour,\n\nMerci pour votre message. Nous revenons vers vous très vite.\n\nCordialement,\nH&S Conseil";
+        this.reply.message ||= "Bonjour,\n\nMerci pour votre message. Nous revenons vers vous très vite.\n\nCordialement,\nAnjah R.";
       } else if (k === "meeting") {
         this.reply.subject ||= "Proposition d’échange";
-        this.reply.message ||= "Bonjour,\n\nMerci pour votre prise de contact. Seriez-vous disponible pour un bref appel ?\n\nCordialement,\nH&S Conseil";
+        this.reply.message ||= "Bonjour,\n\nMerci pour votre prise de contact. Seriez-vous disponible pour un bref appel ?\n\nCordialement,\nAnjah R.";
       }
     },
   },
@@ -1134,10 +1136,10 @@ export default defineComponent({
     applyTemplate(kind: string) {
       if (kind === 'ack') {
         this.reply.subject ||= "Accusé de réception";
-        this.reply.message ||= "Bonjour,\n\nMerci pour votre message. Nous revenons vers vous très vite.\n\nCordialement,\nH&S Conseil";
+        this.reply.message ||= "Bonjour,\n\nMerci pour votre message. Nous revenons vers vous très vite.\n\nCordialement,\nAnjah R.";
       } else if (kind === 'meeting') {
         this.reply.subject ||= "Proposition d’échange";
-        this.reply.message ||= "Bonjour,\n\nMerci pour votre prise de contact. Seriez-vous disponible pour un bref appel ?\n\nCordialement,\nH&S Conseil";
+        this.reply.message ||= "Bonjour,\n\nMerci pour votre prise de contact. Seriez-vous disponible pour un bref appel ?\n\nCordialement,\nAnjah R.";
       }
       this.templatesOpen = false;
     },

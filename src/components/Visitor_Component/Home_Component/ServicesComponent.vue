@@ -227,7 +227,7 @@ export default {
       services: [],
       serviceButtons: [],
       _resolvedPageId: null,
-      placeholder: "https://via.placeholder.com/1200x675?text=Service",
+      placeholder: "https://placehold.co/1200x675?text=Service",
     };
   },
   computed: {

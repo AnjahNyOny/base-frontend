@@ -7,7 +7,7 @@ HOST="74.208.248.17"
 # Ton utilisateur SSH
 SSH_USER="liantsoa"
 # Le dossier cible sur le serveur (Celui que Nginx regarde)
-REMOTE_DIR="/var/www/portfolio/frontend/dist"
+REMOTE_DIR="/var/www/base/frontend/dist"
 # Exclusions rsync
 RSYNC_EXCLUDES=("--exclude" ".DS_Store" "--exclude" ".git" "--exclude" "node_modules")
 # Par défaut, on simule (dry-run). Passer --live pour exécuter.
@@ -31,7 +31,7 @@ done
 # Vérification du fichier d'environnement local
 if [[ ! -f .env.production ]]; then
   echo "❌ Erreur: .env.production manquant localement."
-  echo "   Assure-toi d'avoir VUE_APP_API_BASE=https://portfolio.babacode.ca dedans."
+  echo "   Assure-toi d'avoir VUE_APP_API_BASE=https://babacode.ca dedans."
   exit 1
 fi
 

@@ -156,7 +156,7 @@ export default {
       realisationTitle: null,
       realisationStats: [],
       _resolvedPageId: null,
-      placeholder: "https://via.placeholder.com/1200x800?text=Project",
+      placeholder: "https://placehold.co/1200x800?text=Project",
     };
   },
   computed: {

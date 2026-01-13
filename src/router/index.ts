@@ -230,7 +230,7 @@ const routes: Array<RouteRecordRaw> = [
         beforeEnter: (to, _from, next) => {
           const tag = decodeURIComponent(String(to.params.tag || ''));
           const lang = String(to.params.langue || 'en');
-          const baseTitle = 'H&S Conseil';
+          const baseTitle = 'Anjah R.';
           const pageTitle = lang === 'fr'
             ? `#${tag} — Services`
             : `#${tag} — Services`;
@@ -290,7 +290,7 @@ router.beforeEach((to, _from, next) => {
 
 // Title
 router.beforeEach((to, _from, next) => {
-  const baseTitle = "H&S Conseil";
+  const baseTitle = "Anjah R.";
   document.title = to.meta?.title ? `${to.meta.title} - ${baseTitle}` : baseTitle;
   next();
 });

@@ -8,11 +8,11 @@
     <div class="h-16 px-3 flex items-center">
       <div class="flex items-center gap-2 overflow-hidden" :class="collapsed ? 'justify-center w-full' : ''">
         <div class="grid place-items-center h-10 w-10 rounded-xl text-white shadow
-                 bg-gradient-to-br from-brand-500 to-brand-600" title="H&S Conseil">
+                 bg-gradient-to-br from-brand-500 to-brand-600" title="Anjah R.">
           <i class="fa-solid fa-feather"></i>
         </div>
         <div v-if="!collapsed" class="truncate font-semibold text-ink-800 dark:text-white">
-          H&S Conseil
+          Anjah R.
         </div>
       </div>
     </div>
@@ -103,27 +103,27 @@ export default {
   name: "AdminSidebar",
   props: { collapsed: { type: Boolean, default: false } },
   methods: {
-linkClass(isExactActive, collapsed) {
-    const base =
-      "relative group flex items-center gap-3 w-full rounded-2xl border transition " +
-      "outline-none focus-visible:ring-2 focus-visible:ring-brand-300/40";
-    const sizing = collapsed ? "justify-center px-0 py-2.5" : "px-3 py-2.5";
+    linkClass(isExactActive, collapsed) {
+      const base =
+        "relative group flex items-center gap-3 w-full rounded-2xl border transition " +
+        "outline-none focus-visible:ring-2 focus-visible:ring-brand-300/40";
+      const sizing = collapsed ? "justify-center px-0 py-2.5" : "px-3 py-2.5";
 
-    // État normal + hover : on force aussi la couleur de texte au hover
-    const rest =
-      "text-ink-700 dark:text-ink-200 border-transparent " +
-      "hover:bg-ink-50 hover:border-ink-200 hover:text-brand-600 " +
-      "dark:hover:bg-ink-800/70 dark:hover:border-ink-700 dark:hover:text-brand-300";
+      // État normal + hover : on force aussi la couleur de texte au hover
+      const rest =
+        "text-ink-700 dark:text-ink-200 border-transparent " +
+        "hover:bg-ink-50 hover:border-ink-200 hover:text-brand-600 " +
+        "dark:hover:bg-ink-800/70 dark:hover:border-ink-700 dark:hover:text-brand-300";
 
-    // Actif : texte + icône héritent du bleu (grâce à currentColor sur l’icône)
-    const active =
-      "is-active text-brand-700 dark:text-brand-300 border-brand-200 " +
-      "bg-gradient-to-r from-brand-50 to-brand-100 " +
-      "shadow-[inset_0_1px_0_rgba(255,255,255,.75),0_6px_16px_-10px_rgba(47,111,255,.45)] " +
-      "dark:from-brand-600/20 dark:to-brand-500/15 dark:border-brand-400/40";
+      // Actif : texte + icône héritent du bleu (grâce à currentColor sur l’icône)
+      const active =
+        "is-active text-brand-700 dark:text-brand-300 border-brand-200 " +
+        "bg-gradient-to-r from-brand-50 to-brand-100 " +
+        "shadow-[inset_0_1px_0_rgba(255,255,255,.75),0_6px_16px_-10px_rgba(47,111,255,.45)] " +
+        "dark:from-brand-600/20 dark:to-brand-500/15 dark:border-brand-400/40";
 
-    return `${base} ${sizing} ${isExactActive ? active : rest}`;
-  },
+      return `${base} ${sizing} ${isExactActive ? active : rest}`;
+    },
 
     logout() {
       try {
@@ -142,7 +142,8 @@ linkClass(isExactActive, collapsed) {
 /* Icônes */
 .nav-ico {
   width: 1.25rem;
-  color: currentColor; /* hérite de la couleur du lien (texte) */
+  color: currentColor;
+  /* hérite de la couleur du lien (texte) */
   transition: color .12s ease, transform .12s ease;
 }
 
@@ -225,6 +226,9 @@ a.bg-gradient-to-r .active-accent {
 }
 
 /* Avoid any accidental horizontal growth when collapsed */
-:host, .nav-label, .nav-ico { max-width: 100%; }
-
+:host,
+.nav-label,
+.nav-ico {
+  max-width: 100%;
+}
 </style>

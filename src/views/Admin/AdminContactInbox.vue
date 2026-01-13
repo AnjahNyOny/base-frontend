@@ -67,7 +67,7 @@
               :disabled="!q" type="button">
               <i class="fas fa-bookmark mr-1"></i> Enregistrer
             </button>
-            <template v-for="(s, i) in savedSearches" :key="'sv-'+i">
+            <template v-for="(s, i) in savedSearches" :key="'sv-' + i">
               <span
                 class="inline-flex items-center h-7 px-2.5 rounded-full text-[11px] bg-white border border-slate-200 text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
                 <button class="mr-1 underline" @click="applySaved(s)" type="button">{{ s }}</button>
@@ -219,7 +219,7 @@
                       <span class="flex items-center gap-1"><i class="fas fa-message"></i> {{ it.message_count || 1 }}
                         msg</span>
                       <span class="flex items-center gap-1"><i class="fas fa-language"></i> {{ it.langue || 'fr'
-                        }}</span>
+                      }}</span>
                     </div>
                   </li>
                 </ul>
@@ -504,7 +504,7 @@
                           :style="{ width: (a.progress || 1) + '%' }"></div>
                       </div>
                       <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">{{ Math.round(a.progress || 1)
-                        }}%
+                      }}%
                       </div>
                     </div>
 
@@ -1384,10 +1384,10 @@ function resetComposer() {
 function applyTemplate(kind: string) {
   if (kind === "ack") {
     reply.subject ||= "Accusé de réception";
-    reply.message ||= "Bonjour,\n\nMerci pour votre message. Nous revenons vers vous très vite.\n\nCordialement,\nH&S Conseil";
+    reply.message ||= "Bonjour,\n\nMerci pour votre message. Nous revenons vers vous très vite.\n\nCordialement,\nAnjah R.";
   } else if (kind === "meeting") {
     reply.subject ||= "Proposition d’échange";
-    reply.message ||= "Bonjour,\n\nMerci pour votre prise de contact. Seriez-vous disponible pour un bref appel ?\n\nCordialement,\nH&S Conseil";
+    reply.message ||= "Bonjour,\n\nMerci pour votre prise de contact. Seriez-vous disponible pour un bref appel ?\n\nCordialement,\nAnjah R.";
   }
   templatesOpen.value = false;
 }
@@ -2113,8 +2113,8 @@ async function sendReply() {
     // ✅ Utilise axios via ton client `http` (qui peut déjà poser Authorization)
     // En plus, on passe le header explicitement depuis localStorage (ceinture + bretelles)
     const token = localStorage.getItem('auth_token');
-// APRÈS (axios instance http)
-await http.post(`contact/threads/${current.value.id}/reply`, payload);
+    // APRÈS (axios instance http)
+    await http.post(`contact/threads/${current.value.id}/reply`, payload);
 
 
     progress.value = 100;
@@ -2149,10 +2149,10 @@ function resetComposer() {
 function applyTemplate(kind: string) {
   if (kind === "ack") {
     reply.subject ||= "Accusé de réception";
-    reply.message ||= "Bonjour,\n\nMerci pour votre message. Nous revenons vers vous très vite.\n\nCordialement,\nH&S Conseil";
+    reply.message ||= "Bonjour,\n\nMerci pour votre message. Nous revenons vers vous très vite.\n\nCordialement,\nAnjah R.";
   } else if (kind === "meeting") {
     reply.subject ||= "Proposition d’échange";
-    reply.message ||= "Bonjour,\n\nMerci pour votre prise de contact. Seriez-vous disponible pour un bref appel ?\n\nCordialement,\nH&S Conseil";
+    reply.message ||= "Bonjour,\n\nMerci pour votre prise de contact. Seriez-vous disponible pour un bref appel ?\n\nCordialement,\nAnjah R.";
   }
   templatesOpen.value = false;
 }

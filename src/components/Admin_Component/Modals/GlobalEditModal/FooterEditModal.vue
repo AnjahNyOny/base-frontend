@@ -1,31 +1,21 @@
 <template>
   <div class="fixed inset-0 z-[999] flex items-center justify-center">
     <!-- Backdrop -->
-    <div
-      class="absolute inset-0 bg-[rgba(15,23,42,.55)] backdrop-blur-sm"
-      aria-hidden="true"
-      @click="$emit('close')"
-    />
+    <div class="absolute inset-0 bg-[rgba(15,23,42,.55)] backdrop-blur-sm" aria-hidden="true" @click="$emit('close')" />
 
     <!-- Shell -->
-    <div
-      ref="dialog"
-      class="relative w-[min(1100px,94vw)]
+    <div ref="dialog" class="relative w-[min(1100px,94vw)]
              max-h-[calc(100svh-4rem)] sm:max-h-[calc(100vh-6rem)]
              bg-white/90 backdrop-blur-xl rounded-3xl border border-white/60
              shadow-[0_20px_80px_rgba(17,24,39,.28)] overflow-hidden
-             overscroll-contain flex flex-col"
-      role="dialog"
-      aria-modal="true"
-      :aria-labelledby="'footer-edit-title'"
-      tabindex="-1"
-      @keydown.esc.stop.prevent="$emit('close')"
-    >
+             overscroll-contain flex flex-col" role="dialog" aria-modal="true" :aria-labelledby="'footer-edit-title'"
+      tabindex="-1" @keydown.esc.stop.prevent="$emit('close')">
       <!-- Topbar -->
       <div class="relative px-6 sm:px-8 pt-6 pb-4 border-b bg-gradient-to-b from-white/70 to-white/40">
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-3">
-            <span class="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-600 text-white shadow ring-1 ring-brand-400/40">
+            <span
+              class="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-600 text-white shadow ring-1 ring-brand-400/40">
               <i class="fas fa-shapes"></i>
             </span>
             <div>
@@ -41,22 +31,15 @@
 
         <!-- Tabs -->
         <div class="mt-4 flex flex-wrap gap-2">
-          <button
-            v-for="t in tabs"
-            :key="t.key"
-            @click="switchTab(t.key)"
-            class="h-9 px-4 rounded-full text-sm font-medium transition-all border"
-            :class="tab === t.key
+          <button v-for="t in tabs" :key="t.key" @click="switchTab(t.key)"
+            class="h-9 px-4 rounded-full text-sm font-medium transition-all border" :class="tab === t.key
               ? 'bg-white text-slate-900 border-slate-200 shadow-sm'
-              : 'bg-slate-50/70 text-slate-600 hover:bg-slate-100 border-slate-200'"
-          >
+              : 'bg-slate-50/70 text-slate-600 hover:bg-slate-100 border-slate-200'">
             <i :class="t.icon" class="mr-2 text-[12px]" />
             {{ t.label }}
-            <span
-              v-if="counter[t.key]"
+            <span v-if="counter[t.key]"
               class="ml-2 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full text-[11px] px-1"
-              :class="tab === t.key ? 'bg-brand-600 text-white' : 'bg-slate-200 text-slate-700'"
-            >
+              :class="tab === t.key ? 'bg-brand-600 text-white' : 'bg-slate-200 text-slate-700'">
               {{ counter[t.key] }}
             </span>
           </button>
@@ -64,12 +47,9 @@
       </div>
 
       <!-- Body -->
-      <div
-        class="px-6 sm:px-8 py-6 overflow-y-auto modal-body
+      <div class="px-6 sm:px-8 py-6 overflow-y-auto modal-body
                max-h-[calc(100svh-12rem)] sm:max-h-[calc(100vh-14rem)]
-               min-h-0 flex-1"
-        :key="'body-'+tab"
-      >
+               min-h-0 flex-1" :key="'body-' + tab">
         <!-- MAIN -->
         <section v-if="tab === 'main'" class="grid gap-6">
           <div class="group rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
@@ -77,15 +57,9 @@
             <div class="p-5">
               <div class="relative">
                 <i class="fas fa-heading absolute left-3 top-1/2 -translate-y-1/2 text-brand-500/80"></i>
-                <input
-                  v-model="mainForm.titre"
-                  @input="markMainDirty"
-                  type="text"
-                  name="main-title"
-                  autocomplete="off"
-                  placeholder="Ex: H&S Conseil"
-                  class="w-full pl-9 pr-3 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300"
-                />
+                <input v-model="mainForm.titre" @input="markMainDirty" type="text" name="main-title" autocomplete="off"
+                  placeholder="Ex: Anjah R."
+                  class="w-full pl-9 pr-3 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300" />
               </div>
             </div>
           </div>
@@ -95,15 +69,9 @@
             <div class="p-5">
               <div class="relative">
                 <i class="fas fa-align-left absolute left-3 top-3 text-brand-500/80"></i>
-                <textarea
-                  v-model="mainForm.description"
-                  @input="markMainDirty"
-                  rows="4"
-                  name="main-desc"
-                  autocomplete="off"
-                  placeholder="Ex: Votre partenaire de confiance en transformation digitale."
-                  class="w-full pl-9 pr-3 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300 resize-y"
-                ></textarea>
+                <textarea v-model="mainForm.description" @input="markMainDirty" rows="4" name="main-desc"
+                  autocomplete="off" placeholder="Ex: Votre partenaire de confiance en transformation digitale."
+                  class="w-full pl-9 pr-3 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300 resize-y"></textarea>
               </div>
             </div>
           </div>
@@ -114,22 +82,16 @@
           <div class="group rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div class="px-5 py-3 text-sm font-semibold text-slate-700 bg-slate-50/60 border-b">Texte de note</div>
             <div class="p-5">
-              <input
-                v-model="noteForm.description"
-                @input="markNoteDirty"
-                type="text"
-                name="note-text"
-                autocomplete="off"
-                placeholder="© 2025 H&S Conseil. Tous droits réservés."
-                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300"
-              />
+              <input v-model="noteForm.description" @input="markNoteDirty" type="text" name="note-text"
+                autocomplete="off" placeholder="© 2025 Anjah R.. Tous droits réservés."
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300" />
               <p class="mt-2 text-xs text-slate-500">Laisse vide pour utiliser le texte par défaut côté frontend.</p>
             </div>
           </div>
         </section>
 
         <!-- LIST + FORM (links / socials / contact) -->
-        <section v-else class="grid md:grid-cols-2 gap-6" :key="'section-'+tab">
+        <section v-else class="grid md:grid-cols-2 gap-6" :key="'section-' + tab">
           <!-- LIST -->
           <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div class="flex items-center justify-between px-5 py-3 bg-slate-50/60 border-b">
@@ -139,70 +101,45 @@
               <div class="flex items-center gap-2">
                 <button
                   class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50"
-                  @click="fetchAll"
-                >
+                  @click="fetchAll">
                   <i class="fas fa-rotate-right"></i> Rafraîchir
                 </button>
                 <button
                   class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow"
-                  @click="addRow(tab)"
-                >
+                  @click="addRow(tab)">
                   <i class="fas fa-plus"></i> Ajouter
                 </button>
               </div>
             </div>
 
             <ul class="divide-y">
-              <li
-                v-for="r in currentList"
-                :key="r._key"
-                class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50"
-              >
+              <li v-for="r in currentList" :key="r._key"
+                class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2">
-                    <span
-                      v-if="r.id"
-                      class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-700 text-xs"
-                      >{{ r.id }}</span
-                    >
-                    <span
-                      v-else
-                      class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand-100 text-brand-700 text-xs"
-                      >N</span
-                    >
+                    <span v-if="r.id"
+                      class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-700 text-xs">{{
+                      r.id }}</span>
+                    <span v-else
+                      class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand-100 text-brand-700 text-xs">N</span>
                     <div class="truncate font-medium text-slate-900">{{ r.titre || '—' }}</div>
-                    <span
-                      v-if="r._dirty"
-                      class="ml-1 inline-flex items-center rounded-full bg-amber-100 text-amber-700 text-[11px] px-2 py-[2px]"
-                      >modifié</span
-                    >
-                    <span
-                      v-if="r._isNew"
-                      class="ml-1 inline-flex items-center rounded-full bg-emerald-100 text-emerald-700 text-[11px] px-2 py-[2px]"
-                      >nouveau</span
-                    >
-                    <span
-                      v-if="r._deleted"
-                      class="ml-1 inline-flex items-center rounded-full bg-rose-100 text-rose-700 text-[11px] px-2 py-[2px]"
-                      >supprimé</span
-                    >
+                    <span v-if="r._dirty"
+                      class="ml-1 inline-flex items-center rounded-full bg-amber-100 text-amber-700 text-[11px] px-2 py-[2px]">modifié</span>
+                    <span v-if="r._isNew"
+                      class="ml-1 inline-flex items-center rounded-full bg-emerald-100 text-emerald-700 text-[11px] px-2 py-[2px]">nouveau</span>
+                    <span v-if="r._deleted"
+                      class="ml-1 inline-flex items-center rounded-full bg-rose-100 text-rose-700 text-[11px] px-2 py-[2px]">supprimé</span>
                   </div>
                   <div class="text-xs text-slate-500 truncate">{{ r.description || '—' }}</div>
                 </div>
 
                 <div class="shrink-0 flex items-center gap-2">
-                  <button
-                    class="p-2 rounded-full hover:bg-brand-50 text-brand-600"
-                    @click="startEdit(tab, r)"
-                    title="Éditer"
-                  >
+                  <button class="p-2 rounded-full hover:bg-brand-50 text-brand-600" @click="startEdit(tab, r)"
+                    title="Éditer">
                     <i class="fas fa-pen"></i>
                   </button>
-                  <button
-                    class="p-2 rounded-full hover:bg-rose-50 text-rose-600"
-                    @click="toggleDelete(tab, r)"
-                    title="Supprimer"
-                  >
+                  <button class="p-2 rounded-full hover:bg-rose-50 text-rose-600" @click="toggleDelete(tab, r)"
+                    title="Supprimer">
                     <i class="fas fa-trash"></i>
                   </button>
                 </div>
@@ -220,21 +157,16 @@
               {{ currentFormTitle }}
             </div>
 
-            <div class="p-5 space-y-5" :key="'form-'+tab + ':' + (editForm._key || 'draft')">
+            <div class="p-5 space-y-5" :key="'form-' + tab + ':' + (editForm._key || 'draft')">
               <!-- LINKS -->
               <template v-if="tab === 'links'">
                 <div>
                   <label class="block text-sm font-medium text-slate-700 mb-1">Titre du lien</label>
                   <div class="relative">
                     <i class="fas fa-link absolute left-3 top-1/2 -translate-y-1/2 text-brand-500/80"></i>
-                    <input
-                      v-model="editForm.titre"
-                      type="text"
-                      name="links-title"
-                      autocomplete="off"
+                    <input v-model="editForm.titre" type="text" name="links-title" autocomplete="off"
                       placeholder="Ex: À propos"
-                      class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300"
-                    />
+                      class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300" />
                   </div>
                 </div>
 
@@ -242,14 +174,9 @@
                   <label class="block text-sm font-medium text-slate-700 mb-1">Chemin interne (slug)</label>
                   <div class="relative">
                     <i class="fas fa-route absolute left-3 top-1/2 -translate-y-1/2 text-brand-500/80"></i>
-                    <input
-                      v-model="editForm.description"
-                      type="text"
-                      name="links-slug"
-                      autocomplete="off"
+                    <input v-model="editForm.description" type="text" name="links-slug" autocomplete="off"
                       placeholder="a-propos / portfolio / contact"
-                      class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300"
-                    />
+                      class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300" />
                   </div>
                   <p class="mt-1 text-[11px] text-slate-500">
                     Le préfixe de langue sera ajouté automatiquement (ex: /fr/…, /en/…).
@@ -263,13 +190,8 @@
                   <label class="block text-sm font-medium text-slate-700 mb-1">Plateforme</label>
                   <div class="relative">
                     <i class="fas fa-hashtag absolute left-3 top-1/2 -translate-y-1/2 text-brand-500/80"></i>
-                    <select
-                      v-model="editForm.titre"
-                      name="socials-platform"
-                      :key="'select-'+tab"
-                      autocomplete="off"
-                      class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300"
-                    >
+                    <select v-model="editForm.titre" name="socials-platform" :key="'select-' + tab" autocomplete="off"
+                      class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300">
                       <option value="">— choisir —</option>
                       <option value="linkedin">linkedin</option>
                       <option value="twitter">twitter</option>
@@ -285,14 +207,9 @@
                   <label class="block text-sm font-medium text-slate-700 mb-1">URL</label>
                   <div class="relative">
                     <i class="fas fa-globe absolute left-3 top-1/2 -translate-y-1/2 text-brand-500/80"></i>
-                    <input
-                      v-model="editForm.description"
-                      type="url"
-                      name="socials-url"
-                      autocomplete="off"
+                    <input v-model="editForm.description" type="url" name="socials-url" autocomplete="off"
                       placeholder="https://…"
-                      class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300"
-                    />
+                      class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300" />
                   </div>
                 </div>
               </template>
@@ -303,13 +220,8 @@
                   <label class="block text-sm font-medium text-slate-700 mb-1">Type</label>
                   <div class="relative">
                     <i class="fas fa-circle-info absolute left-3 top-1/2 -translate-y-1/2 text-brand-500/80"></i>
-                    <select
-                      v-model="editForm.titre"
-                      name="contact-type"
-                      :key="'select-'+tab"
-                      autocomplete="off"
-                      class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300"
-                    >
+                    <select v-model="editForm.titre" name="contact-type" :key="'select-' + tab" autocomplete="off"
+                      class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300">
                       <option value="">— choisir —</option>
                       <option value="address">address</option>
                       <option value="email">email</option>
@@ -322,14 +234,9 @@
                   <label class="block text-sm font-medium text-slate-700 mb-1">Valeur</label>
                   <div class="relative">
                     <i class="fas fa-pen-to-square absolute left-3 top-1/2 -translate-y-1/2 text-brand-500/80"></i>
-                    <input
-                      v-model="editForm.description"
-                      type="text"
-                      name="contact-value"
-                      autocomplete="off"
+                    <input v-model="editForm.description" type="text" name="contact-value" autocomplete="off"
                       placeholder="Ex: +1 555 123 456 / contact@exemple.com / 10 rue…"
-                      class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300"
-                    />
+                      class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-300" />
                   </div>
                 </div>
               </template>
@@ -337,15 +244,12 @@
               <div class="flex items-center justify-end gap-2 pt-2">
                 <button
                   class="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50"
-                  @click="clearDraft(tab)"
-                >
+                  @click="clearDraft(tab)">
                   Effacer le brouillon
                 </button>
                 <button
                   class="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow disabled:opacity-50 disabled:cursor-not-allowed"
-                  :disabled="!isEditValid || saving"
-                  @click="applyEdit"
-                >
+                  :disabled="!isEditValid || saving" @click="applyEdit">
                   <i class="fas fa-check mr-2 text-[12px]"></i> Appliquer
                 </button>
               </div>
@@ -355,7 +259,8 @@
       </div>
 
       <!-- Footer bar -->
-      <div class="flex items-center justify-between gap-3 px-6 sm:px-8 py-4 bg-gradient-to-t from-white/70 to-white/30 border-t">
+      <div
+        class="flex items-center justify-between gap-3 px-6 sm:px-8 py-4 bg-gradient-to-t from-white/70 to-white/30 border-t">
         <p class="text-[13px] text-slate-500">
           <template v-if="hasAnyChange">
             {{ pendingCount }} modification(s) en attente — pense à <strong>“Enregistrer”</strong>.
@@ -366,15 +271,12 @@
         <div class="flex items-center gap-2">
           <button
             class="inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50"
-            @click="$emit('close')"
-          >
+            @click="$emit('close')">
             Fermer
           </button>
           <button
             class="inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-[0_10px_24px_rgba(37,99,235,.35)] disabled:opacity-60 disabled:cursor-not-allowed"
-            @click="saveAll"
-            :disabled="saving || !hasAnyChange"
-          >
+            @click="saveAll" :disabled="saving || !hasAnyChange">
             <i class="fas fa-floppy-disk mr-2 text-[12px]"></i> Enregistrer
           </button>
         </div>
@@ -399,11 +301,11 @@ export default {
       saving: false,
 
       tabs: [
-        { key: "main",   label: "Titre & Description", icon: "fas fa-file-lines" },
-        { key: "links",  label: "Liens",               icon: "fas fa-link" },
-        { key: "socials",label: "Réseaux sociaux",     icon: "fas fa-hashtag" },
-        { key: "contact",label: "Contact",             icon: "fas fa-address-book" },
-        { key: "note",   label: "Note",                icon: "fas fa-quote-right" },
+        { key: "main", label: "Titre & Description", icon: "fas fa-file-lines" },
+        { key: "links", label: "Liens", icon: "fas fa-link" },
+        { key: "socials", label: "Réseaux sociaux", icon: "fas fa-hashtag" },
+        { key: "contact", label: "Contact", icon: "fas fa-address-book" },
+        { key: "note", label: "Note", icon: "fas fa-quote-right" },
       ],
       tab: "main",
 
@@ -423,7 +325,7 @@ export default {
 
       // drafts par scope (persistés en mémoire composant)
       drafts: {
-        links:   { _scope: "links",   _key: "", id: null, titre: "", description: "" },
+        links: { _scope: "links", _key: "", id: null, titre: "", description: "" },
         socials: { _scope: "socials", _key: "", id: null, titre: "", description: "" },
         contact: { _scope: "contact", _key: "", id: null, titre: "", description: "" },
       },
@@ -438,14 +340,14 @@ export default {
     currentScopeTitle() {
       return this.tab === "links" ? "Liens"
         : this.tab === "socials" ? "Réseaux sociaux"
-        : this.tab === "contact" ? "Contact"
-        : "";
+          : this.tab === "contact" ? "Contact"
+            : "";
     },
     currentFormTitle() {
       return this.tab === "links" ? (this.editForm.id ? "Modifier un lien" : "Nouveau lien")
         : this.tab === "socials" ? (this.editForm.id ? "Modifier un réseau" : "Nouveau réseau")
-        : this.tab === "contact" ? (this.editForm.id ? "Modifier" : "Nouvel élément")
-        : "";
+          : this.tab === "contact" ? (this.editForm.id ? "Modifier" : "Nouvel élément")
+            : "";
     },
     isEditValid() {
       const t = (s) => (s || "").trim();
@@ -662,7 +564,7 @@ export default {
 
         // 3) scopes CRUD
         const endpoints = {
-          links:   { base: "/footer-links" },
+          links: { base: "/footer-links" },
           socials: { base: "/footer-socials" },
           contact: { base: "/footer-contacts" },
         };
@@ -720,7 +622,8 @@ export default {
 
 <style scoped>
 .modal-body {
-  -webkit-overflow-scrolling: touch; /* iOS momentum */
+  -webkit-overflow-scrolling: touch;
+  /* iOS momentum */
   touch-action: pan-y;
   overscroll-behavior: contain;
 }

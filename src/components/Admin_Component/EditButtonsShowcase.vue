@@ -1,6 +1,7 @@
 <template>
   <section class="h-[calc(100vh-120px)] min-h-0 px-4 sm:px-6 py-4">
-    <div class="h-full min-h-0 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-[380px,1fr]">
+    <div
+      class="h-full min-h-0 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-[380px,1fr]">
       <!-- Left: toolbar + list -->
       <div class="flex flex-col min-h-0 border-r border-slate-200">
         <div class="p-3 sm:p-4 border-b flex items-center gap-2">
@@ -30,7 +31,8 @@
         <div class="px-3 sm:px-4 py-2 text-sm text-slate-600 flex items-center justify-between">
           <div>
             <span class="font-medium">{{ selectedIds.length }}</span> sélection(s)
-            <button class="ml-2 underline hover:text-slate-900" @click="selectedIds = []" :disabled="!selectedIds.length">Effacer</button>
+            <button class="ml-2 underline hover:text-slate-900" @click="selectedIds = []"
+              :disabled="!selectedIds.length">Effacer</button>
           </div>
           <div class="flex items-center gap-2">
             <button
@@ -50,7 +52,7 @@
         <div class="flex-1 min-h-0 overflow-y-auto">
           <ul class="divide-y">
             <li v-for="it in items" :key="it.id" class="px-3 sm:px-4 py-3 hover:bg-slate-50 cursor-pointer"
-                :class="current?.id === it.id ? 'bg-slate-50' : ''" @click="openThread(it.id)">
+              :class="current?.id === it.id ? 'bg-slate-50' : ''" @click="openThread(it.id)">
               <div class="flex items-start gap-2">
                 <input type="checkbox" class="mt-1" :value="it.id" @click.stop v-model="selectedIds" />
                 <div class="min-w-0 flex-1">
@@ -64,7 +66,8 @@
                   <div class="truncate text-sm text-slate-700">{{ it.sujet || '(sans sujet)' }}</div>
                   <div class="truncate text-xs text-slate-500">{{ it.message }}</div>
                   <div class="mt-1 flex items-center gap-1 flex-wrap">
-                    <span class="inline-flex items-center rounded-full px-2 py-[2px] text-[11px]" :class="badgeClass(it.status)">{{ it.status }}</span>
+                    <span class="inline-flex items-center rounded-full px-2 py-[2px] text-[11px]"
+                      :class="badgeClass(it.status)">{{ it.status }}</span>
                     <span v-for="lab in it.labels || []" :key="lab"
                       class="inline-flex items-center rounded-full bg-slate-100 text-slate-700 px-2 py-[2px] text-[11px]">
                       <i class="fas fa-tag mr-1"></i>{{ lab }}
@@ -145,12 +148,14 @@
               <p class="mt-2 text-slate-700 whitespace-pre-line">{{ thread.inbox.message }}</p>
 
               <div v-if="(thread.inbox.attachments || []).length" class="mt-3 flex flex-wrap gap-2">
-                <AttachmentChip v-for="(a, i) in thread.inbox.attachments" :key="'inbox-a-' + i" :file="a" :clickable="true" />
+                <AttachmentChip v-for="(a, i) in thread.inbox.attachments" :key="'inbox-a-' + i" :file="a"
+                  :clickable="true" />
               </div>
             </article>
 
             <!-- Réponses envoyées -->
-            <article v-for="r in thread.replies" :key="r.id" class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <article v-for="r in thread.replies" :key="r.id"
+              class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <div class="flex items-center justify-between text-sm">
                 <div class="text-slate-700"><i class="fas fa-paper-plane mr-2 text-brand-600"></i>Réponse envoyée</div>
                 <div class="text-xs text-slate-500">{{ fmtDate(r.created_at) }}</div>
@@ -159,7 +164,8 @@
               <p class="mt-1 text-slate-700 whitespace-pre-line">{{ r.body_text }}</p>
 
               <div v-if="(r.attachments || []).length" class="mt-3 flex flex-wrap gap-2">
-                <AttachmentChip v-for="(a, i) in r.attachments" :key="'rep-a-' + r.id + '-' + i" :file="a" :clickable="true" />
+                <AttachmentChip v-for="(a, i) in r.attachments" :key="'rep-a-' + r.id + '-' + i" :file="a"
+                  :clickable="true" />
               </div>
 
               <div class="mt-2 text-[11px]">
@@ -195,13 +201,16 @@
             <!-- Dropzone -->
             <div class="rounded-xl border-2 border-dashed transition p-4"
               :class="dragActive ? 'border-brand-400 bg-brand-50/30' : 'border-slate-300 hover:border-slate-400'"
-              @dragenter.prevent="onDragEnter" @dragover.prevent="onDragOver"
-              @dragleave.prevent="onDragLeave" @drop.prevent="onDrop" @click="openFileDialog">
+              @dragenter.prevent="onDragEnter" @dragover.prevent="onDragOver" @dragleave.prevent="onDragLeave"
+              @drop.prevent="onDrop" @click="openFileDialog">
               <div class="flex items-center gap-3 text-slate-600">
                 <i class="fas fa-paperclip text-slate-500"></i>
                 <div class="text-sm">
-                  <div class="font-medium">Glisse-dépose des fichiers ici, ou <span class="underline">clique pour sélectionner</span></div>
-                  <div class="text-xs text-slate-500">Max {{ MAX_FILES }} fichiers • {{ prettyBytes(MAX_SIZE) }} chacun • Images/PDF/Office/ZIP</div>
+                  <div class="font-medium">Glisse-dépose des fichiers ici, ou <span class="underline">clique pour
+                      sélectionner</span></div>
+                  <div class="text-xs text-slate-500">Max {{ MAX_FILES }} fichiers • {{ prettyBytes(MAX_SIZE) }} chacun
+                    •
+                    Images/PDF/Office/ZIP</div>
                 </div>
               </div>
               <input ref="fileInput" type="file" class="hidden" multiple :accept="acceptMimes" @change="onFilePick" />
@@ -211,9 +220,11 @@
             <div v-if="attachments.length" class="space-y-2">
               <div class="text-xs text-slate-500">Pièces jointes ({{ attachments.length }}/{{ MAX_FILES }})</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
-                <div v-for="(a, idx) in attachments" :key="a.uid" class="flex items-center gap-3 rounded-lg border p-2 bg-white">
+                <div v-for="(a, idx) in attachments" :key="a.uid"
+                  class="flex items-center gap-3 rounded-lg border p-2 bg-white">
                   <div class="w-12 h-12 rounded-md overflow-hidden bg-slate-100 flex items-center justify-center">
-                    <img v-if="a.previewUrl && isImage(a.mime || a.name)" :src="a.previewUrl" class="w-full h-full object-cover" />
+                    <img v-if="a.previewUrl && isImage(a.mime || a.name)" :src="a.previewUrl"
+                      class="w-full h-full object-cover" />
                     <i v-else class="fas fa-file text-slate-500"></i>
                   </div>
                   <div class="min-w-0 flex-1">
@@ -230,10 +241,12 @@
                     <div v-if="a.error" class="mt-1 text-[11px] text-rose-600">Erreur: {{ a.error }}</div>
                   </div>
                   <div class="flex items-center gap-2">
-                    <button v-if="a.uploading" type="button" class="text-amber-600 hover:text-amber-700" @click="cancelUpload(idx)" title="Annuler l’upload">
+                    <button v-if="a.uploading" type="button" class="text-amber-600 hover:text-amber-700"
+                      @click="cancelUpload(idx)" title="Annuler l’upload">
                       <i class="fas fa-circle-xmark"></i>
                     </button>
-                    <button type="button" class="text-slate-500 hover:text-rose-600" @click="removeAttachment(idx)" title="Retirer la pièce jointe">
+                    <button type="button" class="text-slate-500 hover:text-rose-600" @click="removeAttachment(idx)"
+                      title="Retirer la pièce jointe">
                       <i class="fas fa-times"></i>
                     </button>
                   </div>
@@ -244,7 +257,9 @@
             <div class="flex items-center justify-between">
               <div class="text-xs text-slate-500">Envoyé à <strong>{{ current.email }}</strong></div>
               <div class="flex items-center gap-2">
-                <button type="button" class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50" @click="resetComposer">
+                <button type="button"
+                  class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50"
+                  @click="resetComposer">
                   Annuler
                 </button>
                 <button type="submit"
@@ -364,10 +379,10 @@ export default {
     "reply.template"(k) {
       if (k === "ack") {
         this.reply.subject ||= "Accusé de réception";
-        this.reply.message ||= "Bonjour,\n\nMerci pour votre message. Nous revenons vers vous très vite.\n\nCordialement,\nH&S Conseil";
+        this.reply.message ||= "Bonjour,\n\nMerci pour votre message. Nous revenons vers vous très vite.\n\nCordialement,\nAnjah R.";
       } else if (k === "meeting") {
         this.reply.subject ||= "Proposition d’échange";
-        this.reply.message ||= "Bonjour,\n\nMerci pour votre prise de contact. Seriez-vous disponible pour un bref appel ?\n\nCordialement,\nH&S Conseil";
+        this.reply.message ||= "Bonjour,\n\nMerci pour votre prise de contact. Seriez-vous disponible pour un bref appel ?\n\nCordialement,\nAnjah R.";
       }
     }
   },
@@ -606,7 +621,7 @@ export default {
       xhr.onabort = () => { stopTicker(); this.patchAttachment(item.uid, { error: "Upload annulé", uploading: false, progress: 0 }); };
 
       if (controller?.signal) {
-        controller.signal.addEventListener("abort", () => { try { xhr.abort(); } catch {} }, { once: true });
+        controller.signal.addEventListener("abort", () => { try { xhr.abort(); } catch { } }, { once: true });
       }
 
       xhr.send(form);

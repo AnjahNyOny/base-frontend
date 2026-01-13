@@ -43,7 +43,7 @@
           <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div class="bg-white p-6 rounded-lg shadow text-center">
               <img
-                src="https://via.placeholder.com/150"
+                src="https://placehold.co/150"
                 alt="Membre de l'équipe"
                 class="w-32 h-32 mx-auto rounded-full mb-4"
               />
@@ -55,7 +55,7 @@
             </div>
             <div class="bg-white p-6 rounded-lg shadow text-center">
               <img
-                src="https://via.placeholder.com/150"
+                src="https://placehold.co/150"
                 alt="Membre de l'équipe"
                 class="w-32 h-32 mx-auto rounded-full mb-4"
               />
@@ -67,7 +67,7 @@
             </div>
             <div class="bg-white p-6 rounded-lg shadow text-center">
               <img
-                src="https://via.placeholder.com/150"
+                src="https://placehold.co/150"
                 alt="Membre de l'équipe"
                 class="w-32 h-32 mx-auto rounded-full mb-4"
               />
@@ -79,7 +79,7 @@
             </div>
             <div class="bg-white p-6 rounded-lg shadow text-center">
               <img
-                src="https://via.placeholder.com/150"
+                src="https://placehold.co/150"
                 alt="Membre de l'équipe"
                 class="w-32 h-32 mx-auto rounded-full mb-4"
               />

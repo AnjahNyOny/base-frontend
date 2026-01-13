@@ -127,7 +127,7 @@ export default {
       loading: false,
       partnerTitle: null, // { id, titre, description }
       logoList: [],       // [{ id, titre, description, image_url, alt }]
-      placeholder: "https://via.placeholder.com/320x120?text=Logo",
+      placeholder: "https://placehold.co/320x120?text=Logo",
     };
   },
   computed: {
