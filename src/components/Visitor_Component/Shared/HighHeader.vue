@@ -10,7 +10,7 @@
         :to="`/${langue}`"
         class="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 rounded-lg"
       >
-        <img src="@/assets/img/logo/H&S Conseil-logos_black.png" alt="H&S Conseil" class="h-16 md:h-20 w-auto" />
+        <img src="@/assets/img/logo/ar.svg" alt="H&S Conseil" class="h-16 md:h-20 w-auto" />
         <span class="sr-only">Accueil</span>
       </router-link>
 

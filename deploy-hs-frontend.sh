@@ -2,7 +2,7 @@
 # set -euo pipefail
 
 # ### --- Config modifiable ---
-# HOST="hsconseil.ca"
+# HOST="babacode.ca"
 # SSH_USER="anjah"
 # REMOTE_DIR="/var/www/hs-conseil/frontend/public"
 # RSYNC_EXCLUDES=( "--exclude" ".DS_Store" )
@@ -104,7 +104,7 @@
 set -euo pipefail
 
 # --- Configuration ---
-HOST="hsconseil.ca"
+HOST="babacode.ca"
 SSH_USER="anjah"
 REMOTE_DIR="/var/www/hs-conseil/frontend/public"
 RSYNC_EXCLUDES=("--exclude" ".DS_Store" "--exclude" ".git")

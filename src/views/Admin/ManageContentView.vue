@@ -1,27 +1,17 @@
 <template>
   <div>
     <!-- Barre supérieure (glassy) -->
-    <div
-      class="sticky z-40 flex items-center justify-between px-4 sm:px-6 py-2.5
+    <div class="sticky z-40 flex items-center justify-between px-4 sm:px-6 py-2.5
              bg-white/90 backdrop-blur-md border-b border-gray-200/60 shadow-sm
-             min-h-[var(--mcv-bar-h,52px)]"
-      style="top: 0; --mcv-bar-h: 52px"
-    >
+             min-h-[var(--mcv-bar-h,52px)]" style="top: 0; --mcv-bar-h: 52px">
       <!-- Langues -->
       <div class="flex items-center gap-2">
-        <button
-          v-for="lang in ['fr', 'en']"
-          :key="lang"
-          :aria-pressed="currentLang === lang"
-          class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-full
+        <button v-for="lang in ['fr', 'en']" :key="lang" :aria-pressed="currentLang === lang" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-full
                  border transition-all duration-200
-                 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-          :class="{
-            'bg-brand-500 text-white border-brand-500 hover:bg-brand-600': currentLang === lang,
-            'bg-white text-ink-700 border-gray-300 hover:bg-gray-50': currentLang !== lang
-          }"
-          @click="changerLangue(lang)"
-        >
+                 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300" :class="{
+                  'bg-brand-500 text-white border-brand-500 hover:bg-brand-600': currentLang === lang,
+                  'bg-white text-ink-700 border-gray-300 hover:bg-gray-50': currentLang !== lang
+                }" @click="changerLangue(lang)">
           <i :class="lang === 'fr' ? 'fas fa-flag' : 'fas fa-language'"></i>
           <span class="uppercase">{{ lang }}</span>
         </button>
@@ -29,27 +19,19 @@
 
       <!-- Actions -->
       <div class="flex items-center gap-2 sm:gap-3">
-        <button
-          type="button"
-          class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-full
+        <button type="button" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-full
                  bg-white text-ink-700 border border-gray-300 hover:bg-gray-50
                  shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-          @click="loadContent"
-        >
+          @click="loadContent">
           <i class="fas fa-rotate-right"></i>
           <span class="hidden sm:inline">{{ currentLang === 'en' ? 'Refresh' : 'Rafraîchir' }}</span>
         </button>
 
-        <button
-          :aria-pressed="isEditMode"
-          class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-full
-                 shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-          :class="{
-            'bg-red-500 text-white hover:bg-red-600': isEditMode,
-            'bg-brand-500 text-white hover:bg-brand-600': !isEditMode
-          }"
-          @click="onToggleEditMode"
-        >
+        <button :aria-pressed="isEditMode" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-full
+                 shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300" :class="{
+                  'bg-red-500 text-white hover:bg-red-600': isEditMode,
+                  'bg-brand-500 text-white hover:bg-brand-600': !isEditMode
+                }" @click="onToggleEditMode">
           <i :class="isEditMode ? 'fas fa-toggle-on' : 'fas fa-toggle-off'"></i>
           <span class="hidden sm:inline">
             {{ isEditMode ? "Désactiver l'édition" : "Activer l'édition" }}
@@ -59,56 +41,38 @@
     </div>
 
     <!-- Navigation -->
-    <nav
-      class="sticky z-30 bg-white/85 backdrop-blur-md border-b border-gray-200/60"
-      style="top: var(--mcv-bar-h, 52px)"
-    >
+    <nav class="sticky z-30 bg-white/85 backdrop-blur-md border-b border-gray-200/60"
+      style="top: var(--mcv-bar-h, 52px)">
       <div class="max-w-7xl mx-auto px-4 py-2.5 flex justify-between items-center">
-        <img src="@/assets/img/logo/H&S Conseil-logos_black.png" alt="Logo" class="h-20 object-contain" />
+        <img src="@/assets/img/logo/ar.svg" alt="Logo" class="h-20 object-contain" />
 
         <div class="flex flex-wrap gap-1.5 sm:gap-2">
-          <button
-            v-for="view in ['home', 'about', 'portfolio', 'contact', 'footer']"
-            :key="view"
-            @click="setCurrentView(view)"
-            :aria-current="currentView === view ? 'page' : undefined"
-            class="relative px-3.5 py-2 text-sm font-medium rounded-full transition-all duration-200
-                   focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-            :class="{
-              'text-brand-600 bg-brand-50': currentView === view,
-              'text-ink-700 hover:bg-gray-50': currentView !== view
-            }"
-          >
+          <button v-for="view in ['home', 'about', 'portfolio', 'contact', 'footer']" :key="view"
+            @click="setCurrentView(view)" :aria-current="currentView === view ? 'page' : undefined" class="relative px-3.5 py-2 text-sm font-medium rounded-full transition-all duration-200
+                   focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300" :class="{
+                    'text-brand-600 bg-brand-50': currentView === view,
+                    'text-ink-700 hover:bg-gray-50': currentView !== view
+                  }">
             {{ getLabel(view) }}
-            <span
-              v-if="currentView === view"
-              class="absolute -bottom-0.5 left-1/2 -translate-x-1/2 h-0.5 w-8 bg-brand-500 rounded transition-all"
-            />
+            <span v-if="currentView === view"
+              class="absolute -bottom-0.5 left-1/2 -translate-x-1/2 h-0.5 w-8 bg-brand-500 rounded transition-all" />
           </button>
         </div>
       </div>
     </nav>
 
     <!-- TOGGLES d’activation (toutes pages supportées) -->
-    <div
-      v-if="resolvedPageId && toggleableEntries.length"
-      class="bg-white/85 backdrop-blur-md border-b border-gray-200/60"
-    >
+    <div v-if="resolvedPageId && toggleableEntries.length"
+      class="bg-white/85 backdrop-blur-md border-b border-gray-200/60">
       <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center gap-2">
         <!-- Boutons/toggles individuels -->
-        <button
-          v-for="e in toggleableEntries"
-          :key="'tgl-' + e.code"
-          type="button"
-          :aria-pressed="isEnabled(e.code)"
+        <button v-for="e in toggleableEntries" :key="'tgl-' + e.code" type="button" :aria-pressed="isEnabled(e.code)"
           @click="requestToggle(e.code, e.label, !isEnabled(e.code))"
           class="group inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium shadow-sm transition"
           :class="isEnabled(e.code)
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
-              : 'bg-white border-gray-300 text-ink-600 hover:bg-gray-50'"
-          :title="isEnabled(e.code) ? (currentLang==='en'?'Hide section':'Masquer la section')
-                                     : (currentLang==='en'?'Show section':'Afficher la section')"
-        >
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+            : 'bg-white border-gray-300 text-ink-600 hover:bg-gray-50'" :title="isEnabled(e.code) ? (currentLang === 'en' ? 'Hide section' : 'Masquer la section')
+                : (currentLang === 'en' ? 'Show section' : 'Afficher la section')">
           <i :class="isEnabled(e.code) ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash'"></i>
           <span>{{ e.label }}</span>
           <span class="ml-1 h-2 w-2 rounded-full" :class="isEnabled(e.code) ? 'bg-emerald-500' : 'bg-gray-300'" />
@@ -118,18 +82,12 @@
         <span class="mx-1 text-ink-300 select-none">|</span>
 
         <!-- Actions rapides -->
-        <button
-          type="button"
-          class="text-xs px-2 py-1 rounded-full border bg-white hover:bg-gray-50"
-          @click="requestToggleAll(true)"
-        >
+        <button type="button" class="text-xs px-2 py-1 rounded-full border bg-white hover:bg-gray-50"
+          @click="requestToggleAll(true)">
           <i class="fa-solid fa-toggle-on mr-1"></i>{{ currentLang === 'en' ? 'Enable all' : 'Tout activer' }}
         </button>
-        <button
-          type="button"
-          class="text-xs px-2 py-1 rounded-full border bg-white hover:bg-gray-50"
-          @click="requestToggleAll(false)"
-        >
+        <button type="button" class="text-xs px-2 py-1 rounded-full border bg-white hover:bg-gray-50"
+          @click="requestToggleAll(false)">
           <i class="fa-solid fa-toggle-off mr-1"></i>{{ currentLang === 'en' ? 'Disable all' : 'Tout masquer' }}
         </button>
       </div>
@@ -137,57 +95,33 @@
       <div class="max-w-7xl mx-auto px-4 pb-2 -mt-1 text-[11px] text-ink-500">
         <i class="fa-regular fa-eye mr-1"></i>
         {{ currentLang === 'en'
-            ? 'These toggles affect the current page and language only.'
-            : 'Ces toggles affectent uniquement la page et la langue courantes.' }}
+          ? 'These toggles affect the current page and language only.'
+          : 'Ces toggles affectent uniquement la page et la langue courantes.' }}
       </div>
     </div>
 
     <!-- Contenu dynamique -->
     <div>
-      <component
-        v-for="(entry, idx) in componentEntries"
-        :key="(entry.key || idx) + '-' + reloadTick"
-        :is="entry.comp"
-        :isEditMode="isEditMode"
-        :page-id="resolvedPageId"
-        @edit="openEditModal(entry.modalKey, $event)"
-        @add="openAddModal(entry.addModalKey)"
-      />
+      <component v-for="(entry, idx) in componentEntries" :key="(entry.key || idx) + '-' + reloadTick" :is="entry.comp"
+        :isEditMode="isEditMode" :page-id="resolvedPageId" @edit="openEditModal(entry.modalKey, $event)"
+        @add="openAddModal(entry.addModalKey)" />
     </div>
 
     <!-- Modals d’édition -->
     <teleport to="body">
-      <component
-        v-if="isModalOpen && currentModal"
-        :is="currentModalComponent"
-        :key="'edit-' + currentModal"
-        :data="editableData"
-        :langue="currentLang"
-        :page-id="resolvedPageId"
-        :page-code="currentPageCode"
-        @close="closeModal"
-        @save="handleChildSave"
-        @saved="handleSavedFromChild"
-        @content-deleted="handleDelete"
-        @open-detail="openServiceDetailModal"
-      />
+      <component v-if="isModalOpen && currentModal" :is="currentModalComponent" :key="'edit-' + currentModal"
+        :data="editableData" :langue="currentLang" :page-id="resolvedPageId" :page-code="currentPageCode"
+        @close="closeModal" @save="handleChildSave" @saved="handleSavedFromChild" @content-deleted="handleDelete"
+        @open-detail="openServiceDetailModal" />
     </teleport>
 
     <!-- Modal de confirmation (toggles) -->
     <teleport to="body">
-      <ConfirmationModal
-        v-if="confirm.show"
-        :variant="confirm.mode === 'all' ? 'brand' : (confirm.nextVal ? 'brand' : 'danger')"
-        :title="confirmTitle"
-        :message="confirmMessage"
-        :confirmLabel="confirmButtonLabel"
-        :confirmIcon="confirm.nextVal ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash'"
-        :loading="confirm.loading"
-        autofocus="confirm"
-        :closeOnBackdrop="false"
-        @cancel="confirm.show = false"
-        @confirm="confirmProceed"
-      />
+      <ConfirmationModal v-if="confirm.show"
+        :variant="confirm.mode === 'all' ? 'brand' : (confirm.nextVal ? 'brand' : 'danger')" :title="confirmTitle"
+        :message="confirmMessage" :confirmLabel="confirmButtonLabel"
+        :confirmIcon="confirm.nextVal ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash'" :loading="confirm.loading"
+        autofocus="confirm" :closeOnBackdrop="false" @cancel="confirm.show = false" @confirm="confirmProceed" />
     </teleport>
   </div>
 </template>
@@ -209,23 +143,23 @@ import ConfirmationModal from "@/components/Admin_Component/Modals/ConfirmationM
 /** Codes “officiels” par page */
 const VIEW_CODE_MAP = {
   home: [
-    { code: "hero",        labelFR: "Hero",           labelEN: "Hero" },
-    { code: "services",    labelFR: "Services",       labelEN: "Services" },
-    { code: "projects",    labelFR: "Réalisations",   labelEN: "Projects" },
-    { code: "testimonials",labelFR: "Témoignages",    labelEN: "Testimonials" },
+    { code: "hero", labelFR: "Hero", labelEN: "Hero" },
+    { code: "services", labelFR: "Services", labelEN: "Services" },
+    { code: "projects", labelFR: "Réalisations", labelEN: "Projects" },
+    { code: "testimonials", labelFR: "Témoignages", labelEN: "Testimonials" },
   ],
   about: [
-    { code: "company_overview", labelFR: "Présentation",   labelEN: "Overview" },
-    { code: "team",             labelFR: "Équipe",         labelEN: "Team" },
-    { code: "why",              labelFR: "Pourquoi nous",  labelEN: "Why us" },
-    { code: "quality",          labelFR: "Qualité",        labelEN: "Quality" },
+    { code: "company_overview", labelFR: "Présentation", labelEN: "Overview" },
+    { code: "team", labelFR: "Équipe", labelEN: "Team" },
+    { code: "why", labelFR: "Pourquoi nous", labelEN: "Why us" },
+    { code: "quality", labelFR: "Qualité", labelEN: "Quality" },
   ],
   portfolio: [
-    { code: "cases",        labelFR: "Cas",            labelEN: "Cases" },
-    { code: "clients",      labelFR: "Clients",        labelEN: "Clients" },
-    { code: "gallery",      labelFR: "Galerie",        labelEN: "Gallery" },
-    { code: "testimonials", labelFR: "Témoignages",    labelEN: "Testimonials" },
-    { code: "focus",        labelFR: "Focus",          labelEN: "Focus" },
+    { code: "cases", labelFR: "Cas", labelEN: "Cases" },
+    { code: "clients", labelFR: "Clients", labelEN: "Clients" },
+    { code: "gallery", labelFR: "Galerie", labelEN: "Gallery" },
+    { code: "testimonials", labelFR: "Témoignages", labelEN: "Testimonials" },
+    { code: "focus", labelFR: "Focus", labelEN: "Focus" },
   ],
   contact: [],
   footer: [],
@@ -665,5 +599,7 @@ export default {
 </script>
 
 <style scoped>
-.container { max-width: 1200px; }
+.container {
+  max-width: 1200px;
+}
 </style>

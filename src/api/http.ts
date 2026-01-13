@@ -60,7 +60,7 @@
 //  * ⚠️ Ne mets PAS /api dans VITE_API_BASE / VUE_APP_API_BASE.
 //  * Exemples:
 //  *  - dev : http://127.0.0.1:5001
-//  *  - prod: https://hsconseil.ca
+//  *  - prod: https://babacode.ca
 //  */
 // const RUNTIME_BASE =
 //   (typeof window !== "undefined" && (window as any).__API_BASE__) ||

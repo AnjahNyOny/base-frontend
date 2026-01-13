@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REMOTE="anjah@hsconseil.ca"
+REMOTE="anjah@babacode.ca"
 TARGET="/var/www/hs-conseil/frontend/public"
 
 echo "▶ Build…"

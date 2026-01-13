@@ -45,7 +45,7 @@
     <nav class="sticky top-[52px] z-40 bg-white/70 backdrop-blur-md border-b border-gray-200/60">
       <div class="max-w-7xl mx-auto px-4 py-2.5 flex justify-between items-center">
         <!-- Logo -->
-        <img src="@/assets/img/logo/H&S Conseil-logos_black.png" alt="Logo" class="h-20 object-contain" />
+        <img src="@/assets/img/logo/ar.svg" alt="Logo" class="h-20 object-contain" />
 
         <!-- Onglets -->
         <div class="flex flex-wrap gap-1.5 sm:gap-2">
