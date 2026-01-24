@@ -1,131 +1,116 @@
 <template>
   <section :class="[
-    'relative overflow-hidden',
-    tone === 'soft' ? 'bg-gray-50'
-      : tone === 'muted' ? 'bg-ink-50'
-        : 'bg-white'
+    'relative overflow-hidden py-20 sm:py-24',
+    tone === 'soft' ? 'bg-slate-50' :
+    tone === 'muted' ? 'bg-gray-100' : 'bg-white'
   ]">
-    <!-- halos doux -->
-    <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-      <div class="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-brand-100/70 blur-3xl"></div>
-      <div class="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-brand-50/60 blur-3xl"></div>
+    
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute top-0 right-0 -mr-20 -mt-20 h-[500px] w-[500px] rounded-full bg-brand-50/50 blur-[100px] opacity-60"></div>
+      <div class="absolute bottom-0 left-0 -ml-20 -mb-20 h-[400px] w-[400px] rounded-full bg-blue-50/50 blur-[80px] opacity-60"></div>
     </div>
 
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-      <!-- Actions admin -->
-      <div v-if="isEditMode" class="flex justify-center gap-3 sm:gap-4 mb-8">
+    <div class="relative max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+      
+      <div v-if="isEditMode" class="flex justify-end mb-8">
         <button @click="editTeam"
-          class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium text-ink-800 bg-white border border-gray-300 rounded-full hover:bg-gray-100 shadow-sm transition">
-          <i class="fas fa-pen-to-square text-sm"></i>
+          class="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-600 bg-white/80 backdrop-blur-md border border-slate-200 rounded-full hover:bg-white hover:text-brand-600 hover:shadow-md transition-all">
+          <i class="fas fa-pen-to-square"></i>
           {{ t('edit') }}
         </button>
-        <!-- <button
-          @click="addTeam"
-          class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium text-white bg-brand-600 rounded-full hover:bg-brand-700 transition"
-        >
-          <i class="fas fa-plus text-sm"></i>
-          {{ t('add') }}
-        </button> -->
       </div>
 
-      <!-- Header -->
-      <header class="text-center mb-10 sm:mb-12">
-        <!-- <span
-          class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12px] font-semibold
-                 bg-brand-50 text-brand-700 ring-1 ring-brand-200/70"
-        >
-          <i class="fa-solid fa-user-group"></i>
-          {{ t('kicker') }}
-        </span> -->
-
-        <h2 class="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight
-                 bg-gradient-to-r from-brand-700 via-brand-700 to-brand-600 bg-clip-text text-transparent">
-          {{ teamTitle?.titre || t('title') }}
-        </h2>
-
-        <p class="mt-3 text-ink-600 text-base sm:text-lg max-w-3xl mx-auto leading-relaxed">
-          {{ teamTitle?.description || t('subtitle') }}
-        </p>
-
-        <div class="mx-auto mt-6 h-px w-40 bg-gradient-to-r from-transparent via-brand-300 to-transparent"></div>
+      <header class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16 sm:mb-20 items-end">
+        <div>
+          <h2 class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.1]">
+            {{ teamTitle?.titre || t('title') }}
+          </h2>
+          <div class="h-1.5 w-20 bg-brand-600 mt-6 rounded-full"></div>
+        </div>
+        <div>
+          <p class="text-lg text-slate-600 leading-relaxed max-w-xl lg:ml-auto">
+            {{ teamTitle?.description || t('subtitle') }}
+          </p>
+        </div>
       </header>
 
-      <!-- Skeletons -->
-      <ul v-if="loading" role="list" class="grid gap-6 sm:gap-7 md:gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-        <li v-for="i in 6" :key="'skel-' + i" class="rounded-2xl bg-white/80 ring-1 ring-slate-200 p-6">
-          <div class="h-24 w-24 rounded-full bg-slate-100 mb-4 animate-pulse"></div>
-          <div class="h-5 w-3/4 bg-slate-100 rounded mb-3 animate-pulse"></div>
-          <div class="h-3 w-full bg-slate-100 rounded mb-2 animate-pulse"></div>
-          <div class="h-3 w-10/12 bg-slate-100 rounded animate-pulse"></div>
-        </li>
-      </ul>
+      <div v-if="loading" class="grid gap-x-8 gap-y-12 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div v-for="i in 4" :key="'skel-' + i" class="flex flex-col gap-4">
+          <div class="aspect-[3/4] w-full rounded-2xl bg-slate-100 animate-pulse"></div>
+          <div class="space-y-2">
+            <div class="h-5 w-3/4 bg-slate-100 rounded animate-pulse"></div>
+            <div class="h-4 w-1/2 bg-slate-100 rounded animate-pulse"></div>
+            <div class="h-10 w-full bg-slate-100 rounded animate-pulse mt-2"></div>
+          </div>
+        </div>
+      </div>
 
-      <!-- Grille des membres -->
-      <ul v-else role="list" class="grid gap-6 sm:gap-7 md:gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-        <li v-for="(m, i) in teamMembers" :key="m.id || i" class="group relative overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200 focus-within:ring-brand-300
-                 shadow-[0_20px_60px_-30px_rgba(30,64,175,.18)]
-                 hover:shadow-[0_28px_80px_-30px_rgba(30,64,175,.28)]
-                 transition-all duration-300 outline-none" tabindex="0">
-          <!-- barre dégradée -->
-          <!-- <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-brand-500 via-brand-500 to-brand-600"></div> -->
-
-          <article class="p-6 sm:p-7 text-center" aria-labelledby="tm-ttl-{{m.id || i}}">
-            <!-- Avatar (image ou initiales) avec anneau -->
-            <div class="relative mx-auto">
-              <div class="h-28 w-28 mx-auto rounded-full ring-4 ring-white shadow
-                          bg-gray-100 grid place-items-center overflow-hidden">
-                <img v-if="m.image_url" :src="m.image_url" :alt="avatarAlt(m)" class="h-full w-full object-cover"
-                  loading="lazy" width="112" height="112" decoding="async" />
-                <span v-else class="text-xl font-bold text-white h-full w-full grid place-items-center
-                         bg-gradient-to-br from-brand-500 to-brand-700" aria-hidden="true">
-                  {{ initials(m.titre) }}
-                </span>
-              </div>
-              <!-- anneau coloré -->
-              <span class="pointer-events-none absolute inset-0 rounded-full -z-10 blur-xl opacity-25
-                       bg-gradient-to-br from-brand-500 to-brand-600 translate-y-2" aria-hidden="true"></span>
+      <div v-else class="grid gap-x-8 gap-y-12 sm:gap-y-16 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <article v-for="(m, i) in teamMembers" :key="m.id || i" class="group relative flex flex-col h-full">
+          
+          <div class="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-slate-200 mb-5 shadow-md">
+            <img v-if="m.image_url" :src="m.image_url" :alt="avatarAlt(m)" 
+              class="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+              loading="lazy" />
+            
+            <div v-else class="h-full w-full flex flex-col items-center justify-center bg-slate-100 text-slate-300">
+               <span class="text-4xl font-bold tracking-widest text-slate-400">{{ initials(m.titre) }}</span>
+               <i class="fas fa-user mt-4 text-2xl opacity-50"></i>
             </div>
 
-            <!-- Nom / Rôle -->
-            <h3 :id="'tm-ttl-' + (m.id || i)" class="mt-4 text-lg sm:text-xl font-semibold text-ink-900">
-              {{ m.titre || t('member') }}
-            </h3>
-            <p v-if="roleOf(m)" class="mt-0.5 text-[13px] font-semibold tracking-wide uppercase text-brand-600">
+            <div v-if="socialsOf(m).length" 
+                 class="absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out bg-white/90 backdrop-blur-md border-t border-white/50 flex justify-center gap-3">
+              <a v-for="s in socialsOf(m)" :key="s.href" :href="s.href" target="_blank" rel="noopener"
+                 class="h-10 w-10 flex items-center justify-center rounded-full bg-slate-900 text-white hover:bg-brand-600 transition-colors shadow-sm"
+                 :aria-label="s.label" :title="s.label">
+                <i :class="s.icon"></i>
+              </a>
+            </div>
+            
+            <div class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+          </div>
+
+          <div class="flex flex-col flex-grow">
+            <div class="flex items-baseline justify-between gap-2 mb-1">
+              <h3 class="text-xl font-bold text-slate-900 group-hover:text-brand-600 transition-colors">
+                {{ m.titre || t('member') }}
+              </h3>
+            </div>
+            
+            <p v-if="roleOf(m)" class="text-sm font-bold text-brand-600 uppercase tracking-wider mb-3">
               {{ roleOf(m) }}
             </p>
 
-            <!-- Description -->
-            <p class="mt-3 text-ink-700 text-sm leading-relaxed line-clamp-4">
+            <p class="text-slate-600 text-sm leading-relaxed mb-4 line-clamp-3">
               {{ m.description || t('desc') }}
             </p>
 
-            <!-- Tags -->
-            <div v-if="tagsOf(m).length" class="mt-4 flex flex-wrap justify-center gap-2">
-              <span v-for="(tgg, idx) in tagsOf(m)" :key="idx" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold
-                       bg-ink-100 text-ink-700">{{ tgg }}</span>
+            <div v-if="tagsOf(m).length" class="mt-auto flex flex-wrap gap-1.5 pt-2">
+              <span v-for="(tgg, idx) in tagsOf(m)" :key="idx" 
+                    class="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                {{ tgg }}
+              </span>
             </div>
-
-            <!-- Liens sociaux -->
-            <div v-if="socialsOf(m).length" class="mt-5 flex justify-center gap-3">
-              <a v-for="s in socialsOf(m)" :key="s.href" :href="s.href" target="_blank" rel="noopener"
-                class="inline-flex h-10 w-10 items-center justify-center rounded-xl
-                       bg-ink-100 hover:bg-ink-200 ring-1 ring-ink-200
-                       text-ink-700 hover:text-brand-700 transition focus:outline-none focus:ring-4 focus:ring-brand-300/40" :aria-label="s.label" :title="s.label">
-                <i :class="s.icon" aria-hidden="true"></i>
+            
+            <div v-if="socialsOf(m).length" class="lg:hidden flex gap-3 mt-4 pt-3 border-t border-slate-100">
+               <a v-for="s in socialsOf(m)" :key="'mob-'+s.href" :href="s.href" target="_blank" rel="noopener"
+                 class="text-slate-400 hover:text-brand-600 transition-colors">
+                <i :class="s.icon" class="text-lg"></i>
               </a>
             </div>
-          </article>
-        </li>
-      </ul>
+          </div>
 
-      <!-- États vides / erreur -->
-      <div v-if="!loading && teamMembers.length === 0" class="mt-10 text-center">
-        <div class="mx-auto h-12 w-12 rounded-2xl bg-ink-100 grid place-items-center text-ink-400">
-          <i class="fa-regular fa-user" aria-hidden="true"></i>
-        </div>
-        <p class="mt-3 text-ink-500">{{ t('empty') }}</p>
+        </article>
       </div>
-      <p v-if="errorMsg" class="text-center text-red-600 mt-4 text-sm">{{ errorMsg }}</p>
+
+      <div v-if="!loading && teamMembers.length === 0" class="mt-16 text-center py-12 border-2 border-dashed border-slate-200 rounded-3xl">
+        <div class="mx-auto h-16 w-16 rounded-full bg-slate-50 flex items-center justify-center text-slate-400">
+          <i class="fa-regular fa-user text-2xl"></i>
+        </div>
+        <p class="mt-4 text-slate-500 font-medium">{{ t('empty') }}</p>
+      </div>
+
+      <p v-if="errorMsg" class="text-center text-red-500 mt-8 bg-red-50 py-2 px-4 rounded inline-block">{{ errorMsg }}</p>
     </div>
   </section>
 </template>
@@ -133,7 +118,7 @@
 <script>
 import { mapGetters } from "vuex";
 import { fetchPageIdByCode } from "@/utils/pageUtils";
-import http from "@/api/http"; // <-- utilise le helper axios
+import http from "@/api/http"; 
 
 export default {
   name: "TeamSection",
@@ -149,7 +134,7 @@ export default {
       pageId: null,
       teamTitle: null,
       teamMembers: [],
-      _aborter: null, // pour annuler les requêtes en cours
+      _aborter: null,
     };
   },
   computed: {
@@ -205,7 +190,19 @@ export default {
       if (Array.isArray(raw)) return raw.slice(0, 6);
       return String(raw).split(/[;,]/).map(x => x.trim()).filter(Boolean).slice(0, 6);
     },
+
+    // --- MISE À JOUR : Gestion hybride (Nouveau tableau 'reseaux' + Fallback 'meta') ---
     socialsOf(m = {}) {
+      // 1. Priorité : Nouveau système relationnel (Table ContenuReseau)
+      if (Array.isArray(m.reseaux) && m.reseaux.length > 0) {
+        return m.reseaux.map(net => ({
+          href: this.normalizeUrl(net.url),
+          icon: net.icon_alt || "fas fa-link",
+          label: net.plateforme || "Lien"
+        }));
+      }
+
+      // 2. Fallback : Ancien système (JSON meta)
       const meta = this.parseMeta(m.meta);
       const out = [];
       const lk = m.linkedin || meta.linkedin;
@@ -216,6 +213,7 @@ export default {
       if (em) out.push({ href: `mailto:${em}`, icon: "fa-solid fa-envelope", label: "Email" });
       return out;
     },
+
     normalizeUrl(u = "") {
       if (!u) return "#";
       if (/^mailto:|^https?:\/\//i.test(u)) return u;
@@ -228,13 +226,11 @@ export default {
     },
 
     async bootstrap(lang) {
-      // annule la requête précédente si elle existe
       if (this._aborter) { try { this._aborter.abort(); } catch { } }
       this._aborter = new AbortController();
 
       this.loading = true; this.errorMsg = "";
       try {
-        // 1) Resolve page_id
         const pageCode = "about";
         try {
           const resolved = await fetchPageIdByCode(pageCode, lang);
@@ -244,7 +240,6 @@ export default {
           this.pageId = null;
         }
 
-        // 2) Agrégé si dispo
         if (this.pageId) {
           const { data } = await http.get("team-section", {
             params: { page_id: this.pageId },
@@ -254,11 +249,12 @@ export default {
           const arr = Array.isArray(data?.teamMembers) ? data.teamMembers : [data?.teamMembers].filter(Boolean);
           this.teamMembers = arr.map(m => ({
             ...m,
+            // Les réseaux (m.reseaux) sont inclus automatiquement via le spread ...m
             image_url: m.image_url ?? null,
             alt: m.alt ?? "",
           }));
         } else {
-          // 3) Fallback legacy par type
+          // Mode fallback legacy (si pas de pageId, peu probable maintenant)
           const [titleRes, listRes] = await Promise.all([
             http.get("contenu", { params: { type: "team_section_title", langue: lang }, signal: this._aborter.signal }),
             http.get("contenu", { params: { type: "team_section", langue: lang }, signal: this._aborter.signal }),
@@ -273,7 +269,7 @@ export default {
           });
         }
       } catch (e) {
-        if (e?.name === "CanceledError" || e?.message === "canceled") return; // annulation
+        if (e?.name === "CanceledError" || e?.message === "canceled") return; 
         console.error("[TeamSection] Load error:", e);
         this.errorMsg = this.getLangue === "en" ? "Unable to load team." : "Impossible de charger l’équipe.";
         this.teamMembers = [];
@@ -282,7 +278,6 @@ export default {
       }
     },
 
-    // Admin actions
     editTeam() {
       this.$emit("edit", {
         teamTitle: this.teamTitle,
@@ -304,24 +299,13 @@ export default {
 };
 </script>
 
-
 <style scoped>
-/* micro-lift respectant prefers-reduced-motion */
-.group:hover {
-  transform: translateY(-2px);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .group:hover {
-    transform: none;
+  .transition-all,
+  .transition-transform,
+  .animate-pulse {
+    transition: none !important;
+    animation: none !important;
   }
-}
-
-/* clamp pour préserver l'alignement des cartes */
-.line-clamp-4 {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 </style>

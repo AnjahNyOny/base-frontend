@@ -1,119 +1,123 @@
 <template>
-  <header class="sticky top-0 z-50 border-b border-ink-100 bg-white/80 backdrop-blur-xl"
-    :class="scrolled ? 'shadow-[0_8px_30px_-18px_rgba(0,0,0,.28)]' : ''" aria-label="Site header">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between">
-      <!-- Logo -->
+  <header 
+    class="sticky top-0 z-50 border-b transition-all duration-300 ease-in-out"
+    :class="scrolled 
+      ? 'border-ink-200/50 bg-white/90 backdrop-blur-md shadow-sm py-2' 
+      : 'border-transparent bg-white/50 backdrop-blur-sm py-3 md:py-4'"
+    aria-label="Site header">
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+      
       <router-link :to="`/${langue}`"
-        class="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 rounded-lg">
-        <img src="@/assets/img/logo/ar.svg" alt="Anjah R." class="h-16 md:h-20 w-auto" />
+        class="group flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 rounded-xl transition-transform duration-300 hover:scale-105 origin-left">
+        <img src="@/assets/img/logo/ar.svg" alt="Anjah R." class="h-10 md:h-12 w-auto transition-all" />
         <span class="sr-only">Accueil</span>
       </router-link>
 
-      <!-- Menu desktop -->
-      <nav class="hidden md:flex items-center gap-1 relative" aria-label="Primary">
+      <nav class="hidden md:flex items-center gap-2 p-1 rounded-full bg-ink-50/50 border border-ink-100/50 backdrop-blur-md" aria-label="Primary">
         <template v-for="(nav, i) in navLinks" :key="i">
-          <!-- Liens externes -->
+          
           <a v-if="isExternal(nav.action)" :href="nav.action" target="_blank" rel="noopener"
-            class="relative px-3 py-2 rounded-lg text-ink-700 hover:text-brand-600 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
-            <span class="font-medium">{{ nav.label || 'Lien' }}</span>
-            <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px] opacity-80"></i>
-            <span
-              class="pointer-events-none absolute left-3 right-3 -bottom-[2px] h-[2px] rounded-full bg-gradient-to-r from-brand-300 to-brand-600 opacity-0 transition-opacity duration-300"
-              :class="hoverUnderlineClass(false)" />
+            class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold text-ink-600 hover:text-brand-600 hover:bg-white hover:shadow-sm transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
+            <span>{{ nav.label || 'Lien' }}</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-70"></i>
           </a>
 
-          <!-- Liens internes -->
           <router-link v-else :to="localized(nav.action)"
-            class="relative px-6 py-2 rounded-lg text-ink-700 hover:text-brand-600 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-            :class="isActive(localized(nav.action)) ? 'text-brand-600' : ''">
-            <span class="font-medium">{{ nav.label || 'Lien' }}</span>
-            <span
-              class="pointer-events-none absolute left-3 right-3 -bottom-[2px] h-[2px] rounded-full bg-gradient-to-r from-brand-300 to-brand-600 transition-all duration-300 ease-in-out"
-              :class="isActive(localized(nav.action)) ? 'opacity-100' : 'opacity-0'" />
+            class="px-5 py-2 rounded-full text-sm font-semibold transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+            :class="isActive(localized(nav.action)) 
+              ? 'bg-brand-600 text-white shadow-md shadow-brand-500/20' 
+              : 'text-ink-600 hover:text-brand-700 hover:bg-white hover:shadow-sm'">
+            {{ nav.label || 'Lien' }}
           </router-link>
         </template>
       </nav>
 
-      <!-- Langue (desktop) -->
       <div class="relative hidden md:block">
         <button @click="toggleLangDropdown"
-          class="flex items-center gap-2 px-3 py-2 rounded-full border border-ink-200 bg-white text-ink-800 hover:bg-ink-50 transition"
+          class="flex items-center gap-2 px-3 py-2 rounded-full border border-ink-200/60 bg-white/80 hover:bg-white text-ink-700 hover:text-brand-600 hover:shadow-md hover:border-brand-100 transition-all duration-300"
           aria-haspopup="listbox" :aria-expanded="isLangDropdownOpen ? 'true' : 'false'"
           :aria-label="langue === 'fr' ? 'Langue : Français' : 'Language: English'">
-          <span :class="`fi ${langue === 'fr' ? 'fi-ca' : 'fi-us'} w-5 h-3 rounded-sm shadow-sm`"></span>
-          <span class="ml-1 text-sm font-medium">{{ langue === 'fr' ? 'FR' : 'EN' }}</span>
-          <i class="fas fa-chevron-down text-xs"></i>
+          <span :class="`fi ${langue === 'fr' ? 'fi-ca' : 'fi-us'} w-5 h-5 rounded-full object-cover shadow-sm border border-white`"></span>
+          <span class="text-sm font-bold tracking-wide">{{ langue === 'fr' ? 'FR' : 'EN' }}</span>
+          <i class="fas fa-chevron-down text-[10px] opacity-60 transition-transform duration-300" :class="isLangDropdownOpen ? 'rotate-180' : ''"></i>
         </button>
 
-        <ul v-if="isLangDropdownOpen"
-          class="absolute right-0 mt-2 w-40 bg-white border border-ink-200 rounded-xl shadow-[0_16px_40px_-20px_rgba(0,0,0,.35)] overflow-hidden"
-          role="listbox">
-          <li>
-            <button class="w-full text-left px-3 py-2 hover:bg-ink-50 flex items-center gap-2"
-              @click="changeLanguage('fr')">
-              <span class="fi fi-ca w-5 h-3 rounded-sm shadow-sm"></span>
-              <span>Français</span>
-            </button>
-          </li>
-          <li>
-            <button class="w-full text-left px-3 py-2 hover:bg-ink-50 flex items-center gap-2"
-              @click="changeLanguage('en')">
-              <span class="fi fi-us w-5 h-3 rounded-sm shadow-sm"></span>
-              <span>English</span>
-            </button>
-          </li>
-        </ul>
+        <transition name="fade-scale">
+          <ul v-if="isLangDropdownOpen"
+            class="absolute right-0 mt-3 w-40 bg-white/95 backdrop-blur-xl border border-ink-100 rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] overflow-hidden p-1 z-50"
+            role="listbox">
+            <li>
+              <button class="w-full text-left px-3 py-2 rounded-xl hover:bg-brand-50 text-ink-700 hover:text-brand-700 flex items-center gap-3 transition-colors"
+                @click="changeLanguage('fr')">
+                <span class="fi fi-ca w-5 h-5 rounded-full shadow-sm"></span>
+                <span class="font-medium text-sm">Français</span>
+                <i v-if="langue === 'fr'" class="fas fa-check text-xs text-brand-600 ml-auto"></i>
+              </button>
+            </li>
+            <li>
+              <button class="w-full text-left px-3 py-2 rounded-xl hover:bg-brand-50 text-ink-700 hover:text-brand-700 flex items-center gap-3 transition-colors"
+                @click="changeLanguage('en')">
+                <span class="fi fi-us w-5 h-5 rounded-full shadow-sm"></span>
+                <span class="font-medium text-sm">English</span>
+                <i v-if="langue === 'en'" class="fas fa-check text-xs text-brand-600 ml-auto"></i>
+              </button>
+            </li>
+          </ul>
+        </transition>
       </div>
 
-      <!-- Burger -->
       <button
-        class="md:hidden rounded-lg p-2 hover:bg-ink-100 text-ink-800 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+        class="md:hidden relative group p-2 rounded-xl text-ink-800 hover:bg-brand-50 hover:text-brand-600 transition-colors focus:outline-none"
         @click="isMobileMenuOpen = !isMobileMenuOpen" :aria-expanded="isMobileMenuOpen ? 'true' : 'false'"
         aria-controls="mobile-menu" aria-label="Menu">
-        <i :class="isMobileMenuOpen ? 'fas fa-xmark' : 'fas fa-bars'"></i>
+        <div class="flex flex-col gap-[5px] w-6">
+            <span class="h-0.5 w-full bg-current rounded-full transition-transform duration-300" :class="isMobileMenuOpen ? 'rotate-45 translate-y-[7px]' : ''"></span>
+            <span class="h-0.5 w-full bg-current rounded-full transition-opacity duration-300" :class="isMobileMenuOpen ? 'opacity-0' : ''"></span>
+            <span class="h-0.5 w-full bg-current rounded-full transition-transform duration-300" :class="isMobileMenuOpen ? '-rotate-45 -translate-y-[7px]' : ''"></span>
+        </div>
       </button>
     </div>
 
-    <!-- Mobile menu -->
     <transition name="slide">
-      <div v-if="isMobileMenuOpen" id="mobile-menu" class="md:hidden border-t border-ink-100 bg-white"
+      <div v-if="isMobileMenuOpen" id="mobile-menu" class="md:hidden absolute top-full left-0 w-full bg-white/95 backdrop-blur-xl border-b border-ink-100 shadow-xl"
         @keydown.escape="isMobileMenuOpen = false">
-        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col gap-1" aria-label="Mobile">
+        <nav class="px-4 py-6 flex flex-col gap-2" aria-label="Mobile">
           <template v-for="(nav, i) in navLinks" :key="'m' + i">
-            <!-- externes -->
             <a v-if="isExternal(nav.action)" :href="nav.action" target="_blank" rel="noopener"
               @click="isMobileMenuOpen = false"
-              class="relative block px-3 py-2 rounded-lg text-ink-800 hover:bg-blue-50 hover:text-brand-600 transition-colors duration-200">
-              <span class="font-medium">{{ nav.label || 'Lien' }}</span>
-              <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px] opacity-80"></i>
+              class="group flex items-center justify-between px-4 py-3 rounded-xl text-ink-600 hover:bg-brand-50 hover:text-brand-700 transition-all duration-200">
+              <span class="font-semibold text-lg">{{ nav.label || 'Lien' }}</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-50 group-hover:translate-x-1 transition-transform"></i>
             </a>
 
-            <!-- internes -->
             <router-link v-else :to="localized(nav.action)" @click="isMobileMenuOpen = false"
-              class="relative block px-3 py-2 rounded-lg text-ink-800 hover:bg-blue-50 hover:text-brand-600 transition-colors duration-200"
-              :class="isActive(localized(nav.action)) ? 'text-brand-600' : ''">
-              <span class="font-medium">{{ nav.label || 'Lien' }}</span>
-              <span v-if="isActive(localized(nav.action))"
-                class="absolute bottom-0 left-0 w-full h-[2px] rounded-full bg-gradient-to-r from-brand-300 to-brand-600" />
+              class="block px-4 py-3 rounded-xl font-semibold text-lg transition-all duration-200"
+              :class="isActive(localized(nav.action)) 
+                ? 'bg-brand-50 text-brand-700 border border-brand-100' 
+                : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900'">
+              {{ nav.label || 'Lien' }}
             </router-link>
           </template>
 
-          <div class="pt-3 mt-2 border-t border-ink-100">
-            <label class="block mb-2 text-sm font-semibold text-ink-700">
-              {{ langue === 'fr' ? 'Choisir la langue' : 'Choose language' }}
+          <div class="pt-6 mt-4 border-t border-ink-100/50">
+            <label class="block mb-3 text-xs font-bold uppercase tracking-wider text-ink-400 pl-1">
+              {{ langue === 'fr' ? 'Langue' : 'Language' }}
             </label>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-2 gap-3">
               <button
-                class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-ink-200 hover:bg-ink-50"
+                class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-ink-200 transition-all active:scale-95"
+                :class="langue === 'fr' ? 'bg-brand-600 text-white border-brand-600 shadow-md' : 'bg-white hover:bg-ink-50'"
                 @click="changeLanguage('fr')">
-                <span class="fi fi-ca w-5 h-3 rounded-sm shadow-sm"></span>
-                <span>Français</span>
+                <span class="fi fi-ca w-5 h-5 rounded-full shadow-sm border border-white/20"></span>
+                <span class="font-medium">Français</span>
               </button>
               <button
-                class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-ink-200 hover:bg-ink-50"
+                class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-ink-200 transition-all active:scale-95"
+                :class="langue === 'en' ? 'bg-brand-600 text-white border-brand-600 shadow-md' : 'bg-white hover:bg-ink-50'"
                 @click="changeLanguage('en')">
-                <span class="fi fi-us w-5 h-3 rounded-sm shadow-sm"></span>
-                <span>English</span>
+                <span class="fi fi-us w-5 h-5 rounded-full shadow-sm border border-white/20"></span>
+                <span class="font-medium">English</span>
               </button>
             </div>
           </div>
@@ -122,268 +126,6 @@
     </transition>
   </header>
 </template>
-
-<!-- <script>
-import { mapGetters } from "vuex";
-import http, { apiUrl } from "@/api/http";
-import { fetchPageIdByCode } from "@/utils/pageUtils";
-
-export default {
-  name: "HighHeader",
-  data() {
-    return {
-      navLinks: [],
-      isMobileMenuOpen: false,
-      isLangDropdownOpen: false,
-      scrolled: false,
-      _unwatchRoute: null,
-    };
-  },
-  computed: {
-    ...mapGetters(["getLangue"]),
-    langue: {
-      get() {
-        return this.getLangue;
-      },
-      set(v) {
-        this.$store.commit("setLangue", v);
-      },
-    },
-  },
-  methods: {
-    // async fetchPages(lang) {
-    //   const l = String(lang || this.langue || "fr").trim();
-    //   if (!l) return;
-      
-    //   try {
-    //     const url = `${apiUrl("GlobalContent")}?type=navHeader&langue=${encodeURIComponent(l)}`;
-    //     const { data } = await http.get(url);
-    //     this.navLinks = Array.isArray(data?.boutons) ? data.boutons : [];
-    //   } catch (e) {
-    //     console.error("Erreur chargement nav:", e);
-    //   }
-    // },
-    async fetchPages(lang) {
-  // On récupère la langue, ou celle du store, ou 'fr' par défaut, en s'assurant que ce n'est pas "undefined"
-  let l = String(lang || this.$route.params.langue || this.langue || "").trim();
-  
-  // 🛡️ GARDE DE SÉCURITÉ : Si la langue est invalide ou "undefined", on ne fait RIEN.
-  if (!l || l === "undefined" || l === "null") {
-    console.warn("[HighHeader] Langue non prête, appel annulé.");
-    return;
-  }
-
-  try {
-    const url = `${apiUrl("GlobalContent")}?type=navHeader&langue=${encodeURIComponent(l)}`;
-    const { data } = await http.get(url);
-    this.navLinks = Array.isArray(data?.boutons) ? data.boutons : [];
-  } catch (e) {
-    // On ignore les erreurs 400 silencieusement pour ne pas polluer la console au démarrage
-    if (e.response && e.response.status === 400) return;
-    console.error("Erreur chargement nav:", e);
-  }
-},
-
-    // ---------------- Utils liens ----------------
-    isExternal(path) {
-      return /^https?:\/\//i.test(String(path || ""));
-    },
-    ensureLocalePrefix(path, lang) {
-      if (!path) return `/${lang}`;
-      if (this.isExternal(path)) return path;
-      if (/^\/(fr|en)\b/.test(path)) return path.replace(/^\/(fr|en)/, `/${lang}`);
-      return path.startsWith("/") ? `/${lang}${path}` : `/${lang}/${path}`;
-    },
-    localized(path) {
-      return this.ensureLocalePrefix(path, this.langue);
-    },
-    setLanguage(lang) {
-      this.$store.commit("setLangue", lang);
-      localStorage.setItem("locale", lang);
-    },
-
-    // ---------------- Routes Services helpers ----------------
-    parseServiceDetailPath(path) {
-      const m = /^\/(fr|en)\/services\/([^\/?#]+)/i.exec(String(path || ""));
-      if (!m) return null;
-      return { lang: m[1], slug: decodeURIComponent(m[2]) };
-    },
-    parseServiceTagPath(path) {
-      const m = /^\/(fr|en)\/services\/tag\/([^\/?#]+)/i.exec(String(path || ""));
-      if (!m) return null;
-      return { lang: m[1], tag: decodeURIComponent(m[2]) };
-    },
-
-    async resolveDetailSlugForLang(targetLang) {
-      const info = this.parseServiceDetailPath(this.$route.path);
-      if (!info) return null;
-      try {
-        const src = await fetchPageIdByCode("home", info.lang);
-        const dst = await fetchPageIdByCode("home", targetLang);
-        const source_page_id = Number(typeof src === "number" ? src : (src?.page_id ?? src?.id));
-        const target_page_id = Number(typeof dst === "number" ? dst : (dst?.page_id ?? dst?.id));
-        if (!Number.isFinite(source_page_id) || !Number.isFinite(target_page_id)) return null;
-
-        const { data } = await http.get("service-detail/resolve-slug", {
-          params: { source_page_id, target_page_id, slug: info.slug },
-        });
-        return data?.found && data?.slug ? String(data.slug) : null;
-      } catch {
-        return null;
-      }
-    },
-
-    async resolveTagForLang(targetLang) {
-      const info = this.parseServiceTagPath(this.$route.path);
-      if (!info) return null;
-      try {
-        const src = await fetchPageIdByCode("home", info.lang);
-        const dst = await fetchPageIdByCode("home", targetLang);
-        const source_page_id = Number(typeof src === "number" ? src : (src?.page_id ?? src?.id));
-        const target_page_id = Number(typeof dst === "number" ? dst : (dst?.page_id ?? dst?.id));
-        if (!Number.isFinite(source_page_id) || !Number.isFinite(target_page_id)) return info.tag;
-
-        // Optionnel: si tu ajoutes un endpoint côté serveur, ça fera une vraie résolution.
-        const { data } = await http.get("services/resolve-tag", {
-          params: { source_page_id, target_page_id, tag: info.tag },
-        });
-        return data?.found && data?.tag ? String(data.tag) : info.tag;
-      } catch {
-        return info.tag;
-      }
-    },
-
-    mapRouteNameForLang(curName, targetLang) {
-      if (targetLang === "fr" && curName === "about-en") return "about-fr";
-      if (targetLang === "en" && curName === "about-fr") return "about-en";
-      return curName || undefined;
-    },
-
-    async changeLanguage(lang) {
-      this.isLangDropdownOpen = false;
-      this.setLanguage(lang);
-
-      const { name, params, query, hash, path } = this.$route;
-      const safeQuery = { ...query }; // ✅ préserve ?popular=1, ?preview=1, pid, etc.
-
-      // 1) Détail service
-      const isDetail = this.parseServiceDetailPath(path);
-      if (isDetail && name === "service-detail") {
-        const resolved = await this.resolveDetailSlugForLang(lang);
-        const targetSlug = resolved || isDetail.slug; // fallback: même slug
-        this.$router
-          .push({
-            name: "service-detail",
-            params: { ...params, langue: lang, slug: targetSlug },
-            query: safeQuery,
-            hash,
-          })
-          .catch(() => {});
-        this.fetchPages(lang);
-        return;
-      }
-
-      // 2) Liste par tag
-      const isTag = this.parseServiceTagPath(path);
-      if (isTag && name === "services-by-tag") {
-        const targetTag = await this.resolveTagForLang(lang); // fallback = tag identique
-        this.$router
-          .push({
-            name: "services-by-tag",
-            params: { ...params, langue: lang, tag: targetTag },
-            query: safeQuery,
-            hash,
-          })
-          .catch(() => {});
-        this.fetchPages(lang);
-        return;
-      }
-
-      // 3) Autres routes nommées (about-fr/about-en inclus)
-      const targetName = this.mapRouteNameForLang(name, lang);
-      if (targetName) {
-        this.$router
-          .push({
-            name: targetName,
-            params: { ...params, langue: lang },
-            query: safeQuery,
-            hash,
-          })
-          .catch(() => {});
-        this.fetchPages(lang);
-        return;
-      }
-
-      // 4) Dernier recours: remplacer le préfixe dans fullPath en conservant query/hash
-      const full = this.$route.fullPath || "/";
-      const next = /^\/(fr|en)\b/.test(full) ? full.replace(/^\/(fr|en)/, `/${lang}`) : `/${lang}`;
-      if (next !== full) this.$router.push(next).catch(() => {});
-      this.fetchPages(lang);
-    },
-
-    // ---------------- UI helpers ----------------
-    toggleLangDropdown() {
-      this.isLangDropdownOpen = !this.isLangDropdownOpen;
-    },
-    handleClickOutside(e) {
-      const wrap = this.$el;
-      if (wrap && !wrap.contains(e.target)) this.isLangDropdownOpen = false;
-    },
-    isActive(targetPath) {
-      try {
-        const cur = this.$route.path || "/";
-        const normalized = targetPath.replace(/\/+$/, "");
-        return cur.startsWith(normalized);
-      } catch {
-        return false;
-      }
-    },
-    onScroll() {
-      this.scrolled = window.scrollY > 4;
-    },
-    hoverUnderlineClass() {
-      return "opacity-100";
-    },
-  },
-
-  mounted() {
-    // 👉 Langue depuis l’URL prioritaire
-    const langFromRoute = String(this.$route.params.langue || this.langue || "fr");
-    if (langFromRoute !== this.langue) this.setLanguage(langFromRoute);
-
-    this.fetchPages(this.langue);
-
-    document.addEventListener("click", this.handleClickOutside);
-    this.onScroll();
-    window.addEventListener("scroll", this.onScroll, { passive: true });
-
-    // Fermer menus sur navigation
-    this._unwatchRoute = this.$watch(
-      () => this.$route.fullPath,
-      () => {
-        this.isMobileMenuOpen = false;
-        this.isLangDropdownOpen = false;
-      }
-    );
-
-    // Recharger la nav quand la langue d’URL change
-    this.$watch(
-      () => this.$route.params.langue,
-      (newLang) => {
-        const lang = String(newLang || this.langue || "fr");
-        if (lang !== this.langue) this.setLanguage(lang);
-        this.fetchPages(lang);
-      }
-    );
-  },
-
-  beforeUnmount() {
-    document.removeEventListener("click", this.handleClickOutside);
-    window.removeEventListener("scroll", this.onScroll);
-    if (this._unwatchRoute) this._unwatchRoute();
-  }
-};
-</script> -->
 
 <script>
 import { mapGetters } from "vuex";
@@ -624,15 +366,27 @@ export default {
 </script>
 
 <style scoped>
-/* Transition du menu mobile */
+/* Animation Dropdown Langue */
+.fade-scale-enter-active,
+.fade-scale-leave-active {
+  transition: all 0.2s ease-out;
+}
+
+.fade-scale-enter-from,
+.fade-scale-leave-to {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.95);
+}
+
+/* Animation Menu Mobile */
 .slide-enter-active,
 .slide-leave-active {
-  transition: transform 0.18s ease, opacity 0.18s ease;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); /* Ease-out fluide */
 }
 
 .slide-enter-from,
 .slide-leave-to {
-  transform: translateY(-6px);
+  transform: translateY(-10px);
   opacity: 0;
 }
 </style>

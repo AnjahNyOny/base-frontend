@@ -1,121 +1,116 @@
 <template>
-  <section :class="[
-    'relative overflow-hidden',
-    tone === 'soft' ? 'bg-gray-50' :
-      tone === 'muted' ? 'bg-ink-50' : 'bg-white'
-  ]">
-    <!-- halos doux -->
-    <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-      <div class="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-blue-50/60 blur-3xl"></div>
-      <div class="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-indigo-50/50 blur-3xl"></div>
+  <section class="relative py-20 sm:py-24 bg-white overflow-hidden">
+    
+    <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+      <svg class="absolute h-full w-full text-slate-100" fill="none">
+        <defs>
+          <pattern id="dot-pattern" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" class="text-slate-200" fill="currentColor" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#dot-pattern)" />
+      </svg>
+      <div class="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent"></div>
     </div>
 
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-      <!-- Header -->
-      <header class="text-center mb-10 sm:mb-12">
-        <h2 class="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight
-                   bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-600 bg-clip-text text-transparent">
+    <div class="relative max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+      
+      <header class="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
+        <span class="inline-block py-1 px-3 rounded-full bg-blue-50 text-blue-600 text-xs font-bold tracking-wider uppercase mb-4">
+          {{ getLangue === 'en' ? 'Overview' : 'Présentation' }}
+        </span>
+
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-6">
           {{ overviewTitle?.titre || (getLangue === 'en' ? "Company overview" : "Présentation de l'entreprise") }}
         </h2>
 
-        <p v-if="overviewTitle?.description" class="mt-3 text-ink-600 text-base sm:text-lg max-w-2xl mx-auto">
+        <p v-if="overviewTitle?.description" class="text-lg text-slate-600 leading-relaxed">
           {{ overviewTitle.description }}
         </p>
-
-        <div class="mx-auto mt-6 h-px w-40 bg-gradient-to-r from-transparent via-blue-300 to-transparent"></div>
       </header>
 
-      <!-- Admin toolbar -->
-      <div v-if="isEditMode" class="flex justify-center gap-3 sm:gap-4 mb-8">
-        <button @click="editOverview" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium
-                 text-ink-800 bg-white border border-gray-300 rounded-full hover:bg-gray-100 shadow-sm transition">
-          <i class="fas fa-pen-to-square text-sm"></i>
-          {{ getLangue === 'en' ? 'Edit' : 'Éditer' }}
+      <div v-if="isEditMode" class="flex justify-center mb-10">
+        <button 
+          @click="editOverview" 
+          class="flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-slate-700 bg-white border border-slate-200 rounded-full hover:bg-slate-50 hover:text-blue-600 transition-all shadow-sm active:scale-95"
+        >
+          <i class="fas fa-pen-to-square"></i>
+          <span>{{ getLangue === 'en' ? 'Edit Content' : 'Éditer le contenu' }}</span>
         </button>
       </div>
 
-      <!-- Skeletons -->
-      <div v-if="loading" class="grid gap-6 sm:gap-7 md:gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-        <div v-for="i in 6" :key="'sk-' + i" class="rounded-3xl bg-white/80 ring-1 ring-slate-200 p-6">
-          <div class="h-4 w-24 bg-slate-100 rounded mb-4 animate-pulse"></div>
-          <div class="h-5 w-3/4 bg-slate-100 rounded mb-3 animate-pulse"></div>
-          <div class="h-3 w-full bg-slate-100 rounded mb-2 animate-pulse"></div>
-          <div class="h-3 w-11/12 bg-slate-100 rounded animate-pulse"></div>
+      <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div v-for="i in 6" :key="'sk-' + i" class="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm">
+          <div class="h-14 w-14 rounded-full bg-slate-100 animate-pulse mb-6"></div>
+          <div class="h-6 w-1/2 bg-slate-100 rounded animate-pulse mb-4"></div>
+          <div class="space-y-2">
+            <div class="h-3 w-full bg-slate-100 rounded animate-pulse"></div>
+            <div class="h-3 w-5/6 bg-slate-100 rounded animate-pulse"></div>
+          </div>
         </div>
       </div>
 
-      <!-- Grid -->
-      <div v-else class="grid gap-6 sm:gap-7 md:gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" role="list"
-        aria-label="Company overview">
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" role="list">
         <article
           v-for="(section, index) in companyOverviewSections"
           :key="section.id || index"
-          class="group relative overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200
-                 shadow-[0_20px_60px_-30px_rgba(30,64,175,.18)]
-                 hover:shadow-[0_28px_80px_-30px_rgba(30,64,175,.28)]
-                 transition-all duration-300 focus-within:ring-2 focus-within:ring-blue-300"
-          tabindex="0"
+          class="group relative flex flex-col p-8 bg-white rounded-[2rem] border border-slate-200 transition-all duration-300 hover:border-blue-300 hover:shadow-xl hover:shadow-blue-900/5 hover:-translate-y-1"
         >
-          <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-600"></div>
+          <div class="mb-6 h-14 w-14 rounded-full flex items-center justify-center text-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300 shadow-sm ring-4 ring-white">
+            <i :class="iconClassFromSection(section)"></i>
+          </div>
 
-          <div class="p-6 sm:p-7">
-            <!-- Icône (priorité icon_alt; fallback alt token; sinon mapping sémantique) -->
-            <div
-              class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl
-                     text-white bg-gradient-to-br from-blue-500 to-indigo-600 shadow ring-2 ring-white"
-              :title="section.titre || 'Section'"
-              aria-hidden="true"
+          <h3 class="text-xl font-bold text-slate-900 mb-3 group-hover:text-blue-600 transition-colors">
+            {{ section.titre || (getLangue === 'en' ? 'Section' : 'Section') }}
+          </h3>
+
+          <p class="text-slate-600 leading-relaxed text-base flex-grow">
+            {{ section.description || (getLangue === 'en' ? 'Description' : 'Description') }}
+          </p>
+
+          <div v-if="section.action || section.url" class="mt-8 pt-6 border-t border-slate-100">
+            <router-link
+              v-if="isInternal(section.action || section.url)"
+              :to="normalizePath(section.action || section.url)"
+              class="inline-flex items-center gap-2 text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors"
             >
-              <i :class="iconClassFromSection(section)" class="text-sm"></i>
-            </div>
-
-            <h3 class="text-lg md:text-xl font-semibold text-ink-900">
-              {{ section.titre || (getLangue === 'en' ? 'Section' : 'Section') }}
-            </h3>
-
-            <p class="mt-2 text-ink-700 leading-relaxed text-sm md:text-base">
-              {{ section.description || (getLangue === 'en' ? 'Description' : 'Description') }}
-            </p>
-
-            <div v-if="section.action || section.url" class="mt-4">
-              <router-link
-                v-if="isInternal(section.action || section.url)"
-                :to="normalizePath(section.action || section.url)"
-                class="inline-flex items-center gap-2 text-blue-600 font-semibold hover:text-blue-700"
-              >
-                {{ getLangue === 'en' ? 'Learn more' : 'En savoir plus' }}
-                <i class="fa-solid fa-arrow-right text-xs"></i>
-              </router-link>
-              <a
-                v-else
-                :href="section.action || section.url"
-                target="_blank"
-                rel="noopener"
-                class="inline-flex items-center gap-2 text-blue-600 font-semibold hover:text-blue-700"
-              >
-                {{ getLangue === 'en' ? 'Learn more' : 'En savoir plus' }}
-                <i class="fa-solid fa-up-right-from-square text-xs"></i>
-              </a>
-            </div>
+              <span>{{ getLangue === 'en' ? 'Learn more' : 'En savoir plus' }}</span>
+              <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i>
+            </router-link>
+            
+            <a
+              v-else
+              :href="section.action || section.url"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-2 text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors"
+            >
+              <span>{{ getLangue === 'en' ? 'Learn more' : 'En savoir plus' }}</span>
+              <i class="fa-solid fa-up-right-from-square text-xs transition-transform group-hover:translate-x-1"></i>
+            </a>
           </div>
         </article>
       </div>
 
-      <div v-if="!loading && companyOverviewSections.length === 0" class="mt-10 text-center">
-        <div class="mx-auto h-12 w-12 rounded-2xl bg-slate-100 grid place-items-center text-slate-400">
-          <i class="fa-regular fa-file-lines"></i>
+      <div v-if="!loading && companyOverviewSections.length === 0" class="mt-16 text-center py-12 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
+        <div class="mx-auto h-16 w-16 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-400 mb-4 text-2xl">
+          <i class="fa-regular fa-folder-open"></i>
         </div>
-        <p class="mt-3 text-ink-500">
-          {{ getLangue === 'en' ? 'Nothing to show yet.' : 'Aucune section pour le moment.' }}
+        <p class="text-slate-500 font-medium">
+          {{ getLangue === 'en' ? 'No information available yet.' : 'Aucune information disponible pour le moment.' }}
         </p>
       </div>
 
-      <p v-if="errorMsg" class="text-center text-red-600 mt-4 text-sm">{{ errorMsg }}</p>
+      <p v-if="errorMsg" class="text-center text-red-500 mt-6 bg-red-50 py-2 px-4 rounded-lg inline-block mx-auto">
+        <i class="fas fa-exclamation-circle mr-2"></i>{{ errorMsg }}
+      </p>
+
     </div>
   </section>
 </template>
 
 <script>
+// LE SCRIPT RESTE INCHANGÉ (Copie exacte de ta version)
 import { mapGetters } from "vuex";
 import { fetchPageIdByCode } from "@/utils/pageUtils";
 import http from "@/api/http";
@@ -197,20 +192,16 @@ export default {
           this.loading = false; return;
         }
 
-        // ⚠️ Back moderne: retourne déjà icon_alt par section
-        // Back legacy: peut renvoyer images[] avec alt/icon_alt — on merge si besoin.
         const { data } = await http.get("company-overview", { params: { page_id: this.pageId } });
 
         const title   = data?.overviewTitle || {};
         const list    = Array.isArray(data?.companyOverviewSections) ? data.companyOverviewSections : [];
 
-        // Merge legacy images[] si icon_alt manquant
         let iconById = {};
         if (Array.isArray(data?.images)) {
           iconById = data.images.reduce((acc, img) => {
             const cid = img?.contenu_id;
             if (cid == null) return acc;
-            // priorité icon_alt, sinon alt si c'est un token
             if (img.icon_alt) acc[cid] = img.icon_alt;
             else if (typeof img.alt === "string" && img.alt.startsWith("icon:")) acc[cid] = img.alt;
             return acc;
@@ -219,8 +210,6 @@ export default {
 
         this.overviewTitle = {
           ...title,
-          // si un jour tu veux afficher une icône de titre côté public:
-          // icon_alt: title.icon_alt || title.alt (si c'était un token)
         };
 
         this.companyOverviewSections = list.map(it => ({
@@ -253,6 +242,18 @@ export default {
 </script>
 
 <style scoped>
-.group:hover { transform: translateY(-2px); }
-@media (prefers-reduced-motion: reduce) { .group:hover { transform: none; } }
+/* Petite animation si on ne veut pas utiliser l'accélération matérielle de Tailwind partout */
+.group {
+  will-change: transform, border-color, box-shadow;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transition-all,
+  .transition-colors,
+  .transition-transform,
+  .animate-pulse {
+    transition: none !important;
+    animation: none !important;
+  }
+}
 </style>

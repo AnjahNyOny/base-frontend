@@ -2,43 +2,41 @@
   <HighHeader />
 
   <main id="main-content" class="min-h-screen">
-    <!-- Contact -->
-    <section
+    
+    <div
       id="contact"
-      aria-labelledby="contact-title"
-      class="relative isolate py-2 sm:py-2 scroll-mt-28 overflow-visible overflow-x-clip"
+      class="relative w-full scroll-mt-20"
       ref="contactEl"
     >
-      <!-- FOND PLEINE LARGEUR -->
-      <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[100dvw] bg-gray-50 -z-10" aria-hidden="true"></div>
-
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <Suspense>
-          <template #default>
-            <ContactSection
-              v-if="contactVis"
-              :isEditMode="$store.getters.isEditMode"
-              :show-grid="false"
-              :show-tiled-pattern="false"
-              :show-paper-field="false"
-              :random-icons="true"
-              :random-density="1.8"
-              :size-min="25"
-              :size-max="35"
-              :opacity-min="0.2"
-              :opacity-max="0.3"
-              :seed="2025"
-            />
-          </template>
-          <template #fallback>
-            <p class="text-center text-ink-500">Chargement du contact…</p>
-          </template>
-        </Suspense>
-      </div>
-    </section>
+      <Suspense>
+        <template #default>
+          <ContactSection
+            v-if="contactVis"
+            :isEditMode="$store.getters.isEditMode"
+            :show-grid="false"
+            :show-tiled-pattern="false"
+            :show-paper-field="false"
+            :random-icons="true"
+            :random-density="1.8"
+            :size-min="25"
+            :size-max="35"
+            :opacity-min="0.2"
+            :opacity-max="0.3"
+            :seed="2025"
+          />
+        </template>
+        
+        <template #fallback>
+          <div class="py-32 flex justify-center items-center bg-slate-50">
+             <i class="fas fa-circle-notch animate-spin text-slate-400 text-2xl"></i>
+          </div>
+        </template>
+      </Suspense>
+    </div>
   </main>
 
   <FooterComponent />
+  
   <BackToTop :offset="300">
     <i class="fa-solid fa-chevron-up text-lg"></i>
   </BackToTop>
@@ -63,8 +61,15 @@ export default {
     let io;
 
     onMounted(() => {
+      // Fallback immédiat si l'API IntersectionObserver n'existe pas
+      if (!("IntersectionObserver" in window)) {
+        contactVis.value = true;
+        return;
+      }
+
       const prefersReduced =
         window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        
       io = new IntersectionObserver((entries, obs) => {
         entries.forEach(e => {
           if (e.isIntersecting) {
@@ -72,7 +77,7 @@ export default {
             obs.unobserve(e.target);
           }
         });
-      }, { root: null, rootMargin: prefersReduced ? "0px" : "120px", threshold: 0.15 });
+      }, { root: null, rootMargin: prefersReduced ? "0px" : "200px", threshold: 0.05 });
 
       if (contactEl.value) io.observe(contactEl.value);
     });
@@ -81,12 +86,9 @@ export default {
 
     return { contactEl, contactVis };
   },
-  methods: {
-    openEditModal(payload) {
-      console.log("Open Contact Edit Modal with:", payload);
-    },
-  },
 };
 </script>
 
-<style scoped></style>
+<style scoped>
+/* Plus de style nécessaire ici */
+</style>

@@ -1,129 +1,84 @@
 <template>
-  <section class="relative bg-white w-full overflow-hidden">
-    <!-- Bouton Éditer (admin) -->
-    <div class="absolute top-4 right-4 z-30" v-if="isEditMode">
+  <section class="relative w-full h-[85vh] min-h-[600px] overflow-hidden flex flex-col justify-end">
+    
+    <div class="absolute top-24 right-6 z-50" v-if="isEditMode">
       <button
         @click="editHero"
-        class="flex font-alt items-center gap-2 px-4 py-2 text-sm font-semibold text-ink-800 bg-white/90 border border-ink-200 rounded-xl shadow-sm hover:bg-ink-50 hover:text-brand-600 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+        class="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-black/40 backdrop-blur-md border border-white/20 rounded-full hover:bg-white hover:text-black transition-all"
       >
-        <i class="fa-solid fa-pen-to-square text-brand-600"></i>
+        <i class="fa-solid fa-pen-to-square"></i>
         <span>Éditer</span>
       </button>
     </div>
 
-    <!-- ===== Desktop full-bleed image (caché sur mobile) ===== -->
-    <div class="hidden lg:block absolute inset-y-0 right-0 w-1/2 z-0">
-      <div class="h-full">
-        <div v-if="loading" class="w-full h-full bg-ink-100 animate-pulse"></div>
+    <div class="absolute inset-0 z-0">
+      <div v-if="loading" class="w-full h-full bg-ink-800 animate-pulse"></div>
 
-        <img
-          v-else-if="resolvedImageUrl"
-          :src="resolvedImageUrl"
-          alt=""
-          decoding="async"
-          loading="eager"
-          @load="imageLoaded = true"
-          :class="imageLoaded ? 'opacity-100' : 'opacity-0'"
-          class="w-full h-full object-cover object-[62%_50%] transition-opacity duration-700"
-        />
+      <img
+        v-else-if="resolvedImageUrl"
+        :src="resolvedImageUrl"
+        alt="Hero background"
+        decoding="async"
+        loading="eager"
+        @load="imageLoaded = true"
+        class="w-full h-full object-cover object-right transition-all duration-1000"
+        :class="imageLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-105'"
+      />
 
-        <div v-else class="w-full h-full bg-gradient-to-br from-ink-50 to-white"></div>
+      <div v-else class="w-full h-full bg-gradient-to-br from-ink-900 to-ink-800"></div>
 
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-l from-transparent via-black/10 to-black/25"></div>
-      </div>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-90"></div>
     </div>
-    <!-- ===== /Desktop full-bleed ===== -->
 
-    <!-- Contenu + structure -->
-    <div class="relative z-10 max-w-7xl mx-auto px-6 sm:px-8 lg:px-10">
-      <!-- === Image MOBILE d'abord === -->
-      <div class="block lg:hidden w-full mt-2 mb-8 sm:mb-10">
-        <div
-          class="relative w-full h-72 rounded-2xl overflow-hidden ring-1 ring-ink-200 shadow-[0_16px_40px_-24px_rgba(0,0,0,.35)]"
-        >
-          <div v-if="loading" class="absolute inset-0 bg-ink-100 animate-pulse"></div>
-
-          <!-- ta version: background cover -->
-          <div
-            class="absolute inset-0 bg-cover bg-center transition-opacity duration-700"
-            :style="bgStyle"
-            :class="bgClass"
-          ></div>
-
-          <div class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
-        </div>
-      </div>
-      <!-- === /Image MOBILE === -->
-
-      <div
-        class="grid grid-cols-1 lg:grid-cols-[minmax(0,640px)_1fr]
-               items-center gap-y-10
-               lg:min-h-[clamp(600px,72vh,840px)] py-8 sm:py-10 lg:py-20"
-      >
-        <!-- Colonne Texte -->
-        <div class="w-full">
-          <div class="flex flex-col justify-center text-center lg:text-left lg:pr-24 xl:pr-32">
-            <!-- Squelette -->
-            <div v-if="loading" class="animate-pulse">
-              <div class="h-10 sm:h-12 w-4/5 mx-auto lg:mx-0 bg-ink-100 rounded-lg"></div>
-              <div class="mt-4 h-5 w-5/6 mx-auto lg:mx-0 bg-ink-100 rounded"></div>
-              <div class="mt-2 h-5 w-2/3 mx-auto lg:mx-0 bg-ink-100 rounded"></div>
-              <div class="mt-8 h-10 w-56 mx-auto lg:mx-0 bg-ink-100 rounded-full"></div>
-            </div>
-
-            <template v-else>
-              <h1
-                class="font-extrabold text-ink-900 leading-tight tracking-tight"
-                :style="{ fontSize: 'clamp(2.25rem,4.2vw,3.5rem)' }"
-              >
-                {{ titreAffiche }}
-              </h1>
-
-              <p class="mt-6 text-[1.05rem] sm:text-lg text-ink-700 leading-relaxed max-w-[56ch] mx-auto lg:mx-0">
-                {{ descriptionAffiche }}
-              </p>
-
-              <!-- Boutons -->
-              <div class="mt-10 flex flex-col sm:flex-row justify-center lg:justify-start gap-3 sm:gap-4">
-                <template v-for="(bouton, index) in heroButtons" :key="bouton.id || index">
-                  <!-- Lien externe -->
-                  <a
-                    v-if="isExternal(bouton.action)"
-                    :href="bouton.action || '#'"
-                    target="_blank"
-                    rel="noopener"
-                    class="relative group inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-full overflow-hidden transition-all duration-300 shadow-[0_2px_10px_rgba(0,0,0,.06)] hover:shadow-[0_6px_18px_rgba(0,0,0,.08)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-                    :class="buttonClass(bouton, index)"
-                  >
-                    <span class="relative z-10">{{ bouton.label || (getLangue === 'en' ? 'Discover' : 'Découvrir') }}</span>
-                    <i class="fas fa-arrow-up-right-from-square text-xs relative z-10"></i>
-                    <span class="absolute inset-0 rounded-full bg-black/10 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] pointer-events-none"></span>
-                  </a>
-
-                  <!-- Lien interne -->
-                  <router-link
-                    v-else
-                    :to="localized(bouton.action || '#')"
-                    class="relative group inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-full overflow-hidden transition-all duration-300 shadow-[0_2px_10px_rgba(0,0,0,.06)] hover:shadow-[0_6px_18px_rgba(0,0,0,.08)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-                    :class="buttonClass(bouton, index)"
-                  >
-                    <span class="relative z-10">{{ bouton.label || (getLangue === 'en' ? 'Discover' : 'Découvrir') }}</span>
-                    <i class="fas fa-arrow-right text-xs relative z-10 group-hover:translate-x-1 transition-transform"></i>
-                    <span class="absolute inset-0 rounded-full bg-black/10 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] pointer-events-none"></span>
-                  </router-link>
-                </template>
-              </div>
-            </template>
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pb-16 lg:pb-64 flex flex-col items-end">
+      
+      <div class="w-full max-w-3xl text-right">
+        <div v-if="loading" class="flex flex-col items-end space-y-4 animate-pulse">
+          <div class="h-12 w-3/4 bg-white/20 rounded-lg"></div>
+          <div class="h-6 w-1/2 bg-white/20 rounded-lg"></div>
+          <div class="mt-6 flex gap-3">
+             <div class="h-12 w-32 bg-white/20 rounded-full"></div>
           </div>
         </div>
 
-        <!-- Spacer desktop (occupe la 2e colonne pendant que l'image est en full-bleed absolue) -->
-        <div class="hidden lg:block"></div>
+        <template v-else>
+          <h1
+            class="font-extrabold text-white tracking-tight leading-tight drop-shadow-lg"
+            :style="{ fontSize: 'clamp(2.5rem, 5vw, 4.5rem)' }"
+          >
+            {{ titreAffiche }}
+          </h1>
+
+          <p class="mt-6 text-lg sm:text-xl text-white/90 font-medium leading-relaxed ml-auto max-w-xl drop-shadow-md">
+            {{ descriptionAffiche }}
+          </p>
+
+          <div class="mt-10 flex flex-col sm:flex-row items-center justify-end gap-4">
+            <template v-for="(bouton, index) in heroButtons" :key="bouton.id || index">
+              
+              <component
+                :is="isExternal(bouton.action) ? 'a' : 'router-link'"
+                :href="isExternal(bouton.action) ? bouton.action : undefined"
+                :to="!isExternal(bouton.action) ? localized(bouton.action) : undefined"
+                :target="isExternal(bouton.action) ? '_blank' : undefined"
+                class="group relative inline-flex items-center justify-center gap-2 px-8 py-4 text-sm font-bold rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                :class="index === 0 
+                  ? 'bg-white text-ink-900 hover:bg-brand-50 hover:text-brand-700 shadow-[0_0_20px_rgba(255,255,255,0.3)]' 
+                  : 'bg-white/10 text-white backdrop-blur-sm border border-white/30 hover:bg-white/20'"
+              >
+                <span>{{ bouton.label || (getLangue === 'en' ? 'Discover' : 'Découvrir') }}</span>
+                <i :class="isExternal(bouton.action) ? 'fa-solid fa-arrow-up-right-from-square' : 'fas fa-arrow-right'" 
+                   class="text-xs transition-transform group-hover:translate-x-1"></i>
+              </component>
+
+            </template>
+          </div>
+        </template>
       </div>
     </div>
+
   </section>
 </template>
-
 
 <script>
 import { mapGetters } from "vuex";
@@ -385,14 +340,14 @@ async loadData(lang) {
 };
 </script>
 
-
 <style scoped>
-@media (prefers-reduced-motion: reduce) {
+/* Petit effet pour rendre le texte encore plus lisible si besoin */
+h1, p {
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
 
-  .transition,
-  .transition-all,
-  .transition-opacity,
-  .transition-transform {
+@media (prefers-reduced-motion: reduce) {
+  .transition-all {
     transition: none !important;
   }
 }

@@ -1,139 +1,89 @@
 <template>
-  <!-- Bande de fond pleine largeur (bleed) -->
-  <section class="relative">
-    <div class="bleed bg-gradient-to-b from-slate-50 to-white">
-      <!-- Admin actions -->
-      <div v-if="isEditMode" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        <div class="flex justify-center gap-3 sm:gap-4">
-          <button
-            @click="emitEdit"
-            class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium
-                   text-slate-800 bg-white border border-slate-200 rounded-full
-                   hover:bg-slate-50 shadow-sm transition"
-          >
-            <i class="fas fa-pen-to-square text-sm"></i>
-            {{ getLangue === 'en' ? 'Edit' : 'Éditer' }}
-          </button>
-          <!-- <button
-            @click="$emit('add')"
-            class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium
-                   text-white bg-blue-600 hover:bg-blue-700 rounded-full shadow transition"
-          >
-            <i class="fas fa-plus text-sm"></i>
-            {{ getLangue === 'en' ? 'Add' : 'Ajouter' }}
-          </button> -->
-        </div>
-      </div>
+  <section class="relative bg-slate-50 border-t border-slate-200">
+    
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-16 sm:py-24">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        
+        <div class="lg:col-span-5 lg:sticky lg:top-32 self-start">
+          
+          <div v-if="isEditMode" class="mb-6">
+            <button
+              @click="emitEdit"
+              class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-500 bg-white border border-slate-200 rounded-lg hover:bg-slate-800 hover:text-white transition-colors shadow-sm"
+            >
+              <i class="fas fa-pen-to-square"></i>
+              <span>{{ getLangue === 'en' ? 'Edit content' : 'Éditer le contenu' }}</span>
+            </button>
+          </div>
 
-      <!-- En-tête -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12">
-        <div class="text-center max-w-3xl mx-auto">
-          <!-- <span
-            class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12px] font-semibold
-                   bg-blue-50 text-blue-700 ring-1 ring-blue-200/70"
-          >
-            <i class="fa-solid fa-diagram-project"></i>
-            {{ realisationTitle?.badge || (getLangue === 'en' ? 'Case Studies' : 'Réalisations') }}
-          </span> -->
-
-          <h2
-            class="mt-4 text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight
-                   bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-600 bg-clip-text text-transparent"
-          >
-            {{ realisationTitle?.titre || (getLangue === 'en' ? 'Impact through SAP Expertise' : 'Impact par l’expertise SAP') }}
+          <h2 class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.1]">
+            {{ realisationTitle?.titre || (getLangue === 'en' ? 'Selected Work' : 'Sélection de Projets') }}
           </h2>
 
-          <p class="mt-4 text-base sm:text-lg text-slate-600">
+          <div class="w-16 h-1.5 bg-slate-900 mt-6 mb-6"></div>
+
+          <p class="text-lg sm:text-xl text-slate-600 leading-relaxed text-justify">
             {{ realisationTitle?.description || defaultSubtitle }}
           </p>
+          
+          <div class="hidden lg:block mt-12 opacity-30">
+             <i class="fa-solid fa-arrow-down-long text-6xl animate-bounce text-slate-400"></i>
+          </div>
         </div>
-      </div>
 
-      <!-- Timeline -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <!-- Vide -->
-        <p v-if="!loading && realisationStats.length === 0" class="text-center text-slate-500">
-          {{ getLangue === 'en' ? 'No items to display.' : 'Aucun élément à afficher.' }}
-        </p>
-
-        <!-- Skeletons -->
-        <div v-if="loading" class="space-y-10">
-          <div v-for="i in 3" :key="'sk-'+i" class="grid lg:grid-cols-2 gap-6">
-            <div class="h-64 sm:h-80 rounded-2xl bg-slate-100 animate-pulse"></div>
-            <div class="space-y-3">
-              <div class="h-4 bg-slate-100 rounded w-3/4 animate-pulse"></div>
-              <div class="h-3 bg-slate-100 rounded w-full animate-pulse"></div>
-              <div class="h-3 bg-slate-100 rounded w-11/12 animate-pulse"></div>
-              <div class="h-3 bg-slate-100 rounded w-10/12 animate-pulse"></div>
-              <div class="h-10 bg-slate-100 rounded w-40 animate-pulse mt-4"></div>
+        <div class="lg:col-span-7 flex flex-col gap-10 sm:gap-16">
+          
+          <template v-if="loading">
+            <div v-for="i in 3" :key="'sk-'+i" class="bg-white p-4 rounded-3xl shadow-sm border border-slate-100">
+              <div class="h-64 sm:h-80 bg-slate-200 rounded-2xl animate-pulse mb-6"></div>
+              <div class="h-8 w-2/3 bg-slate-200 rounded animate-pulse mb-3"></div>
+              <div class="h-4 w-full bg-slate-200 rounded animate-pulse mb-2"></div>
+              <div class="h-4 w-5/6 bg-slate-200 rounded animate-pulse"></div>
             </div>
+          </template>
+
+          <div v-else-if="realisationStats.length === 0" class="py-20 text-center border-2 border-dashed border-slate-300 rounded-3xl">
+            <p class="text-slate-500 font-medium">
+              {{ getLangue === 'en' ? 'No projects yet.' : 'Aucun projet pour le moment.' }}
+            </p>
           </div>
-        </div>
 
-        <!-- Ligne verticale (desktop) -->
-        <div class="relative" v-else>
-          <div class="hidden lg:block absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-slate-300 to-transparent"></div>
-
-          <div class="space-y-14 sm:space-y-16">
-            <article
-              v-for="(stat, idx) in realisationStats"
-              :key="stat.id || idx"
-              class="grid lg:grid-cols-2 gap-6 lg:gap-10 items-stretch"
-              :class="idx % 2 === 1 ? 'lg:[&>*:first-child]:order-2' : ''"
-            >
-              <!-- Col image -->
-              <div class="relative">
-                <!-- Connecteur + point (desktop) -->
-                <div class="hidden lg:block absolute top-10"
-                     :class="idx % 2 === 0 ? 'right-[-30px]' : 'left-[-30px]'">
-                  <div class="h-0.5 w-6 bg-slate-300"></div>
-                  <div class="relative">
-                    <span class="absolute -top-2 left-5 h-3 w-3 rounded-full bg-white ring-2 ring-blue-500 shadow"></span>
-                  </div>
-                </div>
-
-                <div class="relative rounded-2xl overflow-hidden ring-1 ring-slate-200 shadow-lg">
-                  <img
-                    :src="stat.image_url || placeholder"
-                    :alt="stat.alt || stat.titre || 'Réalisation'"
-                    class="w-full h-full object-cover min-h-[260px] sm:min-h-[320px]"
-                    loading="lazy"
-                  />
-                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"></div>
-                </div>
+          <article
+            v-else
+            v-for="(stat, idx) in realisationStats"
+            :key="stat.id || idx"
+            class="group bg-white rounded-[2rem] p-3 sm:p-4 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] hover:shadow-[0_30px_60px_-15px_rgba(0,0,0,0.12)] transition-all duration-500 border border-slate-100/50"
+          >
+            <div class="relative overflow-hidden rounded-[1.5rem] aspect-[16/10] sm:aspect-[3/2]">
+              <img
+                :src="stat.image_url || placeholder"
+                :alt="stat.alt || stat.titre || 'Project image'"
+                class="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+                loading="lazy"
+              />
+              
+              <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1 rounded-lg text-xs font-bold font-mono tracking-widest text-slate-900 border border-white/20">
+                {{ (idx + 1).toString().padStart(2, '0') }}
               </div>
+            </div>
 
-              <!-- Col texte -->
-              <div class="relative flex flex-col justify-center">
-                <!-- Connecteur + point (mobile) -->
-                <div class="lg:hidden mb-3 flex items-center gap-2">
-                  <span class="inline-block h-2.5 w-2.5 rounded-full bg-blue-600 shadow"></span>
-                  <span class="h-px flex-1 bg-slate-300"></span>
-                </div>
+            <div class="px-2 sm:px-4 py-6 sm:py-8">
+              <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-3 group-hover:text-blue-700 transition-colors">
+                {{ stat.titre || defaultItemTitle }}
+              </h3>
+              
+              <p class="text-slate-600 leading-relaxed line-clamp-3 text-base sm:text-lg">
+                {{ stat.description || defaultItemDesc }}
+              </p>
 
-                <h3 class="text-2xl sm:text-3xl font-bold text-slate-900">
-                  {{ stat.titre || defaultItemTitle }}
-                </h3>
-
-                <p class="mt-3 text-[15px] sm:text-base leading-relaxed text-slate-600">
-                  {{ stat.description || defaultItemDesc }}
-                </p>
-
-                <!-- CTA (optionnel, si tu veux un lien projet plus tard)
-                <div class="mt-6">
-                  <router-link
-                    :to="stat.action || ctaHref"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold
-                           text-white bg-blue-600 hover:bg-blue-700 active:scale-[.98] shadow transition"
-                  >
-                    <span>{{ getLangue === 'en' ? 'Explore project' : 'Voir le projet' }}</span>
-                    <i class="fa-solid fa-arrow-right text-xs"></i>
-                  </router-link>
-                </div>
-                -->
+              <div class="mt-6 flex items-center gap-2 text-sm font-bold text-slate-900 uppercase tracking-wider opacity-60 group-hover:opacity-100 group-hover:translate-x-2 transition-all duration-300">
+                <span>{{ getLangue === 'en' ? 'View details' : 'Voir les détails' }}</span>
+                <i class="fa-solid fa-arrow-right"></i>
               </div>
-            </article>
-          </div>
+            </div>
+          </article>
+
         </div>
       </div>
     </div>
@@ -141,6 +91,7 @@
 </template>
 
 <script>
+// Le script reste STRICTEMENT identique
 import { mapGetters } from "vuex";
 import http from "@/api/http";
 
@@ -276,12 +227,18 @@ export default {
 };
 </script>
 
-
 <style scoped>
-/* Pleine largeur malgré le container parent */
-.bleed{
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
+/* Optionnel : pour lisser le scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transition-all,
+  .transition-transform,
+  .animate-pulse {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 </style>

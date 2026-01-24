@@ -1,57 +1,64 @@
 <template>
   <section ref="sectionRef" :class="[
-    'relative py-20 transition-opacity duration-1000 ease-out transform',
-    tone === 'soft' ? 'bg-gray-50' :
-      tone === 'muted' ? 'bg-ink-50' :
-        'bg-white',
+    'relative py-24 sm:py-32 overflow-hidden transition-all duration-1000 ease-out',
+    tone === 'soft' ? 'bg-slate-50' :
+    tone === 'muted' ? 'bg-gray-100' :
+    'bg-white',
     visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
   ]">
-    <div class="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-[100vw] -z-10">
-      <div class="absolute inset-0 bg-white"></div>
-      <div class="absolute inset-0 bg-gradient-to-b from-white via-gray-50 to-white"></div>
+    
+    <div class="absolute inset-0 pointer-events-none">
+      <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+      <div class="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-brand-400 opacity-20 blur-[100px]"></div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-      <!-- Actions admin -->
-      <div v-if="isEditMode" class="flex justify-center gap-3 sm:gap-4 mb-8">
+    <div class="relative max-w-4xl mx-auto px-6 sm:px-8 text-center">
+      
+      <div v-if="isEditMode" class="absolute top-0 right-0 p-4">
         <button @click="editQualityCommitment"
-          class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium text-gray-800 bg-white border border-gray-300 rounded-full hover:bg-gray-100 shadow transition">
-          <i class="fas fa-pen-to-square text-sm"></i>
-          Éditer
+          class="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-600 bg-white/80 backdrop-blur-md border border-slate-200 rounded-full hover:bg-white hover:text-brand-600 hover:shadow-md transition-all">
+          <i class="fas fa-pen-to-square"></i>
+          <span>Éditer</span>
         </button>
       </div>
 
-      <!-- Bloc principal -->
-      <header class="text-center mb-8 sm:mb-10">
-        <div class="relative mx-auto mb-6 h-16 w-16">
-          <span class="absolute inset-0 rounded-full bg-blue-600/10 blur-xl" aria-hidden="true"></span>
-          <span
-            class="relative z-10 flex h-full w-full items-center justify-center rounded-full bg-blue-600 text-white shadow ring-2 ring-white"
-            aria-hidden="true">
-            <i :class="iconClassFromAlt(qualityCommitmentTitle?.icon_alt) || 'fa-solid fa-shield-heart'" class="text-xl"></i>
-          </span>
+      <div class="relative inline-block mb-10 group">
+        <div class="absolute inset-0 bg-brand-500 rounded-full blur-xl opacity-20 group-hover:opacity-40 transition-opacity duration-500"></div>
+        
+        <div class="relative h-24 w-24 sm:h-28 sm:w-28 mx-auto rounded-full bg-gradient-to-br from-white to-slate-50 border border-white/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center justify-center ring-1 ring-slate-100/50">
+           <i :class="iconClassFromAlt(qualityCommitmentTitle?.icon_alt) || 'fa-solid fa-shield-halved'" 
+              class="text-4xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-br from-brand-600 to-brand-400 drop-shadow-sm transform group-hover:scale-110 transition-transform duration-300"></i>
         </div>
 
-        <h2 class="text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight text-gray-900">
-          {{ titleText }}
-        </h2>
-
-        <div class="mt-4 flex justify-center">
-          <span class="h-1 w-24 rounded-full bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700"></span>
+        <div class="absolute bottom-0 right-0 translate-x-1 translate-y-1 bg-green-500 text-white h-8 w-8 rounded-full flex items-center justify-center border-4 border-white shadow-sm">
+          <i class="fa-solid fa-check text-xs"></i>
         </div>
-      </header>
+      </div>
 
-      <article
-        class="mx-auto max-w-3xl rounded-2xl bg-white/80 backdrop-blur-sm border border-gray-100 shadow-soft p-6 sm:p-8 text-center">
-        <p class="text-base sm:text-lg lg:text-xl leading-relaxed text-gray-700">
+      <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-8">
+        {{ titleText }}
+      </h2>
+
+      <div class="relative bg-white rounded-3xl p-8 sm:p-10 shadow-xl shadow-slate-200/40 border border-slate-100">
+        <i class="fa-solid fa-quote-left absolute top-6 left-6 text-4xl text-brand-100 opacity-50"></i>
+        
+        <p class="relative z-10 text-lg sm:text-xl text-slate-600 leading-relaxed font-medium">
           {{ descriptionText }}
         </p>
-      </article>
+
+        <div class="mt-8 flex justify-center items-center gap-2 opacity-60 grayscale hover:grayscale-0 transition-all">
+           <div class="h-1 w-12 bg-slate-300 rounded-full"></div>
+           <span class="text-xs uppercase tracking-widest text-slate-400 font-bold">Approved Standard</span>
+           <div class="h-1 w-12 bg-slate-300 rounded-full"></div>
+        </div>
+      </div>
+
     </div>
   </section>
 </template>
 
 <script>
+// LE SCRIPT RESTE 100% IDENTIQUE
 import { mapGetters } from "vuex";
 import { fetchPageIdByCode } from "@/utils/pageUtils";
 import http from "@/api/http";
@@ -68,7 +75,7 @@ export default {
   },
   data() {
     return {
-      qualityCommitmentTitle: {}, // { id, titre, description, icon_alt? }
+      qualityCommitmentTitle: {},
       visible: false,
     };
   },
@@ -108,7 +115,6 @@ export default {
         const pageId = await this.resolvePageId(lang);
         if (!pageId) { this.qualityCommitmentTitle = {}; return; }
         const { data } = await http.get("quality-commitment", { params: { page_id: pageId } });
-        // API patchée renvoie { title: { ..., icon_alt }, list }
         this.qualityCommitmentTitle = data?.title || {};
       } catch (e) {
         console.error("[QualityCommitment] loadData error:", e);
@@ -132,5 +138,10 @@ export default {
 </script>
 
 <style scoped>
-.shadow-soft { box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08); }
+@media (prefers-reduced-motion: reduce) {
+  .transition-all, .transition-opacity, .duration-1000 {
+    transition: none !important;
+    animation: none !important;
+  }
+}
 </style>

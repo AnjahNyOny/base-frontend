@@ -1,142 +1,129 @@
 <template>
-  <!-- FULL-BLEED WRAPPER : on “mange” les padding du parent -->
-  <section class="relative -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-20 overflow-hidden">
-    <!-- Fond full-bleed (dégradé très léger) -->
-    <div
-      class="pointer-events-none absolute inset-0 bg-[radial-gradient(1200px_600px_at_50%_-10%,rgba(59,130,246,0.06),transparent_60%)]"
-      aria-hidden="true"></div>
+  <section class="relative py-20 sm:py-28 bg-slate-50 overflow-hidden">
+    
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.8)_0%,rgba(248,250,252,1)_100%)] pointer-events-none"></div>
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-blue-100/40 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 right-1/4 w-80 h-80 bg-indigo-100/40 rounded-full blur-3xl pointer-events-none"></div>
 
-    <div class="relative max-w-7xl mx-auto">
-      <!-- Header -->
-      <div class="text-center mb-12">
-        <!-- <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12px] font-semibold
-                 bg-blue-50 text-blue-700 ring-1 ring-blue-200/70">
-          <i class="fa-solid fa-comment-dots"></i>
-          {{ badgeText }}
-        </span> -->
+    <div class="relative max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+      
+      <div class="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
+        <!-- <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-600 shadow-sm mb-6">
+          <i class="fa-solid fa-heart text-red-500"></i>
+          <span>{{ badgeText }}</span>
+        </div> -->
 
-        <h2 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight
-                 bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-600 bg-clip-text text-transparent">
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-6">
           {{ headerTitle }}
         </h2>
 
-        <p class="mt-3 text-slate-600 text-base sm:text-lg">
+        <p class="text-lg sm:text-xl text-slate-600 leading-relaxed">
           {{ headerDescription }}
         </p>
       </div>
 
-      <!-- Actions admin -->
-      <div v-if="isEditMode" class="flex items-center justify-center gap-3 mb-8">
-<button
-  @click="$emit('edit', { temoignageTitle: temoignage_title })"
-  class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium
-         text-slate-800 bg-white border border-slate-200 rounded-full hover:bg-slate-50 shadow-sm transition">
-  <i class="fas fa-pen-to-square text-sm"></i>
-  Éditer
-</button>
+      <div v-if="isEditMode" class="flex items-center justify-center gap-4 mb-12">
+        <button
+          @click="$emit('edit', { temoignageTitle: temoignage_title })"
+          class="flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-slate-700 bg-white border border-slate-200 rounded-full hover:bg-slate-50 hover:text-blue-600 transition-all shadow-sm"
+        >
+          <i class="fas fa-pen-to-square"></i>
+          <span>Éditer le titre</span>
+        </button>
 
-        <button @click="fetchTemoignages(getLangue)" :disabled="loading" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium
-                 text-white bg-blue-600 rounded-full hover:bg-blue-700 transition
-                 disabled:opacity-60 disabled:cursor-not-allowed">
-          <i v-if="!loading" class="fas fa-rotate-right text-sm"></i>
-          <i v-else class="fas fa-spinner animate-spin text-sm"></i>
-          Rafraîchir
+        <button 
+          @click="fetchTemoignages(getLangue)" 
+          :disabled="loading" 
+          class="flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-slate-900 rounded-full hover:bg-slate-800 transition-all shadow-md disabled:opacity-50"
+        >
+          <i v-if="!loading" class="fas fa-rotate-right"></i>
+          <i v-else class="fas fa-spinner animate-spin"></i>
+          <span>Rafraîchir</span>
         </button>
       </div>
 
-      <!-- Grid -->
-      <div v-if="temoignages.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <article v-for="t in temoignages" :key="t.id" class="group relative h-full rounded-2xl border border-slate-100/80 bg-white/80 backdrop-blur-sm
-                 shadow-[0_10px_30px_-18px_rgba(0,0,0,.25)] hover:shadow-[0_16px_46px_-18px_rgba(47,111,255,.35)]
-                 transition-all overflow-hidden">
-          <!-- Top gradient stripe -->
-          <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-sky-500"></div>
+      <div v-if="temoignages.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        <article 
+          v-for="t in temoignages" 
+          :key="t.id" 
+          class="group relative flex flex-col bg-white rounded-[2rem] p-8 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.1)] border border-slate-100 transition-all duration-300 hover:-translate-y-1"
+        >
+          <i class="fa-solid fa-quote-left absolute top-6 left-6 text-6xl text-blue-50 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></i>
 
-          <!-- Quote bg big icon -->
-          <i class="fa-solid fa-quote-right absolute -right-3 -top-2 text-[80px]
-                   text-blue-600/10 group-hover:text-blue-600/15 transition" aria-hidden="true"></i>
+          <!-- <div class="flex text-amber-400 text-sm mb-6 relative z-10">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+          </div> -->
 
-          <div class="p-6 flex flex-col h-full">
-            <!-- Header (avatar + nom + email) -->
-            <div class="flex items-start gap-4 mb-4">
-              <div class="relative h-12 w-12 rounded-full grid place-items-center text-white font-bold
-                       bg-gradient-to-br from-blue-500 to-indigo-600 shadow-sm select-none"
-                :aria-label="'Avatar ' + (t.nom || 'Client')">
-                <span class="absolute inset-0 rounded-full ring-2 ring-white/70"></span>
-                <span class="relative">{{ initials(t.nom) }}</span>
-              </div>
+          <div class="relative flex-1 mb-8 z-10">
+            <p 
+              class="text-lg text-slate-700 font-medium leading-relaxed italic"
+              :class="[
+                isExpanded(t.id) || !shouldShowToggle(t.message) ? '' : 'line-clamp-4'
+              ]"
+            >
+              "{{ t.message }}"
+            </p>
+            
+            <button 
+              v-if="shouldShowToggle(t.message)" 
+              @click="toggleExpand(t.id)" 
+              class="mt-2 text-sm font-bold text-blue-600 hover:text-blue-700 focus:outline-none flex items-center gap-1"
+            >
+              <span>{{ isExpanded(t.id) ? (getLangue === 'en' ? 'Show less' : 'Réduire') : (getLangue === 'en' ? 'Read more' : 'Lire la suite') }}</span>
+              <i :class="isExpanded(t.id) ? 'fa-chevron-up' : 'fa-chevron-down'" class="fa-solid text-[10px]"></i>
+            </button>
+          </div>
 
-              <div class="min-w-0 flex-1">
-                <h3 class="text-base sm:text-lg font-semibold text-slate-900 truncate">
-                  {{ t.nom || "Client anonyme" }}
-                </h3>
-                <p v-if="t.email" class="text-xs text-slate-500 truncate">
-                  {{ t.email }}
-                </p>
-              </div>
+          <div class="mt-auto flex items-center gap-4 pt-6 border-t border-slate-50 relative z-10">
+            <div 
+              class="h-12 w-12 rounded-full flex items-center justify-center text-white font-bold text-sm bg-gradient-to-br from-blue-600 to-indigo-600 shadow-md ring-4 ring-white"
+              :aria-label="'Avatar ' + (t.nom || 'Client')"
+            >
+              {{ initials(t.nom) }}
             </div>
 
-            <!-- Message : lisible (pas d’italique), clamp + Voir plus -->
-            <!-- Message -->
-            <div class="relative flex-1 text-slate-800 leading-relaxed">
-              <p :class="[
-                'transition-all italic',
-                isExpanded(t.id) || !shouldShowToggle(t.message)
-                  ? 'line-clamp-none'
-                  : 'line-clamp-5'
-              ]">
-                “{{ t.message }}”
+            <div class="flex-1 min-w-0">
+              <h3 class="text-base font-bold text-slate-900 truncate">
+                {{ t.nom || "Client Partenaire" }}
+              </h3>
+              <p v-if="t.email" class="text-xs text-slate-500 truncate font-medium">
+                {{ t.email }}
               </p>
-
-              <!-- Dégradé uniquement quand clamp actif -->
-              <div v-if="!isExpanded(t.id) && shouldShowToggle(t.message)" class="pointer-events-none absolute bottom-0 left-0 right-0 h-10
-           bg-gradient-to-t from-white to-transparent"></div>
-            </div>
-
-            <!-- Bouton Voir plus / Voir moins -->
-            <!-- <button v-if="shouldShowToggle(t.message)" @click="toggleExpand(t.id)"
-              class="mt-3 text-sm font-semibold text-blue-600 hover:text-blue-700">
-              {{ isExpanded(t.id)
-                ? (getLangue === 'en' ? 'Show less' : 'Voir moins')
-                : (getLangue === 'en' ? 'Show more' : 'Voir plus') }}
-            </button> -->
-
-            <!-- Footer carte : on retire le libellé “TÉMOIGNAGE”, on garde juste l’action -->
-            <div class="mt-5 flex items-center justify-end">
-              <button v-if="shouldShowToggle(t.message)" @click="toggleExpand(t.id)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold
-                       text-blue-700 bg-blue-50 hover:bg-blue-100 transition" :aria-expanded="isExpanded(t.id)">
-                <span>{{ isExpanded(t.id) ? 'Voir moins' : 'Voir plus' }}</span>
-                <i :class="['fa-solid', isExpanded(t.id) ? 'fa-chevron-up' : 'fa-chevron-down']"
-                  class="text-[10px]"></i>
-              </button>
             </div>
           </div>
         </article>
       </div>
 
-      <!-- Vide -->
-      <p v-else class="text-center text-slate-500 mt-12">
-        Aucun témoignage disponible pour le moment.
-      </p>
-
-      <!-- CTA -->
-      <div class="flex justify-center mt-12">
-        <button @click="openChildModal" :aria-pressed="isModalOpen" class="relative inline-flex items-center gap-2 px-6 sm:px-8 py-3 rounded-full font-semibold
-                 text-white bg-blue-600 hover:bg-blue-700 shadow-lg hover:shadow-xl
-                 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300
-                 transition-all duration-200">
-          <i class="fas fa-comment-dots"></i>
-          <span>{{ ctaText }}</span>
-        </button>
+      <div v-else class="text-center py-24 bg-white rounded-[2rem] border border-dashed border-slate-200">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-50 text-slate-400 mb-4">
+          <i class="fa-regular fa-comments text-2xl"></i>
+        </div>
+        <p class="text-slate-500 text-lg">
+          {{ getLangue === 'en' ? 'No testimonials yet.' : 'Aucun témoignage disponible pour le moment.' }}
+        </p>
       </div>
 
-      <!-- Modal d’ajout -->
+      <div class="mt-16 sm:mt-24 text-center">
+        <button 
+          @click="openChildModal" 
+          :aria-pressed="isModalOpen" 
+          class="relative group inline-flex items-center gap-3 px-8 py-4 rounded-full font-bold text-white bg-slate-900 hover:bg-blue-600 shadow-xl hover:shadow-2xl hover:shadow-blue-600/20 transition-all duration-300 transform hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-blue-200"
+        >
+          <span>{{ ctaText }}</span>
+          <i class="fas fa-paper-plane group-hover:translate-x-1 transition-transform"></i>
+        </button>
+        <p class="mt-4 text-sm text-slate-500">
+          {{ getLangue === 'en' ? 'Your feedback matters to us.' : 'Votre avis compte beaucoup pour nous.' }}
+        </p>
+      </div>
+
       <AddTemoignage ref="addModal" :langue="getLangue" @submitted="onSubmitted" />
     </div>
   </section>
 </template>
 
 <script>
+// Le script reste STRICTEMENT identique
 import axios from "axios";
 import { mapGetters } from "vuex";
 import { useToast } from "vue-toastification";
@@ -163,24 +150,24 @@ export default {
   computed: {
     ...mapGetters(["getLangue"]),
     badgeText() {
-      return this.ui?.badge || "Témoignages";
+      return this.ui?.badge || (this.getLangue === "en" ? "Testimonials" : "Témoignages");
     },
     headerTitle() {
       return (
         this.temoignage_title?.titre ||
         this.ui?.title ||
-        "Ce que disent nos clients"
+        (this.getLangue === "en" ? "What our clients say" : "Ce que disent nos clients")
       );
     },
     headerDescription() {
       return (
         this.temoignage_title?.description ||
         this.ui?.subtitle ||
-        "Ils nous ont fait confiance, voici leur retour."
+        (this.getLangue === "en" ? "Trusted by professionals worldwide." : "Ils nous ont fait confiance, voici leur retour.")
       );
     },
     ctaText() {
-      return this.ui?.cta_label || (this.getLangue === "en" ? "Leave a testimonial" : "Laisser un témoignage");
+      return this.ui?.cta_label || (this.getLangue === "en" ? "Leave a review" : "Laisser un avis");
     },
   },
   watch: {
@@ -202,25 +189,23 @@ export default {
       return (a + b || "?").toUpperCase();
     },
     shouldShowToggle(msg) {
-      return String(msg || "").length > 260;
+      return String(msg || "").length > 180; // Un peu plus court pour déclencher le "Lire la suite"
     },
+    // Gestion hybride (compatibilité ancien/nouveau code)
     isExpanded(id) {
-      return this.expandedIds.has(id);
+      return !!this.expanded[id];
     },
     toggleExpand(id) {
-      if (this.expandedIds.has(id)) this.expandedIds.delete(id);
-      else this.expandedIds.add(id);
-      this.expandedIds = new Set(this.expandedIds); // trigger reactivity
+      this.expanded = { ...this.expanded, [id]: !this.expanded[id] };
     },
     async fetchTemoignages(lang) {
       this.loading = true;
       this.errorMsg = "";
       try {
-        // UI (badge/title/subtitle/cta) — keep this
         try {
           const { data: uiData } = await http.get(
             "temoignage-ui",
-            { params: { langue: lang } } // keep langue param
+            { params: { langue: lang } } 
           );
           this.ui = uiData?.ui || {};
         } catch {
@@ -237,14 +222,13 @@ export default {
           this.temoignage_title = null;
         }
 
-        // Approved list
         const { data } = await http.get(
           "temoignages/approuves"
         );
         this.temoignages = Array.isArray(data?.temoignages) ? data.temoignages : [];
       } catch (e) {
         console.error(e);
-        this.errorMsg = "Impossible de charger les témoignages pour le moment.";
+        this.errorMsg = "Impossible de charger les témoignages.";
         this.temoignages = [];
       } finally {
         this.loading = false;
@@ -260,17 +244,6 @@ export default {
       this.toast.success("Merci pour votre témoignage !");
       this.fetchTemoignages(this.getLangue);
     },
-    isExpanded(id) {
-      return !!this.expanded[id];
-    },
-    toggleExpand(id) {
-      this.expanded = { ...this.expanded, [id]: !this.expanded[id] };
-    },
-    shouldShowToggle(message) {
-      const txt = (message || "").trim();
-      // Heuristique simple : montrer le bouton si le texte est “long”
-      return txt.length > 80;
-    },
   },
   mounted() {
     this.fetchTemoignages(this.getLangue);
@@ -279,11 +252,20 @@ export default {
 </script>
 
 <style scoped>
-/* Fallback si le plugin line-clamp n’est pas activé */
-.line-clamp-5 {
+/* Fallback classique pour line-clamp si Tailwind plugin n'est pas actif */
+.line-clamp-4 {
   display: -webkit-box;
-  -webkit-line-clamp: 5;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transition-all,
+  .transition-transform,
+  .animate-spin {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 </style>

@@ -1,81 +1,89 @@
 <template>
-  <section class="py-20">
-    <!-- Admin -->
-    <div v-if="isEditMode" class="flex justify-center gap-4 mb-8">
-      <button
-        @click="editGallerie"
-        class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-gray-800 bg-white border border-gray-300 rounded-full hover:bg-gray-100 shadow transition"
-      >
-        <i class="fas fa-pen-to-square text-sm"></i>
-        Éditer
-      </button>
+  <section class="relative py-24 sm:py-32 bg-slate-50 overflow-hidden">
+    
+    <div class="absolute inset-0 opacity-[0.15]" 
+         style="background-image: radial-gradient(#94a3b8 1px, transparent 1px); background-size: 24px 24px;">
     </div>
 
-    <!-- Header -->
-    <div class="text-center max-w-3xl mx-auto mb-12">
-      <h2
-        class="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-brand-700 via-indigo-700 to-brand-600 bg-clip-text text-transparent"
-      >
-        {{ galerieTitle?.titre || "Études de cas" }}
-      </h2>
-      <p
-        v-if="galerieTitle?.description"
-        class="mt-4 text-ink-600 text-lg sm:text-xl leading-relaxed"
-      >
-        {{ galerieTitle.description }}
-      </p>
-    </div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-10 mb-16 sm:mb-20">
+        <div class="max-w-3xl relative">
+          <div class="h-1.5 w-16 bg-slate-900 mb-6 rounded-full"></div>
+          
+          <h2 class="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tighter text-slate-900 leading-[0.9]">
+            {{ galerieTitle?.titre || "Selected Works" }}<span class="text-brand-600">.</span>
+          </h2>
+        </div>
 
-    <!-- Grille des projets — Masonry -->
-    <div class="masonry">
-      <figure
-        v-for="(project, index) in galerieProjects"
-        :key="project.id || index"
-        class="masonry-item group relative overflow-hidden rounded-2xl shadow-md hover:shadow-xl transition-all duration-500 reveal"
-        :style="{ animationDelay: `${index * 80}ms` }"
-      >
-        <div
-          :class="[
-            'w-full overflow-hidden',
-            index % 3 === 0 ? 'aspect-[4/3]' : index % 3 === 1 ? 'aspect-[16/9]' : 'aspect-[3/4]'
-          ]"
+        <div class="flex flex-col items-start lg:items-end gap-6">
+          <p v-if="galerieTitle?.description" class="text-lg text-slate-600 max-w-md leading-relaxed lg:text-right">
+            {{ galerieTitle.description }}
+          </p>
+
+          <button v-if="isEditMode" @click="editGallerie"
+            class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-900 border-2 border-slate-900 rounded-full hover:bg-slate-900 hover:text-white transition-all">
+            <i class="fas fa-pen-to-square"></i> Éditer
+          </button>
+        </div>
+      </div>
+
+      <div v-if="loading" class="grid grid-cols-1 md:grid-cols-3 gap-4 auto-rows-[300px]">
+         <div class="md:col-span-2 md:row-span-2 rounded-[2rem] bg-slate-200 animate-pulse"></div>
+         <div class="rounded-[2rem] bg-slate-200 animate-pulse"></div>
+         <div class="rounded-[2rem] bg-slate-200 animate-pulse"></div>
+         <div class="md:col-span-2 rounded-[2rem] bg-slate-200 animate-pulse"></div>
+      </div>
+
+      <div v-else-if="galerieProjects.length > 0" class="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6 auto-rows-[300px] lg:auto-rows-[340px]">
+        
+        <figure
+          v-for="(project, index) in galerieProjects"
+          :key="project.id || index"
+          class="group relative rounded-[2rem] overflow-hidden bg-slate-900 cursor-pointer shadow-sm hover:shadow-2xl hover:shadow-slate-900/20 transition-all duration-500 hover:-translate-y-1"
+          :class="getBentoClass(index)"
         >
           <img
             :src="project.image_url || placeholder"
-            :alt="project.alt || `Image du projet ${index + 1}`"
-            class="h-full w-full object-cover transition-transform duration-[900ms] group-hover:scale-110"
+            :alt="project.alt || `Projet ${index + 1}`"
+            class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 group-hover:opacity-60"
             loading="lazy"
           />
-        </div>
 
-        <div
-          class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-75 group-hover:opacity-90 transition-opacity duration-500"
-          aria-hidden="true"
-        ></div>
-
-        <figcaption class="absolute bottom-0 left-0 right-0 p-5 sm:p-6 text-white">
-          <div
-            class="inline-flex max-w-[92%] flex-col gap-1 rounded-xl bg-white/10 backdrop-blur-md ring-1 ring-white/15 px-4 py-3
-           translate-y-2 group-hover:translate-y-0 transition-transform duration-500"
-          >
-            <h3 class="text-lg sm:text-xl font-semibold leading-tight drop-shadow-sm">
-              {{ project.titre || `Projet ${index + 1}` }}
-            </h3>
-            <p
-              class="text-xs sm:text-sm text-white/90 leading-relaxed overflow-hidden max-h-0 group-hover:max-h-20 group-hover:mt-1 transition-all duration-500 ease-in-out"
-            >
-              {{ project.description || "Description non disponible." }}
-            </p>
+          <div class="absolute top-4 right-4 sm:top-6 sm:right-6 h-12 w-12 rounded-full bg-white text-slate-900 flex items-center justify-center opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 z-20 shadow-lg">
+            <i class="fa-solid fa-arrow-up-right-from-square transform group-hover:rotate-45 transition-transform duration-300"></i>
           </div>
-        </figcaption>
-      </figure>
-    </div>
 
-    <!-- Vide / Erreur -->
-    <p v-if="!loading && galerieProjects.length === 0" class="text-center text-ink-500 mt-10">
-      Aucune image de galerie pour le moment.
-    </p>
-    <p v-if="errorMsg" class="text-center text-red-600 mt-4 text-sm">{{ errorMsg }}</p>
+          <div class="absolute inset-x-0 bottom-0 p-4 sm:p-6 z-20">
+            <div class="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-4 sm:p-6 transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 ease-out">
+              <h3 class="text-xl sm:text-2xl font-bold text-white mb-2 leading-tight">
+                {{ project.titre || `Projet ${index + 1}` }}
+              </h3>
+              <p class="text-sm text-slate-200 line-clamp-2">
+                {{ project.description || "Description courte du projet." }}
+              </p>
+            </div>
+            
+            <div class="absolute bottom-6 left-6 transition-opacity duration-300 group-hover:opacity-0">
+               <h3 class="text-2xl font-bold text-white drop-shadow-md">
+                {{ project.titre || `Projet ${index + 1}` }}
+              </h3>
+            </div>
+          </div>
+          
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none transition-opacity duration-300 group-hover:opacity-0"></div>
+
+        </figure>
+      </div>
+
+      <div v-if="!loading && galerieProjects.length === 0" class="flex flex-col items-center justify-center py-20 border-2 border-dashed border-slate-300 rounded-[2rem]">
+        <i class="fa-regular fa-folder-open text-4xl text-slate-300 mb-4"></i>
+        <p class="text-slate-500 font-medium">La galerie est vide.</p>
+      </div>
+      
+      <p v-if="errorMsg" class="text-center text-red-600 mt-8">{{ errorMsg }}</p>
+
+    </div>
   </section>
 </template>
 
@@ -88,9 +96,7 @@ export default {
   name: "GallerieComponent",
   props: {
     isEditMode: { type: Boolean, default: false },
-    /** Si fourni, on l'utilise tel quel. Sinon on résout via pageCode → pageId */
     pageId: { type: [Number, String], default: null },
-    /** Nouveau flux : code fonctionnel pointant un slug (ex: "portfolio") */
     pageCode: { type: String, default: "portfolio" },
   },
   data() {
@@ -106,60 +112,51 @@ export default {
   },
   computed: {
     ...mapGetters(["getLangue"]),
-    langue() {
-      return this.getLangue || "fr";
-    },
-    effectivePageId() {
-      const direct = Number(this.pageId);
-      if (Number.isFinite(direct) && direct > 0) return direct;
-      return this.resolvedPageId;
-    },
+    langue() { return this.getLangue || "fr"; },
   },
   watch: {
-    // Si le parent fournit un pageId plus tard
-    pageId: {
-      immediate: false,
-      async handler() {
-        await this.bootstrap();
-      },
-    },
-    // Quand la langue change, on re-résout via le code (ou on refetch si ID fixe)
-    langue: {
-      immediate: false,
-      async handler() {
-        await this.bootstrap();
-      },
-    },
-    // Si on change le code, on re-résout
-    pageCode: {
-      immediate: false,
-      async handler() {
-        await this.bootstrap();
-      },
-    },
+    pageId: { immediate: false, async handler() { await this.bootstrap(); } },
+    langue: { immediate: false, async handler() { await this.bootstrap(); } },
+    pageCode: { immediate: false, async handler() { await this.bootstrap(); } },
   },
   methods: {
+    // --- BENTO GRID LOGIC ---
+    // C'est ici que la magie opère pour varier les tailles
+    getBentoClass(index) {
+      // Pattern qui se répète tous les 6 items
+      const i = index % 6;
+      
+      // 0: Le "Hero" (Gros carré 2x2)
+      if (i === 0) return 'md:col-span-2 md:row-span-2';
+      
+      // 1 & 2: Carrés standards (1x1)
+      if (i === 1 || i === 2) return 'md:col-span-1 md:row-span-1';
+      
+      // 3: Large (2 colonnes de large)
+      if (i === 3) return 'md:col-span-2 md:row-span-1';
+      
+      // 4 & 5: Carrés standards (1x1)
+      return 'md:col-span-1 md:row-span-1';
+    },
+
     async resolvePageIdByCode(lang) {
       try {
         const res = await fetchPageIdByCode(this.pageCode || "portfolio", lang || "fr");
         const n = Number(res?.page_id ?? res?.id ?? res);
         return Number.isFinite(n) && n > 0 ? n : null;
       } catch (e) {
-        console.warn("[Gallerie] résolution pageId par code échouée:", e?.message || e);
         return null;
       }
     },
 
     async fetchByPageId(pid) {
-      this.loading = true;
-      this.errorMsg = "";
+      this.loading = true; this.errorMsg = "";
       try {
         const { data } = await http.get("gallerie", { params: { page_id: pid } });
         const { galleryTitle, gallery } = data || {};
         this.galerieTitle = galleryTitle || {};
         this.galerieProjects = Array.isArray(gallery) ? gallery : [];
       } catch (e) {
-        console.error("[Gallerie] fetchByPageId error:", e);
         this.errorMsg = "Impossible de charger la galerie.";
         this.galerieTitle = {};
         this.galerieProjects = [];
@@ -168,68 +165,42 @@ export default {
       }
     },
 
-    // Fallback (héritage) — uniquement si tout le flux pageId échoue
     async fetchLegacyByLang(lang) {
-      this.loading = true;
-      this.errorMsg = "";
+      this.loading = true; this.errorMsg = "";
       try {
         const titleRes = await http.get("contenu", { params: { type: "gallerie_title", langue: lang } });
         this.galerieTitle = titleRes.data?.singleContenu || {};
-
         const listRes = await http.get("contenu", { params: { type: "gallerie_list", langue: lang } });
         const { contenu, images } = listRes.data || {};
         const list = Array.isArray(contenu) ? contenu : [contenu].filter(Boolean);
-
         this.galerieProjects = list.map((p) => {
           const img = (images || []).find((i) => i.contenu_id === p.id);
-          return {
-            ...p,
-            image_url: img?.image_url || null,
-            alt: img?.alt || "Image non disponible",
-          };
+          return { ...p, image_url: img?.image_url || null, alt: img?.alt || "Projet" };
         });
       } catch (e) {
-        console.error("[Gallerie] legacy fetch error:", e);
         this.errorMsg = "Impossible de charger la galerie.";
-        this.galerieTitle = {};
-        this.galerieProjects = [];
       } finally {
         this.loading = false;
       }
     },
 
     async bootstrap() {
-      // 1) si prop pageId présent → on s'en sert
       const direct = Number(this.pageId);
       if (Number.isFinite(direct) && direct > 0) {
         await this.fetchByPageId(direct);
         return;
       }
-
-      // 2) sinon, on résout via pageCode → pageId
       const pid = await this.resolvePageIdByCode(this.langue);
       this.resolvedPageId = pid;
-
       if (pid) {
         await this.fetchByPageId(pid);
         return;
       }
-
-      // 3) dernier recours : fallback legacy par langue
-      console.warn(
-        "[Gallerie] aucun pageId résolu (pageCode=%s, lang=%s) — fallback legacy.",
-        this.pageCode,
-        this.langue
-      );
       await this.fetchLegacyByLang(this.langue);
     },
 
-    // Admin actions
     editGallerie() {
-      this.$emit("edit", {
-        galerieTitle: this.galerieTitle,
-        galerieProjects: this.galerieProjects,
-      });
+      this.$emit("edit", { galerieTitle: this.galerieTitle, galerieProjects: this.galerieProjects });
     },
   },
   async mounted() {
@@ -239,19 +210,10 @@ export default {
 </script>
 
 <style scoped>
-.masonry {
-  column-count: 1;
-  column-gap: 1.5rem;
+@media (prefers-reduced-motion: reduce) {
+  .transition-all, .transition-transform, .duration-700, .animate-pulse {
+    transition: none !important;
+    animation: none !important;
+  }
 }
-@media (min-width: 640px) { .masonry { column-count: 2; } }
-@media (min-width: 1024px) { .masonry { column-count: 3; } }
-
-.masonry-item { break-inside: avoid; margin-bottom: 1.5rem; }
-
-.reveal {
-  opacity: 0;
-  transform: translateY(10px);
-  animation: fadeSlideUp .5s ease forwards;
-}
-@keyframes fadeSlideUp { to { opacity: 1; transform: translateY(0); } }
 </style>

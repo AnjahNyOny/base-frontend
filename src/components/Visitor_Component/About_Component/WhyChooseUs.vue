@@ -1,99 +1,97 @@
 <template>
   <section
     :class="[
-      'relative overflow-hidden',
-      tone === 'soft' ? 'bg-gray-50'
-        : tone === 'muted' ? 'bg-ink-50'
+      'relative py-20 sm:py-24 overflow-hidden',
+      tone === 'soft' ? 'bg-slate-50'
+        : tone === 'muted' ? 'bg-gray-100'
         : 'bg-white'
     ]"
   >
-    <!-- halos doux -->
-    <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-      <div class="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-brand-100/70 blur-3xl"></div>
-      <div class="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-brand-50/60 blur-3xl"></div>
+    <div class="absolute inset-0 pointer-events-none opacity-[0.03]" 
+         style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 32px 32px;">
+    </div>
+    
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full pointer-events-none overflow-hidden">
+      <div class="absolute top-0 left-1/4 w-[500px] h-[500px] bg-brand-100/40 rounded-full blur-3xl mix-blend-multiply"></div>
+      <div class="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-blue-50/40 rounded-full blur-3xl mix-blend-multiply"></div>
     </div>
 
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-      <!-- Admin -->
-      <div v-if="isEditMode" class="flex justify-center gap-3 sm:gap-4 mb-8">
+    <div class="relative max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+      
+      <div v-if="isEditMode" class="flex justify-end mb-8">
         <button
           @click="editWhyChooseUs"
-          class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium
-                 text-ink-800 bg-white border border-gray-300 rounded-full hover:bg-gray-100 shadow-sm transition"
+          class="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-brand-600 transition-all shadow-sm"
         >
-          <i class="fas fa-pen-to-square text-sm"></i>
+          <i class="fas fa-pen-to-square"></i>
           {{ t('edit') }}
         </button>
       </div>
 
-      <!-- Header -->
-      <header class="text-center mb-10 sm:mb-12">
-        <h2
-          class="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight
-                 bg-gradient-to-r from-brand-700 via-brand-700 to-brand-600 bg-clip-text text-transparent"
-        >
+      <header class="max-w-3xl mx-auto text-center mb-16 sm:mb-20">
+        <!-- <div class="inline-flex items-center justify-center p-2 mb-6 bg-brand-50 rounded-xl">
+           <span class="w-2 h-2 rounded-full bg-brand-600 mr-2 animate-pulse"></span>
+           <span class="text-xs font-bold tracking-widest text-brand-700 uppercase">Avantages</span>
+        </div> -->
+
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-6">
           {{ whyChooseUsTitle?.titre || t('title') }}
         </h2>
 
-        <p v-if="whyChooseUsTitle?.description" class="mt-3 text-ink-600 text-base sm:text-lg max-w-3xl mx-auto leading-relaxed">
+        <p v-if="whyChooseUsTitle?.description" class="text-lg text-slate-600 leading-relaxed">
           {{ whyChooseUsTitle.description }}
         </p>
-
-        <div class="mx-auto mt-6 h-px w-40 bg-gradient-to-r from-transparent via-brand-300 to-transparent"></div>
       </header>
 
-      <!-- States -->
-      <div v-if="loading" class="text-center py-8 text-ink-500">
-        <i class="fas fa-spinner animate-spin mr-2"></i>
-        {{ t('loading') }}
+      <div v-if="loading" class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div v-for="n in 6" :key="n" class="p-8 rounded-[2rem] bg-white border border-slate-100 shadow-sm">
+           <div class="h-14 w-14 rounded-2xl bg-slate-100 animate-pulse mb-6"></div>
+           <div class="h-6 w-2/3 bg-slate-100 rounded animate-pulse mb-4"></div>
+           <div class="h-4 w-full bg-slate-100 rounded animate-pulse mb-2"></div>
+           <div class="h-4 w-5/6 bg-slate-100 rounded animate-pulse"></div>
+        </div>
       </div>
-      <p v-else-if="errorMsg" class="text-center text-red-600 py-6">
-        {{ errorMsg }}
-      </p>
-      <p v-else-if="!whyChooseUsList.length" class="text-center text-ink-500 py-6">
-        {{ t('empty') }}
-      </p>
+      
+      <p v-else-if="errorMsg" class="text-center text-red-500 bg-red-50 py-3 rounded-lg">{{ errorMsg }}</p>
+      
+      <div v-else-if="!whyChooseUsList.length" class="text-center py-12 bg-white rounded-3xl border border-dashed border-slate-200">
+        <p class="text-slate-500">{{ t('empty') }}</p>
+      </div>
 
-      <!-- Grid -->
       <ul
         v-else
         role="list"
-        class="grid gap-6 sm:gap-7 md:gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+        class="grid gap-6 sm:gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
       >
         <li
           v-for="(reason, index) in whyChooseUsList"
           :key="reason.id || index"
-          class="why-card group relative rounded-3xl bg-white ring-1 ring-slate-200 focus-within:ring-brand-300
-                 shadow-[0_20px_60px_-30px_rgba(30,64,175,.18)]
-                 hover:shadow-[0_28px_80px_-30px_rgba(30,64,175,.28)]
-                 transition-all duration-300 outline-none overflow-hidden"
+          class="group relative h-full bg-white rounded-[2rem] p-8 border border-slate-200 
+                 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] 
+                 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] 
+                 hover:border-brand-200 transition-all duration-300 hover:-translate-y-1"
           tabindex="0"
+          style="animation: fadeUp 0.5s ease-out backwards;"
+          :style="{ animationDelay: `${index * 100}ms` }"
         >
-          <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-brand-500 via-brand-500 to-brand-600"></div>
-
-          <article class="p-6 sm:p-7 text-center" :aria-labelledby="'wcu-ttl-'+(reason.id || index)">
-            <!-- Icône -->
-            <div class="relative mx-auto">
-              <div
-                class="mx-auto mb-4 grid place-items-center h-14 w-14 rounded-2xl
-                       bg-gradient-to-br from-brand-50 to-indigo-50 text-brand-700 ring-1 ring-brand-100"
-                aria-hidden="true"
-              >
-                <i :class="iconClassFromReason(reason)" class="text-[18px]"></i>
-              </div>
-              <span
-                class="pointer-events-none absolute inset-0 -z-10 blur-2xl opacity-25 bg-gradient-to-br from-brand-500/30 to-brand-600/30 translate-y-2"
-                aria-hidden="true"
-              ></span>
+          <article :aria-labelledby="'wcu-ttl-'+(reason.id || index)" class="flex flex-col h-full">
+            
+            <div class="mb-6 inline-flex items-center justify-center h-14 w-14 rounded-2xl 
+                        bg-slate-50 text-brand-600 ring-1 ring-slate-100
+                        group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600
+                        transition-all duration-300 ease-out shadow-sm group-hover:scale-110">
+              <i :class="iconClassFromReason(reason)" class="text-xl"></i>
             </div>
 
-            <h3 :id="'wcu-ttl-'+(reason.id || index)" class="text-lg md:text-xl font-semibold text-ink-900">
+            <h3 :id="'wcu-ttl-'+(reason.id || index)" class="text-xl font-bold text-slate-900 mb-3 group-hover:text-brand-700 transition-colors">
               {{ reason.titre }}
             </h3>
-            <p class="mt-2 text-ink-700 text-sm md:text-base leading-relaxed">
+            
+            <p class="text-slate-600 text-base leading-relaxed flex-grow">
               {{ reason.description }}
             </p>
-          </article>
+            
+            </article>
         </li>
       </ul>
     </div>
@@ -101,6 +99,7 @@
 </template>
 
 <script>
+// LE SCRIPT RESTE 100% IDENTIQUE
 import { mapGetters } from "vuex";
 import http from "@/api/http";
 
@@ -206,14 +205,15 @@ export default {
 </script>
 
 <style scoped>
-.why-card:hover { transform: translateY(-2px); }
-@media (prefers-reduced-motion: reduce){ .why-card:hover { transform: none; } }
-.why-card { animation: fadeUp .35s ease both; }
-.why-card:nth-child(1) { animation-delay: .02s; }
-.why-card:nth-child(2) { animation-delay: .06s; }
-.why-card:nth-child(3) { animation-delay: .10s; }
-.why-card:nth-child(4) { animation-delay: .14s; }
-.why-card:nth-child(5) { animation-delay: .18s; }
-.why-card:nth-child(6) { animation-delay: .22s; }
-@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transition-all, .animate-pulse {
+    transition: none !important;
+    animation: none !important;
+  }
+}
 </style>

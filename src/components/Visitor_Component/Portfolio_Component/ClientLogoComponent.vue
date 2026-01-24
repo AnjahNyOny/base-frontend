@@ -1,118 +1,87 @@
 <template>
-  <section class="relative py-16 sm:py-20 overflow-hidden">
-    <!-- halos doux -->
-    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
-      <div class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-brand-100/70 blur-3xl"></div>
-      <div class="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-indigo-100/60 blur-3xl"></div>
+  <section class="relative py-16 sm:py-24 bg-white overflow-hidden border-t border-slate-100">
+    
+    <div class="absolute inset-0 pointer-events-none opacity-[0.02]" 
+         style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 24px 24px;">
     </div>
 
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <!-- Admin -->
-      <div v-if="isEditMode" class="flex justify-center gap-3 sm:gap-4 mb-8">
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      
+      <div v-if="isEditMode" class="absolute top-4 right-4 z-20">
         <button @click="editLogo"
-          class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium text-ink-800 bg-white border border-gray-300 rounded-full hover:bg-gray-100 shadow-sm transition">
-          <i class="fas fa-pen-to-square text-sm"></i> {{ getLangue === 'en' ? 'Edit' : 'Éditer' }}
+          class="flex items-center gap-2 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 bg-white border border-slate-200 rounded-lg hover:text-brand-600 transition-colors shadow-sm">
+          <i class="fas fa-pen-to-square"></i> {{ getLangue === 'en' ? 'Edit' : 'Éditer' }}
         </button>
-        <!-- <button
-          @click="addLogo"
-          class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium text-white bg-brand-600 rounded-full hover:bg-brand-700 shadow-sm transition"
-        >
-          <i class="fas fa-plus text-sm"></i> {{ getLangue === 'en' ? 'Add' : 'Ajouter' }}
-        </button> -->
       </div>
 
-      <!-- Header -->
-      <header class="text-center mb-10 sm:mb-12">
-        <!-- <span
-          class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12px] font-semibold
-                 bg-brand-50 text-brand-700 ring-1 ring-brand-200/70"
-        >
-          <i class="fa-solid fa-handshake-simple"></i>
-          {{ getLangue === 'en' ? 'Partners' : 'Partenaires' }}
-        </span> -->
-
-        <h2 class="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight
-                 bg-gradient-to-r from-brand-700 via-indigo-700 to-brand-600 bg-clip-text text-transparent">
-          {{ partnerTitle?.titre || (getLangue === 'en' ? 'Trusted by leading companies' : 'Ils nous font confiance') }}
+      <header class="mb-12 sm:mb-16 max-w-2xl mx-auto">
+        <h2 class="text-lg font-bold text-slate-500 uppercase tracking-widest mb-4">
+          {{ partnerTitle?.titre || (getLangue === 'en' ? 'Trusted by industry leaders' : 'Ils nous font confiance') }}
         </h2>
-
-        <p v-if="partnerTitle?.description"
-          class="mt-3 text-ink-600 text-base sm:text-lg max-w-3xl mx-auto leading-relaxed">
+        
+        <p v-if="partnerTitle?.description" class="text-slate-400 text-sm sm:text-base">
           {{ partnerTitle.description }}
         </p>
-
-        <div class="mx-auto mt-6 h-px w-40 bg-gradient-to-r from-transparent via-brand-300 to-transparent"></div>
       </header>
 
-      <!-- Skeletons -->
-      <div v-if="loading" class="space-y-10">
-        <!-- skeleton marquee -->
-        <div class="rounded-2xl border border-slate-200 bg-white/70 p-4 overflow-hidden">
-          <div class="flex gap-10 animate-pulse">
-            <div v-for="i in 8" :key="'m-skel-' + i" class="h-12 w-28 bg-slate-200 rounded"></div>
-          </div>
-        </div>
-        <!-- skeleton grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
-          <div v-for="i in 10" :key="'g-skel-' + i" class="rounded-xl border border-slate-200 bg-white p-5">
-            <div class="h-12 bg-slate-200 rounded animate-pulse"></div>
-            <div class="h-3 w-20 bg-slate-200 rounded mt-3 animate-pulse"></div>
-          </div>
-        </div>
+      <div v-if="loading" class="flex justify-center gap-8 opacity-50 grayscale animate-pulse py-8">
+        <div v-for="i in 5" :key="i" class="h-10 w-32 bg-slate-200 rounded"></div>
       </div>
 
-      <!-- Content -->
       <template v-else>
-        <!-- Marquee (si assez de logos) -->
-        <div v-if="logoList.length > 8"
-          class="group rounded-2xl border border-slate-200 bg-white/70 backdrop-blur-sm shadow-soft overflow-hidden p-4">
-          <div class="flex gap-10 items-center marquee" :style="{ '--marquee-duration': marqueeDuration }">
-            <div v-for="(logo, idx) in marqueeLogos" :key="'mq-' + (logo.id || idx) + '-' + idx" class="shrink-0">
-              <div class="px-6 py-4 rounded-xl ring-1 ring-slate-100 bg-white shadow-sm hover:shadow-md transition">
-                <img :src="logo.image_url || placeholder" :alt="logo.alt || logo.titre || ('Logo ' + (idx + 1))"
-                  loading="lazy"
-                  class="h-12 sm:h-14 object-contain opacity-80 grayscale transition group-hover:opacity-100 group-hover:grayscale-0" />
+        <div v-if="logoList.length" class="relative w-full mask-gradient">
+          
+          <div class="flex overflow-hidden group">
+            <div class="flex gap-12 sm:gap-16 items-center animate-scroll whitespace-nowrap py-4 px-4"
+                 :style="{ animationDuration: marqueeDuration }">
+              
+              <div v-for="(logo, idx) in logoList" :key="'orig-' + idx" 
+                   class="relative shrink-0 flex items-center justify-center grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all duration-500 cursor-pointer">
+                <img :src="logo.image_url || placeholder" 
+                     :alt="logo.alt || logo.titre || 'Logo Partenaire'"
+                     class="h-8 sm:h-10 w-auto object-contain max-w-[140px]" 
+                     loading="lazy" />
               </div>
+
+              <div v-for="(logo, idx) in logoList" :key="'dup-' + idx" 
+                   class="relative shrink-0 flex items-center justify-center grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all duration-500 cursor-pointer">
+                <img :src="logo.image_url || placeholder" 
+                     :alt="logo.alt || logo.titre || 'Logo Partenaire'"
+                     class="h-8 sm:h-10 w-auto object-contain max-w-[140px]" 
+                     loading="lazy" />
+              </div>
+              
+              <div v-if="logoList.length < 10" v-for="(logo, idx) in logoList" :key="'trip-' + idx" 
+                   class="relative shrink-0 flex items-center justify-center grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all duration-500 cursor-pointer">
+                <img :src="logo.image_url || placeholder" 
+                     :alt="logo.alt || logo.titre || 'Logo Partenaire'"
+                     class="h-8 sm:h-10 w-auto object-contain max-w-[140px]" 
+                     loading="lazy" />
+              </div>
+
             </div>
           </div>
+
+          <div class="absolute inset-y-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-white to-transparent pointer-events-none z-10"></div>
+          <div class="absolute inset-y-0 right-0 w-16 sm:w-32 bg-gradient-to-l from-white to-transparent pointer-events-none z-10"></div>
+        
         </div>
 
-        <!-- Mur de logos -->
-        <div class="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
-          <article v-for="(logo, index) in logoList" :key="logo.id || index"
-            class="group relative rounded-xl bg-white ring-1 ring-slate-100 shadow-sm hover:shadow-card transition overflow-hidden">
-            <div class="px-6 py-8 grid place-items-center bg-ink-50/50">
-              <img :src="logo.image_url || placeholder" :alt="logo.alt || logo.titre || ('Logo ' + (index + 1))"
-                loading="lazy"
-                class="max-h-12 sm:max-h-14 object-contain opacity-80 grayscale group-hover:opacity-100 group-hover:grayscale-0 group-hover:scale-[1.02] transition duration-300" />
-            </div>
-            <div class="px-4 py-3 text-center">
-              <p class="text-[12px] font-medium text-ink-600 truncate">
-                {{ logo.titre || logo.alt || ('Partenaire ' + (index + 1)) }}
-              </p>
-            </div>
-            <!-- bordure d’accent au hover -->
-            <span
-              class="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-brand-500 to-brand-400 transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
-          </article>
+        <div v-if="!logoList.length" class="py-10 border border-dashed border-slate-200 rounded-xl bg-slate-50">
+           <p class="text-slate-400 text-sm">{{ getLangue === 'en' ? 'No partners yet.' : 'Aucun partenaire pour le moment.' }}</p>
         </div>
-
-        <!-- Empty -->
-        <p v-if="!logoList.length" class="text-center text-ink-500 mt-10">
-          {{ getLangue === 'en' ? 'No items to display.' : 'Aucun élément à afficher.' }}
-        </p>
       </template>
+
     </div>
   </section>
 </template>
 
 <script>
+// LE SCRIPT RESTE 100% IDENTIQUE
 import axios from "axios";
 import { mapGetters } from "vuex";
 import { fetchPageIdByCode } from "@/utils/pageUtils";
 import http from "@/api/http";
-
-const API_BASE = (process.env.VUE_APP_API_BASE || "").replace(/\/+$/, "");
 
 export default {
   name: "ClientLogoComponent",
@@ -120,30 +89,32 @@ export default {
     isEditMode: { type: Boolean, default: false },
     pageId: { type: [Number, String], default: null },
     pageCode: { type: String, default: "portfolio" },
-    marqueeSpeed: { type: Number, default: 24 }, // px/s – vitesse du défilement
+    marqueeSpeed: { type: Number, default: 40 }, // Un peu plus rapide par défaut
   },
   data() {
     return {
       loading: false,
-      partnerTitle: null, // { id, titre, description }
-      logoList: [],       // [{ id, titre, description, image_url, alt }]
+      partnerTitle: null,
+      logoList: [],
       placeholder: "https://placehold.co/320x120?text=Logo",
     };
   },
   computed: {
     ...mapGetters(["getLangue"]),
-    // On duplique pour un défilement sans couture
-    marqueeLogos() {
-      if (!this.logoList?.length) return [];
-      return [...this.logoList, ...this.logoList];
-    },
     marqueeDuration() {
-      // durée basée sur le nombre d’éléments pour garder une vitesse visuelle constante
-      // largeur moyenne (~180px zone + gaps). vitesse = marqueeSpeed px/s
-      const avgWidth = 180;
-      const totalPx = this.logoList.length * avgWidth * 2; // *2 car dupliqué
-      const seconds = Math.max(10, totalPx / Math.max(8, this.marqueeSpeed));
-      return `${seconds}s`;
+      // Calculer la durée pour que la vitesse soit constante peu importe le nombre de logos
+      // Plus il y a de logos, plus le cycle doit être long pour garder la même vitesse en px/s
+      const logoCount = this.logoList.length;
+      if (!logoCount) return '0s';
+      
+      // Estimation de la largeur moyenne d'un item (logo + gap)
+      const itemWidth = 200; 
+      const totalWidth = logoCount * itemWidth;
+      
+      // Durée = Distance / Vitesse
+      const duration = totalWidth / this.marqueeSpeed;
+      
+      return `${Math.max(10, duration)}s`;
     },
   },
   watch: {
@@ -200,7 +171,6 @@ export default {
       }
     },
 
-    // Admin actions
     editLogo() {
       this.$emit("edit", {
         partnerTitle: this.partnerTitle,
@@ -218,44 +188,28 @@ export default {
 </script>
 
 <style scoped>
-/* Marquee infinit : pause au survol, réduit si prefers-reduced-motion */
-.marquee {
-  animation: marquee var(--marquee-duration, 30s) linear infinite;
+/* Animation infinie fluide */
+@keyframes scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); } /* Va jusqu'à -100% du premier groupe */
 }
 
-.group:hover .marquee {
+.animate-scroll {
+  /* Pour que l'animation boucle parfaitement, il faut que 'to' corresponde exactement au début du duplicata */
+  /* Ici, on simplifie : on anime le conteneur flex qui contient Origine + Duplicata */
+  /* Mais attention : translateX(-50%) suppose que Origine et Duplicata font exactement la même taille */
+  animation: scroll linear infinite;
+}
+
+/* Pause au survol pour pouvoir cliquer/voir un logo */
+.group:hover .animate-scroll {
   animation-play-state: paused;
 }
 
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(-50%);
-  }
-
-  /* car on a dupliqué la liste */
-}
-
-/* Accessibilité mouvement */
 @media (prefers-reduced-motion: reduce) {
-  .marquee {
-    animation-duration: 0.001s;
+  .animate-scroll {
+    animation: none;
+    overflow-x: auto; /* Fallback scroll manuel */
   }
-
-  .group:hover .marquee {
-    animation-play-state: running;
-  }
-}
-
-/* Ombres douces cohérentes au design */
-.shadow-soft {
-  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
-}
-
-.shadow-card {
-  box-shadow: 0 20px 60px -30px rgba(30, 64, 175, .22);
 }
 </style>

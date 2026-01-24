@@ -2,99 +2,69 @@
   <HighHeader />
 
   <main id="main-content" class="min-h-screen">
-    <!-- Études de cas -->
-    <section id="cases" aria-labelledby="cases-title" class="relative py-16 sm:py-20 scroll-mt-28" ref="casesEl">
-      <div class="full-bleed-bg bg-white"></div>
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Suspense>
-          <template #default>
-            <div>
-              <h2 id="cases-title" class="sr-only">Études de cas</h2>
-              <CaseComponent v-if="casesShow" />
-            </div>
-          </template>
-          <template #fallback>
-            <p class="text-center text-ink-500">Chargement des cas…</p>
-          </template>
-        </Suspense>
-      </div>
-    </section>
+    
+    <div id="cases" class="relative w-full scroll-mt-20" ref="casesEl">
+      <Suspense>
+        <template #default>
+          <CaseComponent v-if="casesShow" />
+        </template>
+        <template #fallback>
+          <div class="py-32 text-center text-ink-400">
+             <i class="fas fa-circle-notch animate-spin text-2xl"></i>
+          </div>
+        </template>
+      </Suspense>
+    </div>
 
-    <!-- Logos clients -->
-    <section id="clients" aria-labelledby="clients-title" class="relative py-16 sm:py-20 scroll-mt-28" ref="clientsEl">
-      <div class="full-bleed-bg bg-gray-50"></div>
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Suspense>
-          <template #default>
-            <div>
-              <h2 id="clients-title" class="sr-only">Nos clients</h2>
-              <ClientLogoComponent v-if="clientsShow" />
-            </div>
-          </template>
-          <template #fallback>
-            <p class="text-center text-ink-500">Chargement des logos…</p>
-          </template>
-        </Suspense>
-      </div>
-    </section>
+    <div id="clients" class="relative w-full scroll-mt-20" ref="clientsEl">
+      <Suspense>
+        <template #default>
+          <ClientLogoComponent v-if="clientsShow" />
+        </template>
+        <template #fallback>
+           <div class="py-20"></div>
+        </template>
+      </Suspense>
+    </div>
 
-    <!-- Galerie -->
-    <section id="gallery" aria-labelledby="gallery-title" class="relative py-16 sm:py-20 scroll-mt-28" ref="galleryEl">
-      <div class="full-bleed-bg bg-gray-50"></div>
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Suspense>
-          <template #default>
-            <div>
-              <h2 id="gallery-title" class="sr-only">Galerie</h2>
-              <GallerieComponent v-if="galleryShow" />
-            </div>
-          </template>
-          <template #fallback>
-            <p class="text-center text-ink-500">Chargement de la galerie…</p>
-          </template>
-        </Suspense>
-      </div>
-    </section>
+    <div id="gallery" class="relative w-full scroll-mt-20" ref="galleryEl">
+      <Suspense>
+        <template #default>
+          <GallerieComponent v-if="galleryShow" />
+        </template>
+        <template #fallback>
+           <div class="py-32"></div>
+        </template>
+      </Suspense>
+    </div>
 
-    <!-- Témoignages -->
-    <section id="testimonials" aria-labelledby="testimonials-title" class="relative py-16 sm:py-20 scroll-mt-28" ref="testimonialsEl">
-      <div class="full-bleed-bg bg-white"></div>
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Suspense>
-          <template #default>
-            <div>
-              <h2 id="testimonials-title" class="sr-only">Témoignages</h2>
-              <TemoignageComponent v-if="testimonialsShow" />
-            </div>
-          </template>
-          <template #fallback>
-            <p class="text-center text-ink-500">Chargement des témoignages…</p>
-          </template>
-        </Suspense>
-      </div>
-    </section>
+    <div id="testimonials" class="relative w-full scroll-mt-20" ref="testimonialsEl">
+      <Suspense>
+        <template #default>
+          <TemoignageComponent v-if="testimonialsShow" />
+        </template>
+        <template #fallback>
+           <div class="py-20"></div>
+        </template>
+      </Suspense>
+    </div>
 
-    <!-- Focus / CTA -->
-    <section id="focus" aria-labelledby="focus-title" class="relative py-16 sm:py-20 scroll-mt-28" ref="focusEl">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Suspense>
-          <template #default>
-            <div>
-              <h2 id="focus-title" class="sr-only">Mise en avant</h2>
-              <FocusComponent v-if="focusShow" tone="default" />
-            </div>
-          </template>
-          <template #fallback>
-            <p class="text-center text-ink-500">Chargement…</p>
-          </template>
-        </Suspense>
-      </div>
-    </section>
+    <div id="focus" class="relative w-full scroll-mt-20" ref="focusEl">
+      <Suspense>
+        <template #default>
+          <FocusComponent v-if="focusShow" tone="soft" />
+        </template>
+        <template #fallback>
+           <div class="py-32"></div>
+        </template>
+      </Suspense>
+    </div>
   </main>
 
   <BackToTop :offset="300">
     <i class="fa-solid fa-chevron-up text-lg"></i>
   </BackToTop>
+  
   <FooterComponent />
 </template>
 
@@ -129,7 +99,7 @@ export default {
   setup() {
     const store = useStore();
 
-    // Refs DOM (observées)
+    // Refs DOM
     const casesEl = ref(null), clientsEl = ref(null), galleryEl = ref(null), testimonialsEl = ref(null), focusEl = ref(null);
 
     // Visibilité viewport
@@ -138,7 +108,7 @@ export default {
     // États activés depuis la BDD
     const enabled = reactive({ cases: true, clients: true, gallery: true, testimonials: true, focus: true });
 
-    // v-if finaux = enabled && visible
+    // v-if finaux
     const casesShow        = computed(() => enabled.cases        && casesVis.value);
     const clientsShow      = computed(() => enabled.clients      && clientsVis.value);
     const galleryShow      = computed(() => enabled.gallery      && galleryVis.value);
@@ -150,12 +120,13 @@ export default {
 
     function makeObserver(flag) {
       if (!("IntersectionObserver" in window)) {
-        flag.value = true; // vieux navigateurs : on affiche
+        flag.value = true; 
         return { observe() {}, disconnect() {} };
       }
-      const prefersReduced =
-        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const options = { root: null, rootMargin: prefersReduced ? "0px" : "120px", threshold: 0.15 };
+      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // On déclenche un peu plus tôt (10% visible) pour éviter les trous blancs
+      const options = { root: null, rootMargin: prefersReduced ? "0px" : "200px", threshold: 0.05 };
+      
       const io = new IntersectionObserver((entries, obs) => {
         entries.forEach(e => {
           if (e.isIntersecting) {
@@ -177,7 +148,6 @@ export default {
         const { data } = await http.get("page-components", { params: { page_id: pageId } });
         const items = Array.isArray(data?.items) ? data.items : [];
 
-        // Tout OFF puis active ce que l’API renvoie
         enabled.cases = enabled.clients = enabled.gallery = enabled.testimonials = enabled.focus = false;
         for (const it of items) {
           const code = String(it.code || "").trim();
@@ -185,13 +155,11 @@ export default {
           if (code in enabled) enabled[code] = !!on;
         }
       } catch (e) {
-        // Si l’API tombe, on garde les defaults (true) pour ne pas vider la page
         console.warn("[PortfolioView] fetchEnabledMap:", e?.message || e);
       }
     }
 
     function ensureFirstRevealFallback() {
-      // Si aucune section ne s’est révélée après 300ms → on force l’apparition de la première
       setTimeout(() => {
         if (![casesVis.value, clientsVis.value, galleryVis.value, testimonialsVis.value, focusVis.value].some(Boolean)) {
           casesVis.value = true;
@@ -215,9 +183,7 @@ export default {
     onBeforeUnmount(() => observers.forEach(o => o.disconnect?.()));
 
     return {
-      // DOM refs
       casesEl, clientsEl, galleryEl, testimonialsEl, focusEl,
-      // v-if finaux
       casesShow, clientsShow, galleryShow, testimonialsShow, focusShow,
     };
   },
@@ -225,12 +191,5 @@ export default {
 </script>
 
 <style scoped>
-.full-bleed-bg {
-  position: absolute;
-  inset: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100vw;
-  z-index: -1;
-}
+/* Plus besoin de style global ici, chaque composant est autonome */
 </style>
